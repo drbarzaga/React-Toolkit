@@ -544,6 +544,7 @@ Essential libraries and tools for building modern React applications.
 - **[Number Flow](https://number-flow.barvian.me/)**: An animated number component. Dependency-free. Accessible and customizable.
 - **[ui-snippets](https://ui.ibelick.com/)**: A collection of dark mode components and effects crafted with React and Tailwind CSS.
 - **[background-snippets](https://bg.ibelick.com/)**: A collection of modern, background snippets ready-to-use, simply copy and paste into your next project.
+- **[allratestoday-widget](https://github.com/AllRates-Today/allratestoday-widget)**: MIT currency converter and official exchange rate card for React, also available for Vue and Astro. Works without an API key.
 
 ## AI & LLM Integration
 
