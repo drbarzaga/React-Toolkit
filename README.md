@@ -399,6 +399,7 @@ Essential libraries and tools for building modern React applications.
 - **[React Player](https://github.com/cookpete/react-player)**: A React component for playing a variety of URLs, including YouTube, SoundCloud, and more.
 - **[React Webcam](https://github.com/mozmorris/react-webcam)**: A React component for accessing the user's webcam.
 - **[React Sound](https://github.com/leoasis/react-sound)**: A sound component to play audio in your React applications.
+- **[SpokesX Video Embed & Lite Facade Generator](https://www.spokesx.com/tools/video-embed-facade-cwv-generator)**: A browser-based generator for zero-dependency React/JSX and Next.js click-to-load video facades and zero-CLS responsive embeds.
 
 ## Search Engine Optimization
 
