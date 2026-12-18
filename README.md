@@ -213,6 +213,7 @@ Essential libraries and tools for building modern React applications.
 - **[EverUI](https://www.ever-ui.com/)**: Unstyled highly composable components that you can copy/paste in your own codebase.
 - **[Indie UI](https://ui.indie-starter.dev/)**: Rich Styled UI Components built with Reactjs, shadcn and Framer Motion for animation.
 - **[Reui](https://reui.io/)**: Open-source collection of UI components and animated effects built with React, Typescript, Tailwind CSS, and Motion. Pairs beautifully with shadcn/ui.
+- **[Gelatin UI](https://gelatinui.com/)**: React controls, animated icons and dashboard blocks with live examples and individual installs through the shadcn CLI.
 - **[SVAR React Core](https://svar.dev/react/core/)**: 30+ open-source React components and form controls — buttons, popups, menus, date pickers, and more
 
 ## Tables
