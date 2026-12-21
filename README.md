@@ -215,6 +215,7 @@ Essential libraries and tools for building modern React applications.
 - **[Reui](https://reui.io/)**: Open-source collection of UI components and animated effects built with React, Typescript, Tailwind CSS, and Motion. Pairs beautifully with shadcn/ui.
 - **[Gelatin UI](https://gelatinui.com/)**: React controls, animated icons and dashboard blocks with live examples and individual installs through the shadcn CLI.
 - **[SVAR React Core](https://svar.dev/react/core/)**: 30+ open-source React components and form controls — buttons, popups, menus, date pickers, and more
+- **[Mova UI](https://mova-ui.com/)**: 220+ MIT-licensed interactive React motion components, View Transitions theme switches, and AI agent UI blocks installed via offline source-copy CLI.
 
 ## Tables
 
