@@ -324,7 +324,7 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
 
     this._panel = vscode.window.createWebviewPanel(
       "react-toolkit-panel",
-      "ReactToolkit",
+      "React Toolkit",
       vscode.ViewColumn.One,
       {
         enableScripts: true,

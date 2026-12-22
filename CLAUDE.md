@@ -21,3 +21,5 @@ Monorepo. `README.md` is the only place where resources are defined; never add a
 - `.github/workflows/star-check.yml` uses `pull_request`, not `pull_request_target`, which GitHub blocks by default in public repositories. The job is a required check on `main`; the `skip-star-check` label exempts a PR.
 
 Release the extension: bump `version` in `apps/vscode/package.json`, `npm run package`, then `npx vsce publish --packagePath <file>.vsix`.
+
+The Marketplace page is `apps/vscode/README.md`, and it only changes with a new version. It loads its images from `main`: merge before publishing, and keep the images that the published version still uses.
