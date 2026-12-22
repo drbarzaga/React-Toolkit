@@ -11,6 +11,28 @@ async function askStars(): Promise<string | null> {
   }
 }
 
+export interface Person {
+  login: string;
+  avatar: string;
+}
+
+/** Everyone with a commit, most active first. GitHub limits requests: then, those of the previous build. */
+async function askPeople(): Promise<Person[]> {
+  try {
+    const res = await fetch(`${REPO_API}/contributors?per_page=100`);
+    if (!res.ok) throw new Error(String(res.status));
+    const people: any[] = await res.json();
+    return people.filter((p) => p.type === 'User').map((p) => ({ login: p.login, avatar: p.avatar_url }));
+  } catch {
+    try {
+      const res = await fetch('https://reacttoolkit.vercel.app/api/contributors.json');
+      return res.ok ? await res.json() : [];
+    } catch {
+      return [];
+    }
+  }
+}
+
 async function askInstalls(): Promise<string | null> {
   try {
     const res = await fetch('https://marketplace.visualstudio.com/_apis/public/gallery/extensionquery', {
@@ -36,5 +58,7 @@ async function askInstalls(): Promise<string | null> {
 // Every page shows them: ask once per build
 let stars: Promise<string | null> | undefined;
 let installs: Promise<string | null> | undefined;
+let people: Promise<Person[]> | undefined;
 export const githubStars = () => (stars ??= askStars());
+export const contributors = () => (people ??= askPeople());
 export const marketplaceInstalls = () => (installs ??= askInstalls());
