@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { isNpmSpec, parseGroups, parseReadme } from "./parse.mjs";
+import { isNpmSpec, parseGroups, parseReadme, shortKey } from "./parse.mjs";
 
 const ok = "- **[A](https://a.dev/)**: Does A.";
 
@@ -49,4 +49,14 @@ test("reads the optional install command and keeps it out of the description", (
   assert.equal(parse("").categories[0].resources[0].npm, undefined);
   assert.match(parse(" `npm i b; rm -rf ~`").errors[0], /README\.md:2 .*not a list of npm packages/);
   assert.match(parse(" `npm i `").errors[0], /README\.md:2 .*not a list of npm packages/);
+});
+
+test("the kits linked in the README only hold resources that can be installed", () => {
+  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+  const resources = parseReadme(readme).categories.flatMap((c) => c.resources);
+  const installable = new Set(resources.filter((r) => r.npm).map((r) => shortKey(r.url)));
+  assert.equal(new Set(resources.map((r) => shortKey(r.url))).size, new Set(resources.map((r) => r.url)).size, "two resources share a key");
+  const kits = [...readme.matchAll(/\?kit=([\w.]+)/g)];
+  assert.ok(kits.length > 0);
+  for (const [link, keys] of kits) for (const key of keys.split(".")) assert.ok(installable.has(key), `${key} in ${link}`);
 });

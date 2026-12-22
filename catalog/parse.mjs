@@ -85,3 +85,10 @@ export const isNpmSpec = (spec) =>
     .replace(/^-D /, "")
     .split(" ")
     .every((name) => /^(@[a-z0-9][\w.-]*\/)?[a-z0-9][\w.-]*(@\d[\w.-]*)?$/i.test(name));
+
+/** Short, stable key of a resource, for the links that share a kit (/?kit=key.key). Changing it breaks shared links. */
+export const shortKey = (url) => {
+  let hash = 0x811c9dc5;
+  for (const char of url) hash = Math.imul(hash ^ char.codePointAt(0), 0x01000193) >>> 0;
+  return hash.toString(36);
+};
