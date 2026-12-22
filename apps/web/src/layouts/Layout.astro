@@ -15,7 +15,7 @@ const {
 } = Astro.props;
 
 const siteUrl = 'https://reacttoolkit.vercel.app';
-const canonicalUrl = new URL(Astro.url.pathname, siteUrl).toString();
+const canonicalUrl = new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), siteUrl).toString();
 const ogImageUrl = ogImage ?? `${siteUrl}/og.png`;
 ---
 

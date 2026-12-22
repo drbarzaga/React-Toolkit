@@ -6,7 +6,7 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "catalog": "node ../../catalog/build.mjs src/catalog.json",
+    "catalog": "node ../../catalog/build.mjs src/catalog.json && node ../../catalog/npm-stats.mjs src/npm.json",
     "dev": "bun run catalog && astro dev",
     "build": "bun run catalog && astro build",
     "preview": "astro preview",

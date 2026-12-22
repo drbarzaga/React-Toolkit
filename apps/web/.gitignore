@@ -25,3 +25,4 @@ pnpm-debug.log*
 
 # generated from the root README.md
 src/catalog.json
+src/npm.json

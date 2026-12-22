@@ -68,6 +68,7 @@ if (out) {
 
   const catalog = categories.map((c) => ({
     name: c.name,
+    intro: c.intro,
     group: groups.get(c.name) ?? "More",
     icon: icons[c.name] ?? "package",
     resources: c.resources.map((r) => {

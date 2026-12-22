@@ -1,5 +1,7 @@
 // Generated from the root README.md by catalog/build.mjs (see the "catalog" script).
 import data from '../catalog.json';
+import npm from '../npm.json';
+import { mainPackage } from '../../../../catalog/parse.mjs';
 
 export interface Resource {
   id: string;
@@ -19,6 +21,8 @@ export interface Resource {
 
 export interface Category {
   name: string;
+  /** The line in italics under its heading */
+  intro?: string;
   /** Group in the README's table of contents */
   group: string;
   icon: string;
@@ -48,4 +52,20 @@ export function wallLogos(count: number): Resource[] {
     }),
   );
   return [0, 1, 2].flatMap((n) => own.flatMap((list) => list[n] ?? [])).slice(0, count);
+}
+
+/** Figures of a resource's main package. Any of them is missing when npm did not answer during the build. */
+export interface NpmFigures {
+  name: string;
+  weekly?: number;
+  /** Date of the latest version, as YYYY-MM-DD */
+  released?: string;
+  license?: string;
+  deprecated?: boolean;
+}
+
+export function npmFigures(r: Resource): NpmFigures | undefined {
+  if (!r.npm) return undefined;
+  const name = mainPackage(r.npm);
+  return { name, ...(npm as Record<string, Omit<NpmFigures, 'name'>>)[name] };
 }

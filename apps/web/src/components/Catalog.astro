@@ -1,5 +1,6 @@
 ---
 import { categories, groups, slug, totalResources, wallLogos } from '../lib/catalog';
+import '../styles/shared.css';
 import mark from '../../public/toolkit-icon.svg?raw';
 import { icon } from '../lib/icon';
 import { githubStars, marketplaceInstalls } from '../lib/stats';
@@ -126,9 +127,9 @@ const wall = wallLogos(36);
             <h2>{g.name}</h2>
             <p>{g.total} resources</p>
           </header>
-          {g.categories.map((c) => ({ ...c, slug: slug(c.name) })).map((c) => (
-        <section class="cat" data-cat={c.slug} data-group={g.slug} aria-labelledby={`cat-${c.slug}`}>
-          <h3 id={`cat-${c.slug}`}><Fragment set:html={icon(c.icon, 19)} />{c.name}<span class="num" data-count>{c.resources.length}</span></h3>
+          {g.categories.map((c) => ({ ...c, slug: slug(c.name), npmCount: c.resources.filter((r) => r.npm).length })).map((c) => (
+        <section class="cat" data-name={c.name} data-cat={c.slug} data-group={g.slug} aria-labelledby={`cat-${c.slug}`}>
+          <h3 id={`cat-${c.slug}`}><Fragment set:html={icon(c.icon, 19)} />{c.name}<span class="num" data-count>{c.resources.length}</span><a class="compare" href={`/${c.slug}`} aria-label={`${c.npmCount > 1 ? 'Compare' : 'Open'} ${c.name}`}>{c.npmCount > 1 ? 'Compare' : 'Open'}</a></h3>
           <ul>
             {c.resources.map((r) => (
               <li
@@ -185,35 +186,9 @@ const wall = wallLogos(36);
 </template>
 
 <style is:global>
-  .num { font-variant-numeric: tabular-nums; }
 
-  .shell { display: grid; grid-template-columns: 262px minmax(0, 1fr); align-items: start; }
-  .side { position: sticky; top: 0; height: 100dvh; overflow-y: auto; scrollbar-width: none; }
 
-  .side { display: flex; flex-direction: column; padding: 26px 16px 22px; }
-  .brand { display: flex; align-items: center; gap: 10px; font-size: 1.1875rem; font-weight: 600; letter-spacing: -0.01em; }
-  .side .brand { padding: 0 12px; margin-bottom: 26px; }
-  .brand svg { width: 22px; height: 22px; }
-  .item {
-    display: flex; align-items: center; gap: 11px;
-    width: 100%; padding: 7px 12px; border-radius: 8px; text-align: left; font-size: 0.9375rem;
-    transition: background 0.15s, color 0.15s;
-  }
-  .item svg { flex: none; color: var(--pick); }
-  .item[aria-pressed='true'] svg { color: inherit; }
-  .item span:first-of-type { flex: 1; }
-  .item:hover { background: var(--lift); }
-  .item[aria-pressed='true'] { background: var(--pick); color: var(--on-pick); font-weight: 600; }
-  .families { margin-top: 18px; }
-  .subs { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.28s var(--ease), visibility 0.28s; }
-  .subs > div { overflow: hidden; }
-  .open .subs { grid-template-rows: 1fr; visibility: visible; }
-  .sub { padding: 5px 12px 5px 40px; font-size: 0.875rem; color: var(--muted); }
-  .sub:hover { color: var(--text); }
-  .links { padding: 16px 12px 0; display: grid; gap: 6px; font-size: 0.8125rem; color: var(--muted); }
-  .links a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 
-  main { min-width: 0; padding: 0 28px 120px; }
   .tools { position: sticky; top: 0; z-index: 3; padding: 22px 0 14px; background: var(--page); }
   .brand.small, .picker { display: none; }
   .search {
@@ -246,6 +221,8 @@ const wall = wallLogos(36);
   .cat + .cat { margin-top: 34px; }
   .cat h3 { display: flex; align-items: center; gap: 9px; margin: 10px 0 14px; font-size: 1.1875rem; font-weight: 600; letter-spacing: -0.01em; }
   .cat h3 svg { color: var(--pick); }
+  .compare { margin-left: auto; font-size: 0.875rem; font-weight: 600; color: var(--pick); }
+  .compare:hover { text-decoration: underline; text-underline-offset: 3px; }
   .cat h3 .num { font-size: 0.875rem; font-weight: 400; color: var(--muted); }
   .cat ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 24px 16px; }
 
@@ -257,47 +234,18 @@ const wall = wallLogos(36);
     transition: background 0.2s;
   }
   .row:hover .well { background: var(--recess-2); }
-  .tile {
-    position: relative; display: grid; place-items: center; width: 76px; height: 76px; border-radius: 16px;
-    color-scheme: light;
-    background: #fff;
-    transition: translate 0.25s var(--ease), box-shadow 0.25s var(--ease), scale 0.25s var(--ease), opacity 0.15s;
-  }
-  .tile.dark { color-scheme: dark; background: #1d222c; }
-  .tile img { width: 60%; height: 60%; object-fit: contain; border-radius: 4px; }
-  .tile.failed img { display: none; }
-  .tile.failed::after { content: attr(data-initial); font-size: 1.375rem; font-weight: 600; color: #3a3f47; }
   .row a:hover .tile { translate: 0 -4px; box-shadow: 0 10px 16px var(--shade); }
   .name { font-size: 0.9375rem; font-weight: 600; overflow-wrap: anywhere; }
-  .new { margin-left: 7px; padding: 1px 7px; border-radius: 5px; background: var(--button); color: var(--on-button); font-size: 0.75rem; font-weight: 600; }
   .desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; font-size: 0.8125rem; line-height: 1.45; color: var(--muted); }
 
-  .keep {
-    position: absolute; top: 7px; right: 7px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px;
-    color: var(--muted); opacity: 0; transition: opacity 0.15s, background 0.15s, color 0.15s;
-  }
   /* Only what installs from npm can join the kit. Older saves stay until removed */
   .row:not([data-npm]):not(.kept) .keep { display: none; }
-  .keep svg { transition: rotate 0.25s var(--ease); }
   .row:hover .keep, .row:focus-within .keep, .kept .keep { opacity: 1; }
-  .keep:hover { background: var(--pick); color: var(--on-pick); }
   .kept .keep svg { rotate: 45deg; }
   body:not([data-view='favorites']) .kept .tile { scale: 0.8; opacity: 0; }
   body:not([data-view='favorites']) .kept .well::after { content: 'In your kit'; grid-area: 1 / 1; place-self: center; padding: 18px 12px; border: 2px dashed color-mix(in srgb, var(--pick) 40%, transparent); border-radius: 12px; font-size: 0.8125rem; color: var(--muted); }
   .kept .well > * { grid-area: 1 / 1; }
 
-  .dock {
-    position: fixed; z-index: 5; bottom: 20px; left: calc(50% + 131px); translate: -50% 0;
-    display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100vw - 262px - 56px); padding: 10px 14px 10px 10px;
-    border-radius: 18px; background: #14236b; color: #fff; box-shadow: 0 14px 34px rgb(20 35 107 / 0.32);
-    animation: arrive 0.3s var(--ease);
-  }
-  @keyframes arrive { from { opacity: 0; } }
-  .dock > button { flex: none; height: 46px; padding: 0 16px; border-radius: 11px; background: var(--pick); font-weight: 600; }
-  .dock > button:hover { background: #3a5cf0; }
-  .dock > button[aria-pressed='true'] { background: #fff; color: #14236b; }
-  .dock .num { margin-left: 5px; }
-  .dock :focus-visible { outline-color: #fff; }
   #kit { display: flex; gap: 10px; min-width: 0; margin: -10px 0; padding: 10px 2px; overflow-x: auto; scrollbar-width: none; }
   #kit li { position: relative; flex: none; }
   #kit a { display: block; border-radius: 11px; }
@@ -328,11 +276,7 @@ const wall = wallLogos(36);
   .actions .btn.quiet { background: #3a5ae0; color: #fff; }
   .actions .btn.quiet:hover { background: #14236b; }
 
-  .install { margin-top: auto; padding: 28px 0 0; }
-  .install p { margin-top: 8px; padding: 0 12px; font-size: 0.8125rem; color: var(--muted); }
-  .btn { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 20px; border-radius: 10px; background: var(--button); color: var(--on-button); font-weight: 600; transition: background 0.15s; }
   .btn.small { display: none; }
-  .btn:hover { background: color-mix(in srgb, var(--button) 86%, var(--text)); }
   .ghost { position: fixed; z-index: 9; transform-origin: 0 0; pointer-events: none; opacity: 1 !important; transition: none; }
 
   .empty { padding: 96px 0; text-align: center; }
@@ -610,7 +554,7 @@ const wall = wallLogos(36);
     const rank = (section: HTMLElement) => {
       if (!words.length) return 0;
       const has = (text: string) => words.every((w) => text.toLowerCase().includes(w));
-      if (has(section.querySelector('h3')!.textContent!)) return 0;
+      if (has(section.getAttribute('data-name')!)) return 0;
       return [...section.querySelectorAll('.row:not([hidden]) .name')].some((n) => has(n.textContent!)) ? 1 : 2;
     };
     const ranks = new Map(sections.map((s) => [s, s.hidden ? 3 : rank(s)]));

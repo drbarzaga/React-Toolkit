@@ -9,7 +9,7 @@ export const normalizeUrl = (url) =>
 
 /**
  * @param {string} markdown
- * @returns {{ categories: { name: string, resources: { name: string, url: string, description: string, npm?: string }[] }[], errors: string[] }}
+ * @returns {{ categories: { name: string, intro?: string, resources: { name: string, url: string, description: string, npm?: string }[] }[], errors: string[] }}
  */
 export function parseReadme(markdown) {
   const categories = [];
@@ -30,6 +30,8 @@ export function parseReadme(markdown) {
       }
       return;
     }
+    const intro = line.match(/^\*([^*].*)\*\s*$/);
+    if (current && intro) current.intro ??= intro[1];
     if (!current || !/^\s*[-*+]\s/.test(line)) return;
 
     const entry = line.trimEnd().match(ENTRY);
@@ -85,6 +87,9 @@ export const isNpmSpec = (spec) =>
     .replace(/^-D /, "")
     .split(" ")
     .every((name) => /^(@[a-z0-9][\w.-]*\/)?[a-z0-9][\w.-]*(@\d[\w.-]*)?$/i.test(name));
+
+/** The package that stands for a resource: the first one it installs. */
+export const mainPackage = (spec) => spec.replace(/^-D /, "").split(" ")[0].replace(/(.)@.*$/, "$1");
 
 /** Short, stable key of a resource, for the links that share a kit (/?kit=key.key). Changing it breaks shared links. */
 export const shortKey = (url) => {
