@@ -1,0 +1,587 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+
+import { SUPABASE_URL, SUPABASE_KEY } from '../lib/env';
+
+let categories: any[] = [];
+try {
+  const res = await fetch(
+    `${SUPABASE_URL}/rest/v1/categories?select=*,resources_view(*)&order=order_index`,
+    { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }
+  );
+  categories = await res.json();
+} catch (e) {
+  console.error('Failed to fetch from Supabase:', e);
+}
+
+const totalResources = categories.reduce((acc: number, cat: any) => acc + (cat.resources_view?.length ?? 0), 0);
+
+// ── Lucide icon renderer ──────────────────────────────
+import * as LucideIcons from 'lucide';
+function iconSvg(name: string, size = 13): string {
+  const key = name.split('-').map((w: string) => w[0].toUpperCase() + w.slice(1)).join('');
+  const children = (LucideIcons as any)[key] as [string, Record<string,string>][];
+  if (!children) return '';
+  const inner = children.map(([tag, attrs]) =>
+    `<${tag} ${Object.entries(attrs).map(([k,v]) => `${k}="${v}"`).join(' ')}/>`
+  ).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+}
+
+const AVATAR_COLORS = [
+  '#6366f1','#8b5cf6','#a855f7','#ec4899',
+  '#ef4444','#f97316','#eab308','#22c55e',
+  '#14b8a6','#3b82f6','#06b6d4','#0ea5e9',
+];
+
+function avatarColor(name: string) {
+  let hash = 0;
+  for (const c of name) hash = (hash * 31 + c.charCodeAt(0)) >>> 0;
+  return AVATAR_COLORS[hash % AVATAR_COLORS.length];
+}
+
+function logoSrc(r: { logo_url?: string }) {
+  return r.logo_url ?? '';
+}
+---
+
+<Layout title="Resources — ReactToolkit" description="Browse 270+ curated React libraries, tools and resources across 40+ categories.">
+  <Navbar />
+
+  <div class="min-h-screen pt-14">
+
+    <!-- Sticky toolbar -->
+    <div class="sticky top-14 z-40" style="border-bottom:1px solid var(--border);background:var(--navbar-bg);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);">
+      <div class="max-w-7xl mx-auto px-6 pt-4 pb-0 flex flex-col sm:flex-row items-start sm:items-center gap-3">
+        <!-- Search -->
+        <div class="relative flex-1 min-w-0 w-full">
+          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" style="color:var(--text-faint);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+          </svg>
+          <input
+            id="search"
+            type="text"
+            placeholder="Search resources..."
+            autocomplete="off"
+            class="rt-search"
+            style="padding-left:2.5rem;padding-right:2.5rem;"
+          />
+          <button id="clear-search" class="absolute right-3 top-1/2 -translate-y-1/2 hidden" style="color:var(--text-faint);background:none;border:none;cursor:pointer;padding:0;" aria-label="Clear search">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="flex items-center gap-3 flex-shrink-0">
+          <button id="favorites-filter" class="fav-filter-btn" aria-pressed="false" title="Show favorites">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
+            </svg>
+            Favorites
+          </button>
+          <div class="text-sm" style="color:var(--text-faint);">
+            <span id="results-count">{totalResources} resources</span>
+            <span class="mx-1.5" style="opacity:0.4;">·</span>
+            <span>{categories.length} categories</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category pills marquee -->
+      <div class="marquee-wrapper py-3" id="cat-nav">
+        <!-- "All" pill pinned left -->
+        <button class="cat-pill cat-pill-all active flex-shrink-0" data-cat="all">
+          <Fragment set:html={iconSvg('layout-grid', 12)} />
+          All
+        </button>
+        <div class="marquee-viewport">
+          <div class="marquee-track" id="marquee-track">
+            {/* First copy */}
+            {categories.map(cat => (
+              <button class="cat-pill flex-shrink-0" data-cat={cat.name.toLowerCase()}>
+                <Fragment set:html={iconSvg(cat.icon ?? 'circle', 12)} />
+                {cat.name}
+              </button>
+            ))}
+            {/* Duplicate for seamless loop */}
+            {categories.map(cat => (
+              <button class="cat-pill cat-pill-clone flex-shrink-0" data-cat={cat.name.toLowerCase()} aria-hidden="true" tabindex="-1">
+                <Fragment set:html={iconSvg(cat.icon ?? 'circle', 12)} />
+                {cat.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="max-w-7xl mx-auto px-6 py-8">
+
+      <!-- Empty state -->
+      <div id="empty-state" class="hidden flex-col items-center justify-center py-24 text-center">
+        <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-5" style="background:var(--bg-card);border:1px solid var(--border);">
+          <svg id="empty-icon-search" class="w-6 h-6" style="color:var(--text-faint);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+          </svg>
+          <svg id="empty-icon-fav" class="w-6 h-6 hidden" style="color:var(--text-faint);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
+          </svg>
+        </div>
+        <p id="empty-title" class="font-semibold mb-1" style="color:var(--text);">No results found</p>
+        <p id="empty-msg" class="text-sm" style="color:var(--text-muted);">Try a different search term or category.</p>
+      </div>
+
+      <!-- Cards grid -->
+      <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+        {categories.map((cat, ci) =>
+          cat.resources_view.map((r: any, ri: number) => (
+            <div
+              class="pcard"
+              data-animate
+              data-anim="scale"
+              data-delay={String((ri % 4) + 1)}
+              data-name={r.name.toLowerCase()}
+              data-desc={r.description.toLowerCase()}
+              data-cat={cat.name.toLowerCase()}
+            >
+              <!-- Header: logo + name -->
+              <div class="pcard-header">
+                <div class="pcard-logo">
+                  {logoSrc(r) ? (
+                    <>
+                      <img
+                        src={logoSrc(r)}
+                        alt={r.name}
+                        class="resource-logo"
+                        loading="lazy"
+                        onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
+                      />
+                      <span class="letter-avatar" style={`background:${avatarColor(r.name)};display:none`}>
+                        {r.name[0].toUpperCase()}
+                      </span>
+                    </>
+                  ) : (
+                    <span class="letter-avatar" style={`background:${avatarColor(r.name)}`}>
+                      {r.name[0].toUpperCase()}
+                    </span>
+                  )}
+                </div>
+                <div class="pcard-name">
+                  {r.name}
+                  {r.is_new && <span class="badge-new">New</span>}
+                </div>
+              </div>
+
+              <!-- Description -->
+              <div class="pcard-desc">{r.description}</div>
+
+              <!-- Footer -->
+              <div class="pcard-footer">
+                <span class="pcard-cat">{cat.name}</span>
+                <div class="pcard-actions">
+                  <button class="resource-favorite" data-fav-id={String(r.id)} data-url={r.url} aria-label={`Add ${r.name} to favorites`} title="Add to favorites">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                      <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
+                    </svg>
+                  </button>
+                  <a href={r.url} target="_blank" rel="noopener" title={`Open ${r.name}`} aria-label={`Open ${r.name}`}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M7 17 17 7M7 7h10v10"/>
+                    </svg>
+                  </a>
+                </div>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  </div>
+
+  <Footer />
+</Layout>
+
+<style>
+  /* ── Card — exact match to extension ──────────────── */
+  .pcard {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--bg-card);
+    box-shadow: var(--shadow-card);
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  }
+  .pcard:hover {
+    border-color: var(--border-accent);
+    background: var(--bg-card-hover);
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  .pcard-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .pcard-logo {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--logo-bg);
+    border-radius: 4px;
+    overflow: hidden;
+    padding: 4px;
+    border: 1px solid var(--border);
+  }
+  .resource-logo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  .letter-avatar {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 2px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .pcard-name {
+    font-size: 0.88em;
+    font-weight: 600;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    min-width: 0;
+    line-height: 1.3;
+  }
+
+  .badge-new {
+    font-size: 0.72em;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 99px;
+    background: var(--accent-dim);
+    color: var(--accent);
+    flex-shrink: 0;
+    line-height: 1.6;
+  }
+
+  .pcard-desc {
+    font-size: 0.82em;
+    color: var(--text-muted);
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: calc(1.5em * 2);
+    flex: 1;
+  }
+
+  .pcard-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .pcard-cat {
+    font-size: 0.72em;
+    color: var(--text-muted);
+    padding: 3px 9px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    opacity: 0.75;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 140px;
+  }
+
+  .pcard-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .pcard-actions a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    color: var(--text-muted);
+    opacity: 0.5;
+    transition: border-color 0.12s, opacity 0.12s, color 0.12s;
+    text-decoration: none;
+  }
+  .pcard-actions a:hover {
+    border-color: var(--border-accent);
+    color: var(--accent);
+    opacity: 1;
+  }
+  .pcard-actions a svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* ── Favorite button ──────────────────────────────── */
+  .resource-favorite {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: none;
+    color: var(--text-muted);
+    opacity: 0.5;
+    cursor: pointer;
+    transition: border-color 0.12s, opacity 0.12s, color 0.12s;
+    padding: 0;
+  }
+  .resource-favorite svg { width: 14px; height: 14px; }
+  .resource-favorite:hover { border-color: #ff6b81; color: #ff6b81; opacity: 1; }
+  .resource-favorite.favorited { opacity: 1; color: #ff6b81; }
+  .resource-favorite.favorited svg { fill: #ff6b81; stroke: #ff6b81; }
+
+  /* ── Favorites filter button ──────────────────────── */
+  .fav-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0.3rem 0.7rem;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .fav-filter-btn svg { width: 12px; height: 12px; }
+  .fav-filter-btn:hover { border-color: #ff6b81; color: #ff6b81; }
+  .fav-filter-btn.active { border-color: #ff6b81; background: rgba(255,107,129,0.1); color: #ff6b81; }
+  .fav-filter-btn.active svg { fill: #ff6b81; stroke: #ff6b81; }
+
+  /* ── Category marquee ────────────────────────────── */
+  @keyframes marquee-scroll {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+
+  .marquee-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow: hidden;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+    max-width: 100%;
+  }
+  .marquee-viewport {
+    overflow: hidden;
+    flex: 1;
+    min-width: 0;
+    mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+  }
+  .marquee-track {
+    display: flex;
+    gap: 6px;
+    width: max-content;
+    animation: marquee-scroll 80s linear infinite;
+  }
+  .marquee-track:hover { animation-play-state: paused; }
+
+  /* ── Scrollbar hide ───────────────────────────────── */
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+</style>
+
+<script>
+  const searchInput  = document.getElementById('search') as HTMLInputElement;
+  const clearBtn     = document.getElementById('clear-search') as HTMLButtonElement;
+  const countEl      = document.getElementById('results-count') as HTMLElement;
+  const grid         = document.getElementById('cards-grid') as HTMLElement;
+  const emptyState   = document.getElementById('empty-state') as HTMLElement;
+  const emptyTitle   = document.getElementById('empty-title') as HTMLElement;
+  const emptyMsg     = document.getElementById('empty-msg') as HTMLElement;
+  const emptyIconSearch = document.getElementById('empty-icon-search') as HTMLElement;
+  const emptyIconFav    = document.getElementById('empty-icon-fav') as HTMLElement;
+  const catPills     = document.querySelectorAll<HTMLButtonElement>('.cat-pill');
+  const cards        = document.querySelectorAll<HTMLElement>('.pcard');
+  const favFilterBtn = document.getElementById('favorites-filter') as HTMLButtonElement;
+
+  // ── State ──
+  let activeCat      = 'all';
+  let searchTerm     = '';
+  let showingFavs    = false;
+  let favorites: Set<string> = new Set(JSON.parse(localStorage.getItem('rt-favorites') || '[]'));
+
+  // ── Sync favorite buttons visuals ──
+  function syncFavButtons() {
+    document.querySelectorAll<HTMLButtonElement>('.resource-favorite').forEach(btn => {
+      const isFav = favorites.has(btn.dataset.favId!);
+      btn.classList.toggle('favorited', isFav);
+      btn.setAttribute('aria-label', isFav ? 'Remove from favorites' : 'Add to favorites');
+      btn.title = isFav ? 'Remove from favorites' : 'Add to favorites';
+    });
+  }
+
+  // ── Toggle a favorite ──
+  function toggleFavorite(url: string) {
+    if (favorites.has(url)) {
+      favorites.delete(url);
+    } else {
+      favorites.add(url);
+    }
+
+    localStorage.setItem('rt-favorites', JSON.stringify([...favorites]));
+    syncFavButtons();
+    if (showingFavs) applyFilters();
+  }
+
+
+  // ── Apply all filters ──
+  function applyFilters() {
+    let visible = 0;
+    cards.forEach(card => {
+      const matchCat  = activeCat === 'all' || card.dataset.cat === activeCat;
+      const matchSearch = !searchTerm ||
+        card.dataset.name!.includes(searchTerm) ||
+        card.dataset.desc!.includes(searchTerm) ||
+        card.dataset.cat!.includes(searchTerm);
+      const matchFav = !showingFavs || favorites.has(
+        card.querySelector<HTMLButtonElement>('.resource-favorite')?.dataset.favId ?? ''
+      );
+      const show = matchCat && matchSearch && matchFav;
+      card.style.display = show ? '' : 'none';
+      if (show) visible++;
+    });
+
+    countEl.textContent = `${visible} resource${visible !== 1 ? 's' : ''}`;
+    grid.style.display       = visible > 0 ? '' : 'none';
+    emptyState.style.display = visible === 0 ? 'flex' : 'none';
+
+    if (visible === 0) {
+      if (showingFavs) {
+        emptyTitle.textContent = 'No favorites yet';
+        emptyMsg.textContent   = 'Click the ♡ on any resource to save it here.';
+        emptyIconSearch.classList.add('hidden');
+        emptyIconFav.classList.remove('hidden');
+      } else {
+        emptyTitle.textContent = 'No results found';
+        emptyMsg.textContent   = 'Try a different search term or category.';
+        emptyIconSearch.classList.remove('hidden');
+        emptyIconFav.classList.add('hidden');
+      }
+    }
+  }
+
+  // ── Category pills (including clones) ──
+  const marqueeTrack = document.getElementById('marquee-track') as HTMLElement;
+
+  catPills.forEach(pill => {
+    if (pill.classList.contains('cat-pill-clone')) return; // handled via original
+    pill.addEventListener('click', () => {
+      catPills.forEach(p => p.classList.remove('active'));
+      // Also activate the matching clone for visual sync
+      const cat = pill.dataset.cat!;
+      document.querySelectorAll<HTMLButtonElement>(`.cat-pill[data-cat="${cat}"]`).forEach(p => p.classList.add('active'));
+      activeCat = cat;
+      // Pause marquee when filtering
+      if (marqueeTrack) marqueeTrack.style.animationPlayState = cat === 'all' ? 'running' : 'paused';
+      applyFilters();
+    });
+  });
+
+  // Clone pills click — delegate to original
+  document.querySelectorAll<HTMLButtonElement>('.cat-pill-clone').forEach(clone => {
+    clone.addEventListener('click', () => {
+      const original = document.querySelector<HTMLButtonElement>(`.cat-pill:not(.cat-pill-clone)[data-cat="${clone.dataset.cat}"]`);
+      original?.click();
+    });
+  });
+
+  // ── Favorites filter toggle ──
+  favFilterBtn.addEventListener('click', () => {
+    showingFavs = !showingFavs;
+    favFilterBtn.classList.toggle('active', showingFavs);
+    favFilterBtn.setAttribute('aria-pressed', String(showingFavs));
+    if (showingFavs) {
+      searchInput.value = '';
+      searchTerm = '';
+      clearBtn.classList.add('hidden');
+      catPills.forEach(p => p.classList.remove('active'));
+      document.querySelectorAll<HTMLButtonElement>('.cat-pill[data-cat="all"]').forEach(p => p.classList.add('active'));
+      activeCat = 'all';
+      if (marqueeTrack) marqueeTrack.style.animationPlayState = 'paused';
+    } else {
+      if (marqueeTrack) marqueeTrack.style.animationPlayState = 'running';
+    }
+    applyFilters();
+  });
+
+  // ── Favorite buttons ──
+  document.querySelectorAll<HTMLButtonElement>('.resource-favorite').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleFavorite(btn.dataset.favId!);
+    });
+  });
+
+  // ── Search ──
+  let debounce: ReturnType<typeof setTimeout>;
+  searchInput.addEventListener('input', () => {
+    clearTimeout(debounce);
+    debounce = setTimeout(() => {
+      if (showingFavs) {
+        showingFavs = false;
+        favFilterBtn.classList.remove('active');
+        favFilterBtn.setAttribute('aria-pressed', 'false');
+      }
+      searchTerm = searchInput.value.toLowerCase().trim();
+      clearBtn.classList.toggle('hidden', !searchTerm);
+      applyFilters();
+      if (searchTerm) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 150);
+  });
+
+  clearBtn.addEventListener('click', () => {
+    searchInput.value = '';
+    searchTerm = '';
+    clearBtn.classList.add('hidden');
+    applyFilters();
+    searchInput.focus();
+  });
+
+  // ── Init ──
+  syncFavButtons();
+</script>

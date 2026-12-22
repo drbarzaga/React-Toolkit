@@ -1,0 +1,634 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Admin — ReactToolkit">
+  <div id="admin-root">
+
+    <!-- Login screen -->
+    <div id="login-screen" class="screen">
+      <div class="admin-card">
+        <div class="admin-logo">
+          <img src="/toolkit-icon.svg" alt="ReactToolkit" />
+          <span>ReactToolkit | Admin</span>
+        </div>
+        <form id="login-form">
+          <div class="field">
+            <label>Email</label>
+            <input id="email" type="email" placeholder="you@email.com" autocomplete="email" required />
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input id="password" type="password" placeholder="••••••••" autocomplete="current-password" required />
+          </div>
+          <p id="login-error" class="error-msg hidden"></p>
+          <button type="submit" class="btn-primary" id="login-btn">Sign in</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Admin screen -->
+    <div id="admin-screen" class="screen hidden">
+      <header class="admin-header">
+        <div class="admin-header-left">
+          <img src="/toolkit-icon.svg" alt="ReactToolkit" class="w-5 h-5" />
+          <span>ReactToolkit | Admin</span>
+        </div>
+        <button id="logout-btn" class="btn-ghost">Sign out</button>
+      </header>
+
+      <main class="admin-main">
+        <div class="admin-form-card">
+          <div class="form-card-header">
+            <h1 class="admin-title">Add Resource</h1>
+            <p class="admin-subtitle">Fill in the details to add a new resource to the directory.</p>
+          </div>
+
+          <form id="resource-form" class="resource-form">
+
+            <!-- Row: Category + Name -->
+            <div class="field-row-grid">
+              <div class="field">
+                <label>Category</label>
+                <select id="category" required>
+                  <option value="">Select…</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Name</label>
+                <input id="name" type="text" placeholder="e.g. React Query" required />
+              </div>
+            </div>
+
+            <!-- Description -->
+            <div class="field">
+              <label>Description</label>
+              <textarea id="description" rows="2" placeholder="Short description of the resource..." required></textarea>
+            </div>
+
+            <!-- URL -->
+            <div class="field">
+              <label>URL</label>
+              <input id="url" type="url" placeholder="https://..." required />
+            </div>
+
+            <!-- Logo: preview + custom URL inline -->
+            <div class="field">
+              <label>Logo <span class="field-hint">— auto-derived from URL</span></label>
+              <div class="logo-row">
+                <div class="logo-preview" id="logo-preview">
+                  <div class="logo-placeholder" id="logo-placeholder">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                      <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/>
+                      <polyline points="21 15 16 10 5 21"/>
+                    </svg>
+                  </div>
+                  <img id="logo-img" src="" alt="" style="display:none" />
+                </div>
+                <input id="logo-url" type="url" placeholder="Custom logo URL (optional)" class="logo-url-input" />
+              </div>
+            </div>
+
+            <!-- Footer: toggle + button -->
+            <div class="form-footer">
+              <label class="toggle-label">
+                <input id="is-new" type="checkbox" class="toggle-input" />
+                <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                <span>Mark as New <span class="field-hint">(5 days)</span></span>
+              </label>
+
+              <button type="submit" class="btn-submit" id="submit-btn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 5v14M5 12h14"/>
+                </svg>
+                Add Resource
+              </button>
+            </div>
+
+            <p id="form-error" class="error-msg hidden"></p>
+            <p id="form-success" class="success-msg hidden"></p>
+          </form>
+        </div>
+      </main>
+    </div>
+
+  </div>
+</Layout>
+
+<script>
+  import { createClient } from '@supabase/supabase-js';
+
+  const SUPABASE_URL = import.meta.env.PUBLIC_SUPABASE_URL;
+  const SUPABASE_KEY = import.meta.env.PUBLIC_SUPABASE_KEY;
+  const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  const loginScreen  = document.getElementById('login-screen')!;
+  const adminScreen  = document.getElementById('admin-screen')!;
+  const loginForm    = document.getElementById('login-form') as HTMLFormElement;
+  const loginError   = document.getElementById('login-error')!;
+  const loginBtn     = document.getElementById('login-btn') as HTMLButtonElement;
+  const logoutBtn    = document.getElementById('logout-btn')!;
+  const categoryEl   = document.getElementById('category') as HTMLSelectElement;
+  const urlEl        = document.getElementById('url') as HTMLInputElement;
+  const logoUrlEl    = document.getElementById('logo-url') as HTMLInputElement;
+  const logoImg      = document.getElementById('logo-img') as HTMLImageElement;
+  const logoPlaceholder = document.getElementById('logo-placeholder')!;
+  const resourceForm = document.getElementById('resource-form') as HTMLFormElement;
+  const formError    = document.getElementById('form-error')!;
+  const formSuccess  = document.getElementById('form-success')!;
+  const submitBtn    = document.getElementById('submit-btn') as HTMLButtonElement;
+
+
+  // ── Auth state ───────────────────────────────────────
+  async function checkSession() {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session) showAdmin();
+    else showLogin();
+  }
+
+  function showLogin() {
+    loginScreen.classList.remove('hidden');
+    adminScreen.classList.add('hidden');
+  }
+
+  async function showAdmin() {
+    loginScreen.classList.add('hidden');
+    adminScreen.classList.remove('hidden');
+    await loadCategories();
+  }
+
+  // ── Login ────────────────────────────────────────────
+  loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    loginBtn.textContent = 'Signing in…';
+    loginBtn.disabled = true;
+    loginError.classList.add('hidden');
+
+    const email    = (document.getElementById('email') as HTMLInputElement).value;
+    const password = (document.getElementById('password') as HTMLInputElement).value;
+
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) {
+      loginError.textContent = error.message;
+      loginError.classList.remove('hidden');
+      loginBtn.textContent = 'Sign in';
+      loginBtn.disabled = false;
+    } else {
+      showAdmin();
+    }
+  });
+
+  logoutBtn.addEventListener('click', async () => {
+    await supabase.auth.signOut();
+    window.location.href = '/';
+  });
+
+  // ── Categories ───────────────────────────────────────
+  async function loadCategories() {
+    const { data } = await supabase.from('categories').select('id, name').order('order_index');
+    if (!data) return;
+    categoryEl.innerHTML = '<option value="">Select category…</option>' +
+      data.map((c: any) => `<option value="${c.id}">${c.name}</option>`).join('');
+  }
+
+  // ── Logo preview ─────────────────────────────────────
+  function getAutoLogo(url: string): string {
+    try {
+      const parsed = new URL(url);
+      const hostname = parsed.hostname.replace(/^www\./, '');
+      const parts = parsed.pathname.split('/').filter(Boolean);
+      if (hostname === 'github.com' && parts.length >= 1) {
+        return `https://avatars.githubusercontent.com/${parts[0]}`;
+      }
+      return `https://icon.horse/icon/${hostname}`;
+    } catch { return ''; }
+  }
+
+  function updateLogoPreview(src: string) {
+    if (!src) {
+      logoImg.style.display = 'none';
+      logoPlaceholder.style.display = 'flex';
+      return;
+    }
+    logoImg.src = src;
+    logoImg.style.display = 'block';
+    logoPlaceholder.style.display = 'none';
+    logoImg.onerror = () => {
+      logoImg.style.display = 'none';
+      logoPlaceholder.style.display = 'flex';
+    };
+  }
+
+  // ── URL duplicate check ──────────────────────────────
+  const urlHint = document.createElement('p');
+  urlHint.className = 'url-hint hidden';
+  urlEl.parentElement!.appendChild(urlHint);
+
+  let urlCheckTimer: ReturnType<typeof setTimeout>;
+  urlEl.addEventListener('input', () => {
+    if (!logoUrlEl.value) updateLogoPreview(getAutoLogo(urlEl.value));
+
+    clearTimeout(urlCheckTimer);
+    urlHint.className = 'url-hint hidden';
+
+    const val = urlEl.value.trim();
+    if (!val) return;
+
+    urlCheckTimer = setTimeout(async () => {
+      const { data } = await supabase
+        .from('resources')
+        .select('name')
+        .eq('url', val)
+        .maybeSingle();
+
+      if (data) {
+        urlHint.textContent = `⚠ Already exists: "${data.name}"`;
+        urlHint.className = 'url-hint url-hint-warn';
+      } else {
+        urlHint.textContent = '✓ URL available';
+        urlHint.className = 'url-hint url-hint-ok';
+      }
+    }, 500);
+  });
+
+  logoUrlEl.addEventListener('input', () => {
+    updateLogoPreview(logoUrlEl.value || getAutoLogo(urlEl.value));
+  });
+
+  // ── Submit ───────────────────────────────────────────
+  resourceForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    submitBtn.textContent = 'Adding…';
+    submitBtn.disabled = true;
+    formError.classList.add('hidden');
+    formSuccess.classList.add('hidden');
+
+    const categoryId  = parseInt(categoryEl.value);
+    const name        = (document.getElementById('name') as HTMLInputElement).value.trim();
+    const description = (document.getElementById('description') as HTMLTextAreaElement).value.trim();
+    const url         = urlEl.value.trim();
+    const isNew       = (document.getElementById('is-new') as HTMLInputElement).checked;
+    const logoUrl     = logoUrlEl.value.trim() || getAutoLogo(url);
+
+    // Final duplicate check before insert
+    const { data: existing } = await supabase
+      .from('resources')
+      .select('name')
+      .eq('url', url)
+      .maybeSingle();
+
+    if (existing) {
+      formError.textContent = `This resource already exists: "${existing.name}"`;
+      formError.classList.remove('hidden');
+      submitBtn.textContent = 'Add Resource';
+      submitBtn.disabled = false;
+      return;
+    }
+
+    const newUntil = isNew
+      ? new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString()
+      : null;
+
+    const { error } = await supabase.from('resources').insert({
+      category_id: categoryId,
+      name,
+      description,
+      url,
+      logo_url: logoUrl || null,
+      new_until: newUntil,
+    });
+
+    if (error) {
+      formError.textContent = error.message;
+      formError.classList.remove('hidden');
+    } else {
+      formSuccess.textContent = `"${name}" added successfully!`;
+      formSuccess.classList.remove('hidden');
+      resourceForm.reset();
+      updateLogoPreview('');
+      urlHint.className = 'url-hint hidden';
+    }
+
+    submitBtn.textContent = 'Add Resource';
+    submitBtn.disabled = false;
+  });
+
+  checkSession();
+</script>
+
+<style>
+  #admin-root {
+    min-height: 100vh;
+    background: var(--bg);
+  }
+
+  .screen { width: 100%; }
+  .hidden { display: none !important; }
+
+  /* ── Login ── */
+  #login-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+  }
+
+  .admin-card {
+    width: 100%;
+    max-width: 340px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+  }
+
+  .admin-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+  .admin-logo img { width: 20px; height: 20px; }
+
+  /* ── Admin header ── */
+  .admin-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1.5rem;
+    height: 56px;
+    border-bottom: 1px solid var(--border);
+    background: var(--navbar-bg);
+    backdrop-filter: blur(16px);
+  }
+  .admin-header-left {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .admin-header-left img { width: 20px; height: 20px; }
+
+  /* ── Main ── */
+  .admin-main {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+
+  .admin-form-card {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .form-card-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .admin-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.01em;
+    margin: 0 0 0.2rem;
+  }
+
+  .admin-subtitle {
+    font-size: 0.78rem;
+    color: var(--text-faint);
+    margin: 0;
+  }
+
+  /* ── Form ── */
+  .resource-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.5rem;
+  }
+  #login-form { display: flex; flex-direction: column; gap: 0.875rem; }
+
+  .field { display: flex; flex-direction: column; gap: 0.35rem; }
+
+  .field-row-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.875rem;
+  }
+
+  label {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+  .field-hint {
+    font-size: 0.75rem;
+    color: var(--text-faint);
+    font-weight: 400;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="url"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 0.55rem 0.8rem;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: rgba(255,255,255,0.05);
+    color: var(--text);
+    font-size: 0.85rem;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    resize: vertical;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--border-accent);
+    box-shadow: 0 0 0 3px rgba(97,218,251,0.08);
+  }
+  input::placeholder, textarea::placeholder { color: var(--text-faint); }
+  select option { background: #1a1a20; }
+
+  /* Fix browser autofill */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px #141418 inset !important;
+    -webkit-text-fill-color: var(--text) !important;
+    caret-color: var(--text);
+    border: 1px solid var(--border-strong) !important;
+  }
+
+  .mt-2 { margin-top: 0.5rem; }
+
+  /* ── Logo ── */
+  .logo-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .logo-url-input { flex: 1; }
+
+  .logo-preview {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: rgba(255,255,255,0.05);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .logo-preview img { width: 100%; height: 100%; object-fit: contain; padding: 5px; }
+  .logo-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-faint);
+  }
+
+  /* ── Form footer ── */
+  .form-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border);
+    margin-top: 0.25rem;
+  }
+
+  .btn-submit {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 1.125rem;
+    border-radius: 6px;
+    background: var(--accent);
+    color: #0a0a0d;
+    font-size: 0.82rem;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .btn-submit:hover { opacity: 0.88; }
+  .btn-submit:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ── Toggle ── */
+  .toggle-label {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    cursor: pointer;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    user-select: none;
+  }
+  .toggle-input { display: none; }
+  .toggle-track {
+    position: relative;
+    width: 36px;
+    height: 20px;
+    border-radius: 99px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    transition: background 0.2s, border-color 0.2s;
+    flex-shrink: 0;
+  }
+  .toggle-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--text-faint);
+    transition: transform 0.2s, background 0.2s;
+  }
+  .toggle-input:checked + .toggle-track {
+    background: var(--accent-dim);
+    border-color: var(--border-accent);
+  }
+  .toggle-input:checked + .toggle-track .toggle-thumb {
+    transform: translateX(16px);
+    background: var(--accent);
+  }
+
+  /* ── Buttons ── */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.575rem 1.25rem;
+    border-radius: 6px;
+    background: var(--accent);
+    color: #0a0a0d;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    width: 100%;
+    transition: opacity 0.15s;
+  }
+  .btn-primary:hover { opacity: 0.88; }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn-ghost {
+    padding: 0.35rem 0.75rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-ghost:hover { color: var(--text); border-color: var(--border-strong); }
+
+  /* ── URL hint ── */
+  .url-hint {
+    font-size: 0.75rem;
+    margin-top: 0.3rem;
+    transition: opacity 0.15s;
+  }
+  .url-hint.hidden { display: none; }
+  .url-hint-ok  { color: #4ade80; }
+  .url-hint-warn { color: #fbbf24; }
+
+  /* ── Messages ── */
+  .error-msg {
+    font-size: 0.82rem;
+    color: #f87171;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-sm);
+    background: rgba(248,113,113,0.08);
+    border: 1px solid rgba(248,113,113,0.2);
+  }
+  .success-msg {
+    font-size: 0.82rem;
+    color: #4ade80;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-sm);
+    background: rgba(74,222,128,0.08);
+    border: 1px solid rgba(74,222,128,0.2);
+  }
+</style>

@@ -1,0 +1,160 @@
+---
+const steps = [
+  {
+    number: '01',
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
+    title: 'Install in seconds',
+    description: 'Search for "ReactToolkit" in the VS Code Extensions panel, or install directly from the Marketplace.',
+    color: '#61dafb',
+  },
+  {
+    number: '02',
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>`,
+    title: 'Open the sidebar',
+    description: 'Click the ReactToolkit icon in your activity bar to reveal the full resource panel right inside your editor.',
+    color: '#a78bfa',
+  },
+  {
+    number: '03',
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>`,
+    title: 'Search and discover',
+    description: 'Use instant fuzzy search across 270+ curated resources. Filter by category, save favorites, and open links without leaving your editor.',
+    color: '#34d399',
+  },
+];
+---
+
+<section class="py-24 px-5" style="border-top:1px solid var(--border);">
+  <div class="max-w-6xl mx-auto">
+
+    <div class="text-center mb-14" data-animate>
+      <p class="text-sm font-semibold mb-3" style="color:var(--accent);letter-spacing:0.08em;text-transform:uppercase;">How it works</p>
+      <h2 class="text-3xl md:text-4xl font-bold mb-4" style="color:var(--text);letter-spacing:-0.02em;">Up and running in three steps</h2>
+      <p class="text-base md:text-lg max-w-xl mx-auto" style="color:var(--text-muted);">No config. No setup. Just install and start discovering.</p>
+    </div>
+
+    <div class="steps-grid">
+      {steps.map((step, i) => (
+        <div
+          class="step-card"
+          data-animate
+          data-delay={String(i + 1)}
+          style={`--step-color:${step.color};`}
+        >
+          <!-- Connector line (desktop) -->
+          {i < steps.length - 1 && (
+            <div class="step-connector" aria-hidden="true"></div>
+          )}
+
+          <div class="step-inner">
+            <div class="step-top">
+              <div class="step-icon-wrap">
+                <div class="w-5 h-5" set:html={step.icon} />
+              </div>
+              <span class="step-number">{step.number}</span>
+            </div>
+            <h3 class="step-title">{step.title}</h3>
+            <p class="step-desc">{step.description}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+
+  </div>
+</section>
+
+<style>
+  .steps-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    position: relative;
+  }
+  @media (min-width: 768px) {
+    .steps-grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+  }
+
+  .step-card {
+    position: relative;
+  }
+
+  /* Horizontal connector between cards on desktop */
+  .step-connector {
+    display: none;
+  }
+  @media (min-width: 768px) {
+    .step-connector {
+      display: block;
+      position: absolute;
+      top: 21px; /* aligns with icon center */
+      right: -0.75rem;
+      width: 1.5rem;
+      height: 1px;
+      background: linear-gradient(to right, var(--border-strong), transparent);
+      z-index: 1;
+    }
+  }
+
+  .step-inner {
+    height: 100%;
+    padding: 1.5rem;
+    border-radius: var(--radius);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
+  }
+  .step-card:hover .step-inner {
+    border-color: color-mix(in srgb, var(--step-color) 30%, transparent);
+    background: rgba(255,255,255,0.025);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.25), 0 0 0 1px rgba(255,255,255,0.04);
+  }
+
+  .step-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .step-icon-wrap {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in srgb, var(--step-color) 12%, transparent);
+    color: var(--step-color);
+    transition: background 0.25s, box-shadow 0.25s;
+    flex-shrink: 0;
+  }
+  .step-card:hover .step-icon-wrap {
+    background: color-mix(in srgb, var(--step-color) 18%, transparent);
+    box-shadow: 0 0 16px color-mix(in srgb, var(--step-color) 25%, transparent);
+  }
+
+  .step-number {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--text-faint);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .step-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.01em;
+  }
+
+  .step-desc {
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+</style>

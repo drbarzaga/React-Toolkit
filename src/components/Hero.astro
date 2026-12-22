@@ -1,0 +1,318 @@
+---
+import { SUPABASE_URL, SUPABASE_KEY } from '../lib/env';
+
+let totalResources = 270;
+let totalCategories = 40;
+try {
+  const [rRes, cRes] = await Promise.all([
+    fetch(`${SUPABASE_URL}/rest/v1/resources?select=id`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, Prefer: 'count=exact', Range: '0-0' } }),
+    fetch(`${SUPABASE_URL}/rest/v1/categories?select=id`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, Prefer: 'count=exact', Range: '0-0' } }),
+  ]);
+  totalResources = parseInt(rRes.headers.get('content-range')?.split('/')[1] ?? '270');
+  totalCategories = parseInt(cRes.headers.get('content-range')?.split('/')[1] ?? '40');
+} catch {}
+
+let installs = '–';
+try {
+  const res = await fetch('https://marketplace.visualstudio.com/_apis/public/gallery/extensionquery', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json;api-version=3.0-preview.1',
+    },
+    body: JSON.stringify({
+      filters: [{ criteria: [{ filterType: 7, value: 'drbarzaga.reacttoolkit' }] }],
+      flags: 914,
+    }),
+  });
+  const data = await res.json();
+  const stats = data.results?.[0]?.extensions?.[0]?.statistics ?? [];
+  const stat = stats.find((s: any) => s.statisticName === 'install');
+  const count = stat?.value ?? 0;
+  installs = count >= 1000 ? (count / 1000).toFixed(1) + 'k' : String(Math.floor(count));
+} catch {}
+---
+
+<section class="relative min-h-[100svh] flex items-center justify-center overflow-hidden pt-14">
+
+  <!-- Particles canvas -->
+  <canvas id="hero-canvas" class="absolute inset-0 w-full h-full pointer-events-none" style="z-index:0;opacity:0.65;"></canvas>
+
+  <!-- Meteors -->
+  <div id="hero-meteors" class="absolute inset-0 pointer-events-none" style="z-index:0;overflow:hidden;"></div>
+
+  <!-- Ambient orbs -->
+  <div class="absolute inset-0 pointer-events-none overflow-hidden">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+
+  <div class="relative max-w-4xl mx-auto px-5 text-center py-28 md:py-36">
+
+    <!-- Badge -->
+    <div class="hero-badge badge inline-flex mb-7">
+      <span class="w-1.5 h-1.5 rounded-full flex-shrink-0" style="background:var(--accent);animation:pulse 2.5s ease-in-out infinite;"></span>
+      <span class="hidden sm:inline">VS Code Extension &nbsp;·&nbsp; 270+ resources &nbsp;·&nbsp; 40+ categories</span>
+      <span class="sm:hidden">VS Code Extension · 270+ resources</span>
+    </div>
+
+    <!-- Heading -->
+    <h1 class="hero-title text-[2.6rem] sm:text-5xl md:text-[4.5rem] font-extrabold tracking-tight mb-5 md:mb-6" style="line-height:1.08;color:var(--text);">
+      Every React resource<br />
+      <span class="accent-shimmer">you'll ever need</span>
+    </h1>
+
+    <!-- Sub -->
+    <p class="hero-sub text-base sm:text-lg md:text-xl max-w-2xl mx-auto mb-9 md:mb-10 leading-relaxed" style="color:var(--text-muted);">
+      Discover the best React libraries, tools, and resources — carefully curated, easy to search, and built to save you time.
+    </p>
+
+    <!-- CTAs -->
+    <div class="hero-ctas flex flex-col sm:flex-row items-center justify-center gap-3">
+      <a
+        href="https://marketplace.visualstudio.com/items?itemName=drbarzaga.reacttoolkit"
+        target="_blank"
+        rel="noopener"
+        class="btn-primary w-full sm:w-auto justify-center"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        Install for VS Code
+      </a>
+      <a href="/resources" class="btn-secondary btn-browse w-full sm:w-auto justify-center">
+        Browse Resources
+        <svg class="browse-arrow w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+      </a>
+    </div>
+    <p class="mt-4 text-sm" style="color:var(--text-faint);">{installs} installs on the VS Code Marketplace</p>
+
+    <!-- Extension Preview -->
+    <div class="hero-preview">
+      <div class="preview-glow"></div>
+      <div class="preview-window">
+        <div class="preview-body">
+          <img
+            src="/extension-preview.png"
+            alt="ReactToolkit VS Code Extension"
+            class="preview-img"
+            loading="lazy"
+            decoding="async"
+          />
+          <div class="preview-fade"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="hero-stats mt-6 grid grid-cols-2 sm:grid-cols-4 gap-px overflow-hidden rounded-2xl" style="border:1px solid var(--border);background:var(--border);">
+      {[
+        { value: `${totalResources}+`, label: 'Resources' },
+        { value: `${totalCategories}+`, label: 'Categories' },
+        { value: 'v1.6', label: 'Latest Version' },
+        { value: 'Free', label: 'Forever' },
+      ].map(stat => (
+        <div class="text-center py-5 px-4" style="background:var(--bg-card);">
+          <div class="text-2xl font-bold" style="color:var(--text);">{stat.value}</div>
+          <div class="text-xs mt-1" style="color:var(--text-faint);">{stat.label}</div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  .orb-1 {
+    width: 500px; height: 500px;
+    top: 30%; left: 50%;
+    background: var(--glow);
+  }
+  .orb-2 {
+    width: 280px; height: 280px;
+    bottom: 15%; right: 12%;
+    background: var(--accent-dim);
+    opacity: 0.35;
+  }
+
+  /* ── Meteors ── */
+  .hero-meteor {
+    position: absolute;
+    top: 0;
+    width: 1px;
+    height: 130px;
+    background: linear-gradient(to bottom, rgba(97,218,251,0.85) 0%, transparent 100%);
+    border-radius: 9999px;
+    animation: meteor-fall linear infinite;
+    opacity: 0;
+  }
+  @keyframes meteor-fall {
+    0%   { opacity: 0;   transform: rotate(-45deg) translateY(-160px); }
+    4%   { opacity: 1; }
+    75%  { opacity: 0.5; }
+    100% { opacity: 0;   transform: rotate(-45deg) translateY(1600px); }
+  }
+
+  /* ── Extension Preview ── */
+  .hero-preview {
+    position: relative;
+    margin-top: 3.5rem;
+    animation: fadeUp 0.85s cubic-bezier(0.16,1,0.3,1) both;
+    animation-delay: 0.54s;
+  }
+
+  .preview-glow {
+    position: absolute;
+    inset: -40px -60px;
+    background:
+      radial-gradient(ellipse 70% 55% at 50% 65%, rgba(97,218,251,0.13) 0%, transparent 65%),
+      radial-gradient(ellipse 40% 30% at 20% 80%, rgba(97,218,251,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 30% at 80% 80%, rgba(97,218,251,0.06) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .preview-window {
+    position: relative;
+    z-index: 1;
+    border-radius: 12px;
+    border: 1px solid rgba(97,218,251,0.18);
+    background: #0d1117;
+    overflow: hidden;
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,0.05),
+      0 20px 60px rgba(0,0,0,0.55),
+      0 4px 24px rgba(0,0,0,0.4),
+      0 0 80px rgba(97,218,251,0.07);
+    transform: perspective(1400px) rotateX(5deg) scale(0.99);
+    transform-origin: center top;
+    transition: transform 0.5s cubic-bezier(0.16,1,0.3,1), box-shadow 0.5s ease;
+  }
+
+  .preview-window:hover {
+    transform: perspective(1400px) rotateX(2deg) scale(1);
+    box-shadow:
+      0 0 0 1px rgba(97,218,251,0.22),
+      0 28px 80px rgba(0,0,0,0.6),
+      0 4px 24px rgba(0,0,0,0.4),
+      0 0 100px rgba(97,218,251,0.11);
+  }
+
+  .preview-body { position: relative; overflow: hidden; }
+
+  .preview-img {
+    width: 100%;
+    height: auto;
+    display: block;
+    max-height: 540px;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .preview-fade {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 140px;
+    background: linear-gradient(to bottom, transparent 0%, rgba(10,10,13,0.6) 50%, var(--bg) 100%);
+    pointer-events: none;
+  }
+
+  .btn-browse {
+    position: relative;
+    overflow: hidden;
+  }
+  /* Shimmer sweep on idle */
+  .btn-browse::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 40%, rgba(97,218,251,0.07) 50%, transparent 60%);
+    background-size: 200% 100%;
+    background-position: 200% 0;
+    animation: btn-sweep 3s ease-in-out infinite 1.5s;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  @keyframes btn-sweep {
+    0%   { background-position: 200% 0; }
+    50%  { background-position: -200% 0; }
+    100% { background-position: -200% 0; }
+  }
+  /* Arrow nudge on hover */
+  .btn-browse .browse-arrow {
+    transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .btn-browse:hover .browse-arrow {
+    transform: translateX(4px);
+  }
+  /* Glow border on hover */
+  .btn-browse:hover {
+    border-color: var(--border-accent);
+    color: var(--text);
+    box-shadow: 0 0 18px rgba(97,218,251,0.12);
+  }
+</style>
+
+<script is:inline>
+(function () {
+  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var isMobile = window.innerWidth < 768;
+
+  /* ── Canvas particles ── */
+  var canvas = document.getElementById('hero-canvas');
+  if (canvas && !reducedMotion) {
+    var ctx = canvas.getContext('2d');
+    var W, H, pts, raf;
+    function resize() { W = canvas.width = canvas.offsetWidth; H = canvas.height = canvas.offsetHeight; }
+    function init() {
+      var count = isMobile ? 28 : 60;
+      pts = Array.from({ length: count }, function () { return {
+        x: Math.random() * W, y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.22, vy: (Math.random() - 0.5) * 0.22,
+        r: Math.random() * 0.9 + 0.4,
+        a: Math.random() * 0.3 + 0.08,
+      }; });
+    }
+    function tick() {
+      ctx.clearRect(0, 0, W, H);
+      for (var i = 0; i < pts.length; i++) {
+        var p = pts[i];
+        p.x = (p.x + p.vx + W) % W;
+        p.y = (p.y + p.vy + H) % H;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(97,218,251,' + p.a + ')';
+        ctx.fill();
+      }
+      raf = requestAnimationFrame(tick);
+    }
+    resize(); init(); tick();
+    window.addEventListener('resize', function () {
+      isMobile = window.innerWidth < 768;
+      cancelAnimationFrame(raf); resize(); init(); tick();
+    });
+  }
+
+  /* ── Meteors ── */
+  var meteors = document.getElementById('hero-meteors');
+  if (meteors && !reducedMotion && !isMobile) {
+    var cols = [5, 12, 22, 33, 44, 55, 63, 74, 82, 91, 18, 48, 70, 88, 38];
+    cols.forEach(function (left, i) {
+      var m = document.createElement('span');
+      m.className = 'hero-meteor';
+      m.style.left = left + '%';
+      m.style.animationDelay = (i * 0.65) + 's';
+      m.style.animationDuration = ((Math.random() * 3) + 5).toFixed(1) + 's';
+      meteors.appendChild(m);
+    });
+  }
+})();
+</script>

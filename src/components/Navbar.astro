@@ -1,0 +1,284 @@
+---
+let stars = '–';
+try {
+  const res = await fetch('https://api.github.com/repos/drbarzaga/ReactToolkit-VSCE');
+  const data = await res.json();
+  const count = data.stargazers_count ?? 0;
+  stars = count >= 1000 ? (count / 1000).toFixed(1) + 'k' : String(count);
+} catch {}
+---
+
+<header class="rt-navbar">
+  <div class="max-w-6xl mx-auto px-5 h-14 flex items-center justify-between gap-6">
+
+    <!-- Logo -->
+    <a href="/" class="flex items-center gap-2.5 shrink-0" style="color:var(--text);text-decoration:none;">
+      <img src="/toolkit-icon.svg" alt="ReactToolkit" class="w-5 h-5" />
+      <span style="font-size:1.05rem;font-weight:700;letter-spacing:-0.01em;">ReactToolkit</span>
+    </a>
+
+    <!-- Desktop Nav -->
+    <nav class="hidden md:flex items-center gap-1">
+      <a href="/#features" class="rt-nav-link">Features</a>
+      <a href="/resources" class="rt-nav-link" data-navlink>Resources</a>
+      <a href="/#install" class="rt-nav-link">Install</a>
+    </nav>
+
+    <!-- Right side actions -->
+    <div class="flex items-center gap-2 shrink-0">
+      <!-- GitHub star (desktop/tablet) -->
+      <div class="hidden sm:flex items-center gh-star-wrap">
+        <a
+          href="https://github.com/drbarzaga/ReactToolkit-VSCE"
+          target="_blank"
+          rel="noopener"
+          class="gh-star-left"
+          aria-label="Star on GitHub"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+          </svg>
+          Star on GitHub
+        </a>
+        <a
+          href="https://github.com/drbarzaga/ReactToolkit-VSCE/stargazers"
+          target="_blank"
+          rel="noopener"
+          class="gh-star-count"
+          aria-label="Stargazers"
+        ><span class="gh-stars-count">{stars}</span> ⭐</a>
+      </div>
+
+      <!-- Hamburger button (mobile only) -->
+      <button
+        id="mobile-menu-btn"
+        class="mobile-menu-btn"
+        aria-label="Toggle navigation"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
+        <svg class="icon-hamburger" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <line x1="3" y1="12" x2="21" y2="12"/>
+          <line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+        <svg class="icon-close hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="mobile-menu" class="mobile-menu" aria-hidden="true">
+    <div class="max-w-6xl mx-auto px-4 pb-4 pt-2 flex flex-col gap-0.5">
+      <a href="/#features" class="rt-nav-link mobile-nav-link">Features</a>
+      <a href="/resources" class="rt-nav-link mobile-nav-link" data-navlink>Resources</a>
+      <a href="/#install" class="rt-nav-link mobile-nav-link">Install</a>
+
+      <div class="pt-3 mt-1.5" style="border-top:1px solid var(--border);">
+        <div class="gh-star-wrap inline-flex">
+          <a
+            href="https://github.com/drbarzaga/ReactToolkit-VSCE"
+            target="_blank"
+            rel="noopener"
+            class="gh-star-left"
+            aria-label="Star on GitHub"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+            </svg>
+            Star on GitHub
+          </a>
+          <a
+            href="https://github.com/drbarzaga/ReactToolkit-VSCE/stargazers"
+            target="_blank"
+            rel="noopener"
+            class="gh-star-count"
+            aria-label="Stargazers"
+          ><span class="gh-stars-count">{stars} ⭐</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .rt-nav-link {
+    display: block;
+    padding: 0.375rem 0.75rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.15s, background 0.15s;
+  }
+  .rt-nav-link:hover {
+    color: var(--text);
+    background: var(--bg-card);
+  }
+
+  .mobile-nav-link {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
+  }
+
+  /* Mobile menu button — hidden on desktop */
+  .mobile-menu-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s, background 0.15s;
+  }
+  @media (min-width: 768px) {
+    .mobile-menu-btn { display: none; }
+  }
+  .mobile-menu-btn:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+    background: var(--bg-input);
+  }
+  .mobile-menu-btn[aria-expanded="true"] {
+    color: var(--accent);
+    border-color: var(--border-accent);
+    background: var(--accent-dim);
+  }
+
+  /* Mobile menu */
+  .mobile-menu {
+    display: none;
+    border-top: 1px solid var(--border);
+    background: var(--navbar-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+  .mobile-menu.open {
+    display: block;
+    animation: menuSlideDown 0.22s cubic-bezier(0.16,1,0.3,1) both;
+  }
+  @keyframes menuSlideDown {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* GitHub star */
+  .gh-star-wrap {
+    border-radius: var(--radius);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-card);
+    overflow: hidden;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .gh-star-wrap:hover {
+    border-color: var(--border-accent);
+    background: var(--bg-card-hover);
+  }
+  .gh-star-left {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 34px;
+    padding: 0 0.75rem;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+  .gh-star-wrap:hover .gh-star-left { color: var(--text); }
+  .gh-star-count {
+    display: flex;
+    align-items: center;
+    height: 34px;
+    padding: 0 0.625rem;
+    color: var(--text);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-decoration: none;
+    border-left: 1px solid var(--border-strong);
+    transition: color 0.15s;
+  }
+  .gh-star-wrap:hover .gh-star-count { color: var(--text-muted); }
+</style>
+
+<script>
+  function initMobileMenu() {
+    const btn = document.getElementById('mobile-menu-btn') as HTMLButtonElement | null;
+    const menu = document.getElementById('mobile-menu');
+    if (!btn || !menu) return;
+
+    const hamburger = btn.querySelector<SVGElement>('.icon-hamburger');
+    const closeIcon = btn.querySelector<SVGElement>('.icon-close');
+
+    function openMenu() {
+      menu.classList.add('open');
+      menu.setAttribute('aria-hidden', 'false');
+      btn.setAttribute('aria-expanded', 'true');
+      hamburger?.classList.add('hidden');
+      closeIcon?.classList.remove('hidden');
+    }
+    function closeMenu() {
+      menu.classList.remove('open');
+      menu.setAttribute('aria-hidden', 'true');
+      btn.setAttribute('aria-expanded', 'false');
+      hamburger?.classList.remove('hidden');
+      closeIcon?.classList.add('hidden');
+    }
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      menu.classList.contains('open') ? closeMenu() : openMenu();
+    });
+
+    menu.querySelectorAll<HTMLAnchorElement>('.mobile-nav-link').forEach(link => {
+      link.addEventListener('click', closeMenu);
+    });
+
+    document.addEventListener('click', (e) => {
+      const header = document.querySelector<HTMLElement>('.rt-navbar');
+      if (header && !header.contains(e.target as Node)) closeMenu();
+    });
+  }
+
+  initMobileMenu();
+  document.addEventListener('astro:page-load', initMobileMenu);
+
+  async function loadGitHubStars() {
+    try {
+      const res = await fetch('https://api.github.com/repos/drbarzaga/ReactToolkit-VSCE');
+      const data = await res.json();
+      const count: number = data.stargazers_count ?? 0;
+      const label = count >= 1000 ? (count / 1000).toFixed(1) + 'k' : String(count);
+      document.querySelectorAll<HTMLElement>('.gh-stars-count').forEach(el => {
+        el.textContent = label;
+      });
+    } catch {}
+  }
+  loadGitHubStars();
+
+  // Smooth-scroll: same-page Resources link
+  function initNavLinks() {
+    document.querySelectorAll<HTMLAnchorElement>('[data-navlink]').forEach(link => {
+      link.addEventListener('click', e => {
+        const href = link.getAttribute('href') ?? '';
+        const isSamePage = window.location.pathname === href || window.location.pathname === href + '/';
+        if (isSamePage) {
+          e.preventDefault();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+    });
+  }
+  initNavLinks();
+  document.addEventListener('astro:page-load', initNavLinks);
+</script>
