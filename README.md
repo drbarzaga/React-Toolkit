@@ -216,6 +216,7 @@ Essential libraries and tools for building modern React applications.
 - **[Gelatin UI](https://gelatinui.com/)**: React controls, animated icons and dashboard blocks with live examples and individual installs through the shadcn CLI.
 - **[SVAR React Core](https://svar.dev/react/core/)**: 30+ open-source React components and form controls — buttons, popups, menus, date pickers, and more
 - **[Mova UI](https://mova-ui.com/)**: 220+ MIT-licensed interactive React motion components, View Transitions theme switches, and AI agent UI blocks installed via offline source-copy CLI.
+- **[Shadcnblocks](https://www.shadcnblocks.com)**: Free and paid shadcn/ui blocks, components and templates for React and Tailwind CSS, installable with the shadcn CLI.
 
 ## Tables
 
