@@ -1,31 +1,62 @@
 <div align="center">
 
+<a href="https://reacttoolkit.vercel.app"><img src="assets/banner.png" alt="React Toolkit. Find the right React library: 300+ hand-picked tools, install the ones you need together." width="100%" /></a>
+
 # React Toolkit
 
-Essential libraries and tools for building modern React applications.
+A hand-picked catalog of React libraries, tools and learning resources.<br/>
+Search it on the web, use it inside your editor, or read it right here.
 
-[![Stars](https://img.shields.io/github/stars/drbarzaga/react-toolkit?style=flat-square&color=yellow)](https://github.com/drbarzaga/react-toolkit/stargazers)
-[![Forks](https://img.shields.io/github/forks/drbarzaga/react-toolkit?style=flat-square)](https://github.com/drbarzaga/react-toolkit/network/members)
-[![Issues](https://img.shields.io/github/issues/drbarzaga/react-toolkit?style=flat-square)](https://github.com/drbarzaga/react-toolkit/issues)
-[![License](https://img.shields.io/github/license/drbarzaga/react-toolkit?style=flat-square)](LICENSE)
+<a href="https://reacttoolkit.vercel.app"><img src="assets/button-catalog.png" alt="Browse the catalog" height="44" /></a>&nbsp;&nbsp;<a href="https://marketplace.visualstudio.com/items?itemName=drbarzaga.reacttoolkit"><img src="assets/button-vscode.png" alt="Install for VS Code" height="44" /></a>
 
-[![Share on X](https://img.shields.io/badge/Share%20on%20X-black?logo=x&style=flat-square)](https://twitter.com/intent/tweet?text=Check%20out%20this%20awesome%20React%20toolkit%20collection!%20https%3A%2F%2Fgithub.com%2Fdrbarzaga%2Freact-toolkit)
-[![Share on LinkedIn](https://img.shields.io/badge/Share%20on%20LinkedIn-0A66C2?logo=linkedin&style=flat-square)](https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fgithub.com%2Fdrbarzaga%2Freact-toolkit)
-[![Share on Reddit](https://img.shields.io/badge/Share%20on%20Reddit-FF4500?logo=reddit&style=flat-square)](https://www.reddit.com/submit?url=https%3A%2F%2Fgithub.com%2Fdrbarzaga%2Freact-toolkit&title=React%20Toolkit%20Collection)
+Just want the list? [Jump to the contents](#table-of-contents)
 
-<br/>
-
-![React Toolkit Banner](assets/banner.png)
+[![Stars](https://img.shields.io/github/stars/drbarzaga/React-Toolkit?style=flat-square&label=stars&labelColor=14236b&color=2447d8)](https://github.com/drbarzaga/React-Toolkit/stargazers)
+[![VS Code installs](https://vsmarketplacebadges.dev/installs-short/drbarzaga.reacttoolkit.svg?style=flat-square&label=installs&labelColor=14236b&color=2447d8)](https://marketplace.visualstudio.com/items?itemName=drbarzaga.reacttoolkit)
+[![MIT license](https://img.shields.io/github/license/drbarzaga/React-Toolkit?style=flat-square&labelColor=14236b&color=2447d8)](LICENSE)
+[![Contributions welcome](https://img.shields.io/badge/contributions-welcome-2447d8?style=flat-square&labelColor=14236b)](CONTRIBUTING.md)
 
 </div>
 
----
+### Pick your libraries, install them together
+
+Press the plus on the libraries you want and they join your kit. You get one install command for npm, pnpm, yarn or bun, with development tools kept apart.
+
+<p><a href="https://reacttoolkit.vercel.app">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/kit.png" />
+    <img src="assets/kit.gif" alt="Next.js, Zustand and Vitest are searched and added to a kit, which gives a single pnpm command to copy" width="100%" />
+  </picture>
+</a></p>
+
+You can also share a kit with a link, or copy it as text for your AI assistant.
+
+### Start from a ready-made kit
+
+Pick what you are building. The kit opens on the website with its install command, and you can add or remove libraries before you copy it.
+
+<p align="center">
+<a href="https://reacttoolkit.vercel.app/?kit=11a0nd1.2ygriz.g4dpy3.6vq9ns.1usfa0f.i0rjun"><img src="assets/kits/full-stack.png" alt="Full-stack app: Next.js, Better Auth, Tanstack Query, React Hook Form, Zod and Tailwind CSS" width="49%" /></a>
+<a href="https://reacttoolkit.vercel.app/?kit=1gwnbgv.1aasdsk.kg5wi.1j8v973.7o3qhi.tblnpk"><img src="assets/kits/dashboard.png" alt="Dashboard: Vite, React Router, Mantine, Tanstack Table, ECharts for React and Zustand" width="49%" /></a>
+<a href="https://reacttoolkit.vercel.app/?kit=11a0nd1.rquu5m.19ro6ld.1usfa0f.i0rjun.j9z54c"><img src="assets/kits/ai-chat.png" alt="AI chat: Next.js, Vercel AI SDK, Markstream, Zod, Tailwind CSS and Lucide" width="49%" /></a>
+<a href="https://reacttoolkit.vercel.app/?kit=1uqopwg.1u1msf.11zk8hw.kxszlh.1hqwwkm.ysdooq"><img src="assets/kits/components.png" alt="Component library: Storybook, Vitest, React Testing Library, Playwright, Radix UI and Changesets" width="49%" /></a>
+</p>
+
+### Use it inside your editor
+
+The [VS Code extension](https://marketplace.visualstudio.com/items?itemName=drbarzaga.reacttoolkit) has the same catalog in your sidebar. **Install in project** writes the command in a terminal, uses your package manager and skips what you already have. It only runs when you press Enter.
+
+<a href="https://marketplace.visualstudio.com/items?itemName=drbarzaga.reacttoolkit"><img src="assets/vscode.png" alt="The React Toolkit panel in VS Code, with the catalog and a kit ready to install" width="100%" /></a>
+
+### Add a library
+
+This README is the catalog. Add one line, and the website and the extension update once it is merged. See [how to contribute](#contributing).
 
 ## Table of Contents
 
 <table>
 <tr>
-<td valign="top">
+<td valign="top" width="300">
 
 **Foundation**
 - [Frameworks](#frameworks)
@@ -50,7 +81,7 @@ Essential libraries and tools for building modern React applications.
 - [Audio & Video](#audio--video)
 
 </td>
-<td valign="top">
+<td valign="top" width="300">
 
 **Data & State**
 - [State Management](#state-management)
@@ -77,7 +108,7 @@ Essential libraries and tools for building modern React applications.
 - [Utilities](#utilities)
 
 </td>
-<td valign="top">
+<td valign="top" width="300">
 
 **Development**
 - [Component Development](#component-development)
@@ -102,6 +133,10 @@ Essential libraries and tools for building modern React applications.
 </td>
 </tr>
 </table>
+
+# Foundation
+
+<img src="assets/families/foundation.png" alt="" width="100%" />
 
 ## Frameworks
 
@@ -134,20 +169,11 @@ Essential libraries and tools for building modern React applications.
 - **[React Router](https://reactrouter.com/)**: The standard routing library for React applications. `npm i react-router`
 - **[Reach Router](https://reach.tech/router)**: A routing library with a focus on accessibility and simplicity. `npm i @reach/router`
 
-## Drag & Drop
+<p align="right"><a href="#table-of-contents">Back to contents</a></p>
 
-*Libraries for building intuitive drag-and-drop interactions.*
+# UI & Styling
 
-- **[Swapy](https://swapy.tahazsh.com/)**: A framework-agnostic tool that converts any layout into a drag-to-swap one with just a few lines of code. `npm i swapy`
-- **[DnDKit](https://dndkit.com/)**: A lightweight, performant, accessible and extensible drag & drop toolkit for React. `npm i @dnd-kit/core`
-- **[React Beautiful DnD](https://github.com/atlassian/react-beautiful-dnd)**: A powerful and beautiful drag-and-drop library for lists with React.
-- **[React DnD](https://react-dnd.github.io/react-dnd/about)**: A set of React utilities to help you build complex drag-and-drop interfaces. `npm i react-dnd react-dnd-html5-backend`
-- **[SortableJS](https://github.com/SortableJS/react-sortablejs)**: A React wrapper for SortableJS, a library for reorderable drag-and-drop lists. `npm i react-sortablejs sortablejs`
-- **[React Dragula](https://github.com/bevacqua/react-dragula)**: A drag-and-drop library for React based on Dragula. `npm i react-dragula`
-- **[React Complex Tree](https://rct.lukasbach.com/)**: Unopinionated Accessible Tree Component with Multi-Select and Drag-And-Drop. `npm i react-complex-tree`
-- **[FormKit’s Drag and Drop](https://drag-and-drop.formkit.com/)**: A small library for adding data-first drag and drop sorting and transferring for lists in your app. It’s simple, flexible, framework agnostic, and clocks in at only ~4Kb gzipped. `npm i @formkit/drag-and-drop`
-- **[react-movable](https://react-movable.pages.dev/)**: Drag and drop for your React lists and tables. `npm i react-movable`
-- **[GridstackJS](https://gridstackjs.com/)**: Mobile-friendly modern TypeScript library for dashboard layout and creation. Drag-and-drop, multi-column responsive dashboards with bindings for React, Angular, Vue and more. `npm i gridstack`
+<img src="assets/families/ui-styling.png" alt="" width="100%" />
 
 ## UI Frameworks & Libraries
 
@@ -207,78 +233,6 @@ Essential libraries and tools for building modern React applications.
 - **[Mova UI](https://mova-ui.com/)**: 220+ MIT-licensed interactive React motion components, View Transitions theme switches, and AI agent UI blocks installed via offline source-copy CLI.
 - **[Shadcnblocks](https://www.shadcnblocks.com)**: Free and paid shadcn/ui blocks, components and templates for React and Tailwind CSS, installable with the shadcn CLI.
 
-## Tables
-
-*Headless and full-featured solutions for data-heavy grids.*
-
-- **[Tanstack Table](https://tanstack.com/table/latest)**: A headless UI for building powerful tables and datagrids. `npm i @tanstack/react-table`
-- **[Material-UI Table](https://mui.com/components/tables/)**: Tables built with Material-UI, a popular React UI framework. `npm i @mui/material @emotion/react @emotion/styled`
-- **[AG Grid](https://www.ag-grid.com/react-data-grid/)**: A feature-rich datagrid designed for the major JavaScript frameworks. `npm i ag-grid-react ag-grid-community`
-- **[React Data Grid](https://adazzle.github.io/react-data-grid/)**: Excel-like grid component built with React. `npm i react-data-grid`
-- **[Griddle](https://griddlegriddle.github.io/Griddle/)**: A simple grid component for use with React. `npm i griddle-react`
-- **[Tabulator](https://tabulator.info/)**: Interactive Tables and Data Grids. `npm i tabulator-tables`
-- **[SVAR React DataGrid](https://svar.dev/react/datagrid/)**: A React data grid with virtual scrolling, filtering, in-cell editing, and tree data. `npm i @svar-ui/react-grid`
-
-## Forms
-
-*Form state, validation, and submission made simple.*
-
-- **[React Hook Form](https://react-hook-form.com/)**: Performant, flexible, and extensible forms with easy-to-use validation. `npm i react-hook-form`
-- **[Tanstack Form](https://tanstack.com/form/latest)**: A powerful form library for React applications. `npm i @tanstack/react-form`
-- **[Formik](https://formik.org/)**: Build forms in React, without the tears. `npm i formik`
-- **[React Json Schema Form](https://rjsf-team.github.io/react-jsonschema-form/docs/)**: A React component for building Web forms from JSON Schema. `npm i @rjsf/core @rjsf/utils @rjsf/validator-ajv8`
-- **[Formily](https://formilyjs.org/)**: Alibaba Group Unified Form Solution. `npm i @formily/core @formily/react`
-
-## Hooks
-
-*Curated collections of reusable custom hooks.*
-
-- **[useHooks](https://usehooks.com/)**: A collection of reusable React hooks. `npm i @uidotdev/usehooks`
-- **[usehooks-ts](https://usehooks-ts.com/)**: React hook library, ready to use, written in Typescript. `npm i usehooks-ts`
-- **[Novajs](https://novajs.dev/)**: A collection of dependency-free React hooks.
-- **[React Use](https://github.com/streamich/react-use)**: A library of essential React hooks. `npm i react-use`
-- **[ahooks](https://ahooks.js.org/)**: A set of high-quality and reliable React hooks. `npm i ahooks`
-
-## Notifications
-
-*Toast and alert systems to keep users informed.*
-
-- **[Sonner](https://sonner.emilkowal.ski/)**: An opinionated toast component for React. `npm i sonner`
-- **[React Toastify](https://fkhadra.github.io/react-toastify/introduction/)**: A popular library for adding customizable and easy-to-use toast notifications to your React applications. `npm i react-toastify`
-- **[Notistack](https://notistack.com/)**: Highly customizable notification snackbars (toasts) that can be stacked on top of each other. `npm i notistack`
-- **[Reapop](https://louisbarranqueiro.github.io/reapop/)**: A simple and customizable React notifications system. `npm i reapop`
-- **[React Hot Toast](https://react-hot-toast.com/)**: A super easy toast library for React. `npm i react-hot-toast`
-- **[React Notification System](https://igorprado.github.io/react-notification-system/)**: A complete and totally customizable component for notifications in React. `npm i react-notification-system`
-- **[React Toast Notifications](https://jossmac.github.io/react-toast-notifications/)**: A toast notification system for react. `npm i react-toast-notifications`
-- **[pheralb/toast](https://toast.pheralb.dev/)**: An accessible and beautiful toast library for React. `npm i @pheralb/toast`
-
-## State Management
-
-*From simple stores to complex reactive state machines.*
-
-- **[Zustand](https://zustand-demo.pmnd.rs/)**: A small, fast, and scalable bearbones state-management solution. `npm i zustand`
-- **[Tanstack Store](https://tanstack.com/store/latest)**: A powerful state management library for React applications. `npm i @tanstack/react-store`
-- **[Redux Toolkit](https://redux-toolkit.js.org/)**: The official, recommended way to write Redux logic. `npm i @reduxjs/toolkit react-redux`
-- **[Recoil](https://recoiljs.org/)**: A state management library for React that makes it easy to share state across components. `npm i recoil`
-- **[Stan Js](https://codemask-labs.github.io/stan-js/)**: Fast and elegant state management solution with minimal configuration for your React, React Native and even vanilla-js apps `npm i stan-js`
-- **[Jotai](https://jotai.org/)**: Primitive and flexible state management for React. `npm i jotai`
-- **[MobX](https://mobx.js.org/)**: Simple, scalable state management using observable data and reactive programming. `npm i mobx mobx-react-lite`
-- **[XState](https://xstate.js.org/)**: State machines and statecharts for modern JavaScript and React applications. `npm i xstate @xstate/react`
-- **[Valtio](https://valtio.dev/)**: Proxy-based state management for React that makes state mutations feel natural. `npm i valtio`
-
-## Data Fetching
-
-*HTTP clients, GraphQL, and server-state libraries.*
-
-- **[Axios](https://axios-http.com/)**: A promise-based HTTP client for the browser and Node.js. `npm i axios`
-- **[Tanstack Query](https://tanstack.com/query/latest)**: Powerful asynchronous state management, server-state utilities, and data fetching for TS/JS, React, Solid, Vue, Svelte, and more. `npm i @tanstack/react-query`
-- **[Apollo Client](https://www.apollographql.com/docs/react/)**: A fully-featured, production ready caching GraphQL client. `npm i @apollo/client graphql`
-- **[SWR](https://swr.vercel.app/)**: React Hooks library for remote data fetching. `npm i swr`
-- **[Fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API)**: A modern interface for making HTTP requests in the browser.
-- **[Relay](https://relay.dev/)**: A JavaScript framework for building data-driven React applications. `npm i react-relay`
-- **[tRPC](https://trpc.io/)**: End-to-end typesafe APIs for React — no schemas, no code generation, full TypeScript inference. `npm i @trpc/client @trpc/server`
-- **[URQL](https://commerce.nearform.com/open-source/urql/)**: A highly customizable and versatile GraphQL client for React. `npm i urql graphql`
-
 ## Styling
 
 *CSS-in-JS, utility-first, and zero-runtime styling solutions.*
@@ -292,33 +246,6 @@ Essential libraries and tools for building modern React applications.
 - **[styletron](https://styletron.org/)**: Toolkit for component-oriented styling. `npm i styletron-react styletron-engine-atomic`
 - **[Panda CSS](https://panda-css.com/)**: CSS-in-JS with build-time generated styles, RSC compatible, multi-variant support, and great developer experience. `npm i -D @pandacss/dev`
 - **[UnoCSS](https://unocss.dev/)**: Instant on-demand atomic CSS engine — flexible, powerful, and blazing fast. `npm i -D unocss`
-
-## Charts
-
-*Data visualization libraries for building interactive charts and graphs.*
-
-- **[Recharts](https://recharts.org/en-US)**: A composable charting library built on React components. `npm i recharts`
-- **[Victory](https://formidable.com/open-source/victory/)**: A collection of composable React components for building interactive data visualizations. `npm i victory`
-- **[Nivo](https://nivo.rocks/)**: Provides a rich set of data visualization components, built on top of D3 and React. `npm i @nivo/core`
-- **[Chart.js](https://www.chartjs.org)**: Simple yet flexible JavaScript charting for designers & developers. `npm i chart.js`
-- **[React-Vis](https://uber.github.io/react-vis/)**: A collection of react components to render common data visualization charts. `npm i react-vis`
-- **[ECharts for React](https://git.hust.cc/echarts-for-react/)**: A React wrapper for Apache ECharts. `npm i echarts-for-react echarts`
-- **[Visx](https://airbnb.io/visx/)**: A collection of low-level visualization components for React. `npm i @visx/visx`
-- **[React Flow](https://reactflow.dev/)**: A customizable React component for building node-based editors and interactive diagrams. `npm i @xyflow/react`
-- **[Apache ECharts](https://echarts.apache.org/)**: Apache ECharts is a powerful, interactive charting and data visualization library for browser. `npm i echarts`
-- **[Unovis](https://unovis.dev/)**: A modular data visualization framework for React, Angular, Svelte, Vue, Solid. `npm i @unovis/react @unovis/ts`
-- **[Mermaid Js](https://mermaid.js.org/)**: JavaScript based diagramming and charting tool that renders Markdown-inspired text definitions to create and modify diagrams dynamically. `npm i mermaid`
-- **[React Google Charts](https://www.react-google-charts.com/)**: A thin, typed, React wrapper over Google Charts Visualization and Charts API. `npm i react-google-charts`
-- **[React Timeseries Charts](https://software.es.net/react-timeseries-charts/)**: Declarative and modular timeseries charting components for React. `npm i react-timeseries-charts pondjs`
-
-## Virtualization
-
-*Render massive lists and grids without sacrificing performance.*
-
-- **[Tanstack Virtual](https://tanstack.com/virtual/latest)**: A powerful virtual list and grid library for React applications. `npm i @tanstack/react-virtual`
-- **[Virtua](https://github.com/inokawa/virtua)**: A virtual list and grid library for React. `npm i virtua`
-- **[React Virtualized](https://github.com/bvaughn/react-virtualized)**: A set of React components for efficiently rendering large lists and tabular data. `npm i react-virtualized`
-- **[Semiotic](https://semiotic.nteract.io/)**: A data visualization framework for React. `npm i semiotic`
 
 ## Icons
 
@@ -348,6 +275,87 @@ Essential libraries and tools for building modern React applications.
 - **[Riffle](https://reactivepixels.github.io/riffle/react/)**: A headless, physics-based cycling card stack for React, shipped as a component and a hook, with zero dependencies and built-in accessibility.
 - **[qodesign-free](https://teodoravadani.github.io/qodesign-free/)**: Free MIT animated React components (Toast Stack, Pricing Switch, Upload Dropzone, Day/Night Toggle) and the Orbit and Ledger dashboards, built with Framer Motion and installable with the shadcn CLI or npm.
 
+## Miscellaneous
+
+*Spinners, tooltips, command menus, image tools, and other useful additions.*
+
+- **[Awesome Loaders](https://awesome-loaders.netlify.app/)**: Free & Open source loading animations.
+- **[ReactSpinners](https://www.davidhu.io/react-spinners/)**: A collection of loading spinner components for React. `npm i react-spinners`
+- **[ReactTooltip](https://react-tooltip.com/)**: Awesome React Tooltip component. `npm i react-tooltip`
+- **[React Loader Spinner](https://mhnpd.github.io/react-loader-spinner/)**: Collection sets of a spinners for async operations for ReactJS. `npm i react-loader-spinner`
+- **[React Content Loader](https://skeletonreact.com/)**: SVG-Powered component to easily create skeleton loadings. `npm i react-content-loader`
+- **[Kbar](https://kbar.vercel.app/)**: Fast, portable, and extensible command+k interface for React. `npm i kbar`
+- **[Cmdk](https://cmdk.paco.me/)**: Fast, composable, unstyled command menu for React. `npm i cmdk`
+- **[React Compare Image](https://github.com/tam315/react-compare-image)**: React component to compare two images with a slider `npm i react-compare-image`
+- **[React Intense](https://bryce.io/react-intense/)**: A React component for viewing large images up close. `npm i react-intense`
+- **[React Youtube](https://tjallingt.github.io/react-youtube/)**: React.js powered YouTube player component. `npm i react-youtube`
+- **[Video React](https://video-react.js.org/)**: The web video player built from the ground up for an HTML5 world using React library.
+- **[Advanced Cropper](https://advanced-cropper.github.io/react-advanced-cropper/)**: The react cropper library that embraces power of the advanced cropper core to give the possibility to create croppers that exactly suited for your website design. `npm i react-advanced-cropper`
+- **[React Easy Crop](https://valentinh.github.io/react-easy-crop/)**: A React component to crop images with easy interactions. `npm i react-easy-crop`
+- **[React Image Crop](https://github.com/DominicTobias/react-image-crop)**: A responsive image cropping tool for React. `npm i react-image-crop`
+- **[Interweave](https://interweave.dev/)**: React library to safely render HTML, filter attributes, autowrap text with matchers, render emoji characters, and much more. `npm i interweave`
+- **[React Blur](https://javier.xyz/react-blur)**: React component for creating blurred backgrounds using canvas. `npm i react-blur`
+- **[Number Flow](https://number-flow.barvian.me/)**: An animated number component. Dependency-free. Accessible and customizable. `npm i @number-flow/react`
+- **[ui-snippets](https://ui.ibelick.com/)**: A collection of dark mode components and effects crafted with React and Tailwind CSS.
+- **[background-snippets](https://bg.ibelick.com/)**: A collection of modern, background snippets ready-to-use, simply copy and paste into your next project.
+- **[allratestoday-widget](https://github.com/AllRates-Today/allratestoday-widget)**: MIT currency converter and official exchange rate card for React, also available for Vue and Astro. Works without an API key.
+
+<p align="right"><a href="#table-of-contents">Back to contents</a></p>
+
+# Components
+
+<img src="assets/families/components.png" alt="" width="100%" />
+
+## Tables
+
+*Headless and full-featured solutions for data-heavy grids.*
+
+- **[Tanstack Table](https://tanstack.com/table/latest)**: A headless UI for building powerful tables and datagrids. `npm i @tanstack/react-table`
+- **[Material-UI Table](https://mui.com/components/tables/)**: Tables built with Material-UI, a popular React UI framework. `npm i @mui/material @emotion/react @emotion/styled`
+- **[AG Grid](https://www.ag-grid.com/react-data-grid/)**: A feature-rich datagrid designed for the major JavaScript frameworks. `npm i ag-grid-react ag-grid-community`
+- **[React Data Grid](https://adazzle.github.io/react-data-grid/)**: Excel-like grid component built with React. `npm i react-data-grid`
+- **[Griddle](https://griddlegriddle.github.io/Griddle/)**: A simple grid component for use with React. `npm i griddle-react`
+- **[Tabulator](https://tabulator.info/)**: Interactive Tables and Data Grids. `npm i tabulator-tables`
+- **[SVAR React DataGrid](https://svar.dev/react/datagrid/)**: A React data grid with virtual scrolling, filtering, in-cell editing, and tree data. `npm i @svar-ui/react-grid`
+
+## Forms
+
+*Form state, validation, and submission made simple.*
+
+- **[React Hook Form](https://react-hook-form.com/)**: Performant, flexible, and extensible forms with easy-to-use validation. `npm i react-hook-form`
+- **[Tanstack Form](https://tanstack.com/form/latest)**: A powerful form library for React applications. `npm i @tanstack/react-form`
+- **[Formik](https://formik.org/)**: Build forms in React, without the tears. `npm i formik`
+- **[React Json Schema Form](https://rjsf-team.github.io/react-jsonschema-form/docs/)**: A React component for building Web forms from JSON Schema. `npm i @rjsf/core @rjsf/utils @rjsf/validator-ajv8`
+- **[Formily](https://formilyjs.org/)**: Alibaba Group Unified Form Solution. `npm i @formily/core @formily/react`
+
+## Notifications
+
+*Toast and alert systems to keep users informed.*
+
+- **[Sonner](https://sonner.emilkowal.ski/)**: An opinionated toast component for React. `npm i sonner`
+- **[React Toastify](https://fkhadra.github.io/react-toastify/introduction/)**: A popular library for adding customizable and easy-to-use toast notifications to your React applications. `npm i react-toastify`
+- **[Notistack](https://notistack.com/)**: Highly customizable notification snackbars (toasts) that can be stacked on top of each other. `npm i notistack`
+- **[Reapop](https://louisbarranqueiro.github.io/reapop/)**: A simple and customizable React notifications system. `npm i reapop`
+- **[React Hot Toast](https://react-hot-toast.com/)**: A super easy toast library for React. `npm i react-hot-toast`
+- **[React Notification System](https://igorprado.github.io/react-notification-system/)**: A complete and totally customizable component for notifications in React. `npm i react-notification-system`
+- **[React Toast Notifications](https://jossmac.github.io/react-toast-notifications/)**: A toast notification system for react. `npm i react-toast-notifications`
+- **[pheralb/toast](https://toast.pheralb.dev/)**: An accessible and beautiful toast library for React. `npm i @pheralb/toast`
+
+## Drag & Drop
+
+*Libraries for building intuitive drag-and-drop interactions.*
+
+- **[Swapy](https://swapy.tahazsh.com/)**: A framework-agnostic tool that converts any layout into a drag-to-swap one with just a few lines of code. `npm i swapy`
+- **[DnDKit](https://dndkit.com/)**: A lightweight, performant, accessible and extensible drag & drop toolkit for React. `npm i @dnd-kit/core`
+- **[React Beautiful DnD](https://github.com/atlassian/react-beautiful-dnd)**: A powerful and beautiful drag-and-drop library for lists with React.
+- **[React DnD](https://react-dnd.github.io/react-dnd/about)**: A set of React utilities to help you build complex drag-and-drop interfaces. `npm i react-dnd react-dnd-html5-backend`
+- **[SortableJS](https://github.com/SortableJS/react-sortablejs)**: A React wrapper for SortableJS, a library for reorderable drag-and-drop lists. `npm i react-sortablejs sortablejs`
+- **[React Dragula](https://github.com/bevacqua/react-dragula)**: A drag-and-drop library for React based on Dragula. `npm i react-dragula`
+- **[React Complex Tree](https://rct.lukasbach.com/)**: Unopinionated Accessible Tree Component with Multi-Select and Drag-And-Drop. `npm i react-complex-tree`
+- **[FormKit’s Drag and Drop](https://drag-and-drop.formkit.com/)**: A small library for adding data-first drag and drop sorting and transferring for lists in your app. It’s simple, flexible, framework agnostic, and clocks in at only ~4Kb gzipped. `npm i @formkit/drag-and-drop`
+- **[react-movable](https://react-movable.pages.dev/)**: Drag and drop for your React lists and tables. `npm i react-movable`
+- **[GridstackJS](https://gridstackjs.com/)**: Mobile-friendly modern TypeScript library for dashboard layout and creation. Drag-and-drop, multi-column responsive dashboards with bindings for React, Angular, Vue and more. `npm i gridstack`
+
 ## Maps
 
 *Map rendering and geolocation components for React.*
@@ -356,13 +364,6 @@ Essential libraries and tools for building modern React applications.
 - **[React Leaflet](https://react-leaflet.js.org/)**: A React wrapper for Leaflet, an open-source JavaScript library for mobile-friendly interactive maps. `npm i react-leaflet leaflet`
 - **[Google Maps React](https://github.com/google-map-react/google-map-react)**: A library for embedding Google Maps into React applications. `npm i google-map-react`
 - **[React Map GL](https://visgl.github.io/react-map-gl/)**: A React wrapper for Mapbox GL JS. `npm i react-map-gl`
-
-## PDFs
-
-*Generate and display PDF documents within React.*
-
-- **[React PDF](https://react-pdf.org/)**: A React renderer for creating PDF files. `npm i @react-pdf/renderer`
-- **[React PDF Viewer](https://react-pdf-viewer.dev/)**: A PDF viewer for React applications. `npm i @react-pdf-viewer/core pdfjs-dist@3`
 
 ## File Handling
 
@@ -375,12 +376,12 @@ Essential libraries and tools for building modern React applications.
 - **[Jspreadsheet](https://bossanova.uk/jspreadsheet/)**: Fully customizable JavaScript spreadsheet library, offering various components to enhance web development projects. `npm i jspreadsheet-ce`
 - **[SVAR React File Manager](https://svar.dev/react/filemanager/)**: A backend-agnostic file explorer with list, tiles, and split views, file preview, and all file operations `npm i @svar-ui/react-filemanager`
 
-## Real-time Communication
+## PDFs
 
-*WebSocket and event-driven communication for live features.*
+*Generate and display PDF documents within React.*
 
-- **[Socket.IO](https://socket.io/)**: Enables real-time, bidirectional and event-based communication. `npm i socket.io-client`
-- **[Pusher](https://pusher.com/)**: Provides hosted APIs to build real-time apps with WebSockets. `npm i pusher-js`
+- **[React PDF](https://react-pdf.org/)**: A React renderer for creating PDF files. `npm i @react-pdf/renderer`
+- **[React PDF Viewer](https://react-pdf-viewer.dev/)**: A PDF viewer for React applications. `npm i @react-pdf-viewer/core pdfjs-dist@3`
 
 ## Audio & Video
 
@@ -392,13 +393,38 @@ Essential libraries and tools for building modern React applications.
 - **[React Sound](https://github.com/leoasis/react-sound)**: A sound component to play audio in your React applications. `npm i react-sound`
 - **[SpokesX Video Embed & Lite Facade Generator](https://www.spokesx.com/tools/video-embed-facade-cwv-generator)**: A browser-based generator for zero-dependency React/JSX and Next.js click-to-load video facades and zero-CLS responsive embeds.
 
-## Search Engine Optimization
+<p align="right"><a href="#table-of-contents">Back to contents</a></p>
 
-*Manage meta tags, titles, and structured data for better discoverability.*
+# Data & State
 
-- **[React Helmet](https://github.com/nfl/react-helmet)**: A reusable React component that manages changes to the document head. `npm i react-helmet`
-- **[React Meta Tags](https://www.npmjs.com/package/react-meta-tags)**: A library for managing meta tags in React applications. `npm i react-meta-tags`
-- **[Next SEO](https://github.com/garmeeh/next-seo)**: A plugin that makes managing SEO easier in Next.js projects. `npm i next-seo`
+<img src="assets/families/data-state.png" alt="" width="100%" />
+
+## State Management
+
+*From simple stores to complex reactive state machines.*
+
+- **[Zustand](https://zustand-demo.pmnd.rs/)**: A small, fast, and scalable bearbones state-management solution. `npm i zustand`
+- **[Tanstack Store](https://tanstack.com/store/latest)**: A powerful state management library for React applications. `npm i @tanstack/react-store`
+- **[Redux Toolkit](https://redux-toolkit.js.org/)**: The official, recommended way to write Redux logic. `npm i @reduxjs/toolkit react-redux`
+- **[Recoil](https://recoiljs.org/)**: A state management library for React that makes it easy to share state across components. `npm i recoil`
+- **[Stan Js](https://codemask-labs.github.io/stan-js/)**: Fast and elegant state management solution with minimal configuration for your React, React Native and even vanilla-js apps `npm i stan-js`
+- **[Jotai](https://jotai.org/)**: Primitive and flexible state management for React. `npm i jotai`
+- **[MobX](https://mobx.js.org/)**: Simple, scalable state management using observable data and reactive programming. `npm i mobx mobx-react-lite`
+- **[XState](https://xstate.js.org/)**: State machines and statecharts for modern JavaScript and React applications. `npm i xstate @xstate/react`
+- **[Valtio](https://valtio.dev/)**: Proxy-based state management for React that makes state mutations feel natural. `npm i valtio`
+
+## Data Fetching
+
+*HTTP clients, GraphQL, and server-state libraries.*
+
+- **[Axios](https://axios-http.com/)**: A promise-based HTTP client for the browser and Node.js. `npm i axios`
+- **[Tanstack Query](https://tanstack.com/query/latest)**: Powerful asynchronous state management, server-state utilities, and data fetching for TS/JS, React, Solid, Vue, Svelte, and more. `npm i @tanstack/react-query`
+- **[Apollo Client](https://www.apollographql.com/docs/react/)**: A fully-featured, production ready caching GraphQL client. `npm i @apollo/client graphql`
+- **[SWR](https://swr.vercel.app/)**: React Hooks library for remote data fetching. `npm i swr`
+- **[Fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API)**: A modern interface for making HTTP requests in the browser.
+- **[Relay](https://relay.dev/)**: A JavaScript framework for building data-driven React applications. `npm i react-relay`
+- **[tRPC](https://trpc.io/)**: End-to-end typesafe APIs for React — no schemas, no code generation, full TypeScript inference. `npm i @trpc/client @trpc/server`
+- **[URQL](https://commerce.nearform.com/open-source/urql/)**: A highly customizable and versatile GraphQL client for React. `npm i urql graphql`
 
 ## Validations
 
@@ -410,6 +436,19 @@ Essential libraries and tools for building modern React applications.
 - **[Superstruct](https://docs.superstructjs.org/)**: A simple and composable way to validate data in JavaScript and TypeScript. `npm i superstruct`
 - **[Vest](https://vestjs.dev/)**: A validations framework inspired by unit testing libraries. `npm i vest`
 - **[Zod](https://zod.dev/)**: A TypeScript-first schema declaration and validation library. `npm i zod`
+
+## Real-time Communication
+
+*WebSocket and event-driven communication for live features.*
+
+- **[Socket.IO](https://socket.io/)**: Enables real-time, bidirectional and event-based communication. `npm i socket.io-client`
+- **[Pusher](https://pusher.com/)**: Provides hosted APIs to build real-time apps with WebSockets. `npm i pusher-js`
+
+<p align="right"><a href="#table-of-contents">Back to contents</a></p>
+
+# Tooling
+
+<img src="assets/families/tooling.png" alt="" width="100%" />
 
 ## Bundlers
 
@@ -429,16 +468,6 @@ Essential libraries and tools for building modern React applications.
 - **[ESLint](https://eslint.org/)**: A pluggable and configurable linter tool for identifying and reporting on patterns in JavaScript. `npm i -D eslint`
 - **[Prettier](https://prettier.io/)**: An opinionated code formatter that supports many languages and integrates with most editors. `npm i -D prettier`
 
-## DevTools
-
-*Debugging and inspection tools for React applications.*
-
-- **[React Developer Tools](https://react.dev/learn/react-developer-tools)**: Official React DevTools for inspecting React component hierarchy.
-- **[Redux DevTools](https://redux.js.org/tutorials/fundamentals/part-4-store#redux-devtools)**: DevTools for Redux to help debug application state changes.
-- **[React Grab](https://www.react-grab.com/)**: Capture React component trees and pass them as context to AI coding agents directly from the browser. `npm i -D react-grab`
-- **[React Doctor](https://github.com/millionco/react-doctor)**: AI-powered diagnostic tool that analyzes your React code for performance issues, security problems, and best practices. `npm i -D react-doctor`
-- **[Route Auditor](https://route-auditor.vercel.app/)**: Scans App Router, Pages Router, and API Routes — detecting missing auth, CSRF gaps, permissive CORS, hardcoded secrets, and more.
-
 ## Testing
 
 *Unit, integration, and end-to-end testing for React apps.*
@@ -451,23 +480,15 @@ Essential libraries and tools for building modern React applications.
 - **[Mock Service Worker](https://mswjs.io/)**: API mocking library that intercepts requests on the network level for seamless testing and development. `npm i -D msw`
 - **[agent-qa](https://github.com/vostride/agent-qa)**: Self-improving QA agent for natural-language browser tests with persistent memory and self-healing execution. `npm i -D agent-qa`
 
-## Documentation
+## DevTools
 
-*Tools for documenting components and building living style guides.*
+*Debugging and inspection tools for React applications.*
 
-- **[Storybook](https://storybook.js.org/)**: A tool for UI development that allows you to create and test components in isolation. `npm i -D storybook`
-- **[Docz](https://www.docz.site/)**: It makes it easy to write and publish beautiful interactive documentation for your code. `npm i -D docz`
-- **[Docusaurus](https://docusaurus.io/)**: A project for building, deploying, and maintaining open source project websites easily. `npm i @docusaurus/core`
-- **[MDX](https://mdxjs.com/)**: A format that lets you seamlessly use JSX in your Markdown documents. `npm i @mdx-js/react`
-- **[Styleguidist](https://react-styleguidist.js.org/)**: Isolated React component development environment with a living style guide. `npm i -D react-styleguidist`
-- **[Nextra](https://nextra.site/)**: Simple, powerful and flexible site generation framework with everything you love from Next.js. `npm i nextra`
-
-## Internationalization
-
-*Translate and localize your React app for a global audience.*
-
-- **[Format.JS](https://formatjs.github.io/)**: Internationalization library for React, part of FormatJS. `npm i react-intl`
-- **[i18next](https://www.i18next.com/)**: A powerful internationalization framework for JavaScript, including React. `npm i i18next react-i18next`
+- **[React Developer Tools](https://react.dev/learn/react-developer-tools)**: Official React DevTools for inspecting React component hierarchy.
+- **[Redux DevTools](https://redux.js.org/tutorials/fundamentals/part-4-store#redux-devtools)**: DevTools for Redux to help debug application state changes.
+- **[React Grab](https://www.react-grab.com/)**: Capture React component trees and pass them as context to AI coding agents directly from the browser. `npm i -D react-grab`
+- **[React Doctor](https://github.com/millionco/react-doctor)**: AI-powered diagnostic tool that analyzes your React code for performance issues, security problems, and best practices. `npm i -D react-doctor`
+- **[Route Auditor](https://route-auditor.vercel.app/)**: Scans App Router, Pages Router, and API Routes — detecting missing auth, CSRF gaps, permissive CORS, hardcoded secrets, and more.
 
 ## Performance Optimization
 
@@ -501,6 +522,64 @@ Essential libraries and tools for building modern React applications.
 - **[Firebase](https://firebase.google.com/)**: A comprehensive app development platform that provides hosting for static and dynamic content, as well as backend services. `npm i firebase`
 - **[AWS Amplify](https://aws.amazon.com/amplify/)**: A set of tools and services that enables mobile and front-end web developers to build secure, scalable full-stack applications. `npm i aws-amplify`
 
+<p align="right"><a href="#table-of-contents">Back to contents</a></p>
+
+# Advanced
+
+<img src="assets/families/advanced.png" alt="" width="100%" />
+
+## Hooks
+
+*Curated collections of reusable custom hooks.*
+
+- **[useHooks](https://usehooks.com/)**: A collection of reusable React hooks. `npm i @uidotdev/usehooks`
+- **[usehooks-ts](https://usehooks-ts.com/)**: React hook library, ready to use, written in Typescript. `npm i usehooks-ts`
+- **[Novajs](https://novajs.dev/)**: A collection of dependency-free React hooks.
+- **[React Use](https://github.com/streamich/react-use)**: A library of essential React hooks. `npm i react-use`
+- **[ahooks](https://ahooks.js.org/)**: A set of high-quality and reliable React hooks. `npm i ahooks`
+
+## Charts
+
+*Data visualization libraries for building interactive charts and graphs.*
+
+- **[Recharts](https://recharts.org/en-US)**: A composable charting library built on React components. `npm i recharts`
+- **[Victory](https://formidable.com/open-source/victory/)**: A collection of composable React components for building interactive data visualizations. `npm i victory`
+- **[Nivo](https://nivo.rocks/)**: Provides a rich set of data visualization components, built on top of D3 and React. `npm i @nivo/core`
+- **[Chart.js](https://www.chartjs.org)**: Simple yet flexible JavaScript charting for designers & developers. `npm i chart.js`
+- **[React-Vis](https://uber.github.io/react-vis/)**: A collection of react components to render common data visualization charts. `npm i react-vis`
+- **[ECharts for React](https://git.hust.cc/echarts-for-react/)**: A React wrapper for Apache ECharts. `npm i echarts-for-react echarts`
+- **[Visx](https://airbnb.io/visx/)**: A collection of low-level visualization components for React. `npm i @visx/visx`
+- **[React Flow](https://reactflow.dev/)**: A customizable React component for building node-based editors and interactive diagrams. `npm i @xyflow/react`
+- **[Apache ECharts](https://echarts.apache.org/)**: Apache ECharts is a powerful, interactive charting and data visualization library for browser. `npm i echarts`
+- **[Unovis](https://unovis.dev/)**: A modular data visualization framework for React, Angular, Svelte, Vue, Solid. `npm i @unovis/react @unovis/ts`
+- **[Mermaid Js](https://mermaid.js.org/)**: JavaScript based diagramming and charting tool that renders Markdown-inspired text definitions to create and modify diagrams dynamically. `npm i mermaid`
+- **[React Google Charts](https://www.react-google-charts.com/)**: A thin, typed, React wrapper over Google Charts Visualization and Charts API. `npm i react-google-charts`
+- **[React Timeseries Charts](https://software.es.net/react-timeseries-charts/)**: Declarative and modular timeseries charting components for React. `npm i react-timeseries-charts pondjs`
+
+## Virtualization
+
+*Render massive lists and grids without sacrificing performance.*
+
+- **[Tanstack Virtual](https://tanstack.com/virtual/latest)**: A powerful virtual list and grid library for React applications. `npm i @tanstack/react-virtual`
+- **[Virtua](https://github.com/inokawa/virtua)**: A virtual list and grid library for React. `npm i virtua`
+- **[React Virtualized](https://github.com/bvaughn/react-virtualized)**: A set of React components for efficiently rendering large lists and tabular data. `npm i react-virtualized`
+- **[Semiotic](https://semiotic.nteract.io/)**: A data visualization framework for React. `npm i semiotic`
+
+## Internationalization
+
+*Translate and localize your React app for a global audience.*
+
+- **[Format.JS](https://formatjs.github.io/)**: Internationalization library for React, part of FormatJS. `npm i react-intl`
+- **[i18next](https://www.i18next.com/)**: A powerful internationalization framework for JavaScript, including React. `npm i i18next react-i18next`
+
+## Search Engine Optimization
+
+*Manage meta tags, titles, and structured data for better discoverability.*
+
+- **[React Helmet](https://github.com/nfl/react-helmet)**: A reusable React component that manages changes to the document head. `npm i react-helmet`
+- **[React Meta Tags](https://www.npmjs.com/package/react-meta-tags)**: A library for managing meta tags in React applications. `npm i react-meta-tags`
+- **[Next SEO](https://github.com/garmeeh/next-seo)**: A plugin that makes managing SEO easier in Next.js projects. `npm i next-seo`
+
 ## Utilities
 
 *Essential helpers for dates, logging, immutability, and more.*
@@ -513,41 +592,11 @@ Essential libraries and tools for building modern React applications.
 - **[clsx](https://github.com/lukeed/clsx)**: A tiny utility for constructing className strings conditionally in React components. `npm i clsx`
 - **[Immer](https://immerjs.github.io/immer/)**: Create the next immutable state by mutating the current one — simplifies complex React state updates. `npm i immer`
 
-## Miscellaneous
+<p align="right"><a href="#table-of-contents">Back to contents</a></p>
 
-*Spinners, tooltips, command menus, image tools, and other useful additions.*
+# Development
 
-- **[Awesome Loaders](https://awesome-loaders.netlify.app/)**: Free & Open source loading animations.
-- **[ReactSpinners](https://www.davidhu.io/react-spinners/)**: A collection of loading spinner components for React. `npm i react-spinners`
-- **[ReactTooltip](https://react-tooltip.com/)**: Awesome React Tooltip component. `npm i react-tooltip`
-- **[React Loader Spinner](https://mhnpd.github.io/react-loader-spinner/)**: Collection sets of a spinners for async operations for ReactJS. `npm i react-loader-spinner`
-- **[React Content Loader](https://skeletonreact.com/)**: SVG-Powered component to easily create skeleton loadings. `npm i react-content-loader`
-- **[Kbar](https://kbar.vercel.app/)**: Fast, portable, and extensible command+k interface for React. `npm i kbar`
-- **[Cmdk](https://cmdk.paco.me/)**: Fast, composable, unstyled command menu for React. `npm i cmdk`
-- **[React Compare Image](https://github.com/tam315/react-compare-image)**: React component to compare two images with a slider `npm i react-compare-image`
-- **[React Intense](https://bryce.io/react-intense/)**: A React component for viewing large images up close. `npm i react-intense`
-- **[React Youtube](https://tjallingt.github.io/react-youtube/)**: React.js powered YouTube player component. `npm i react-youtube`
-- **[Video React](https://video-react.js.org/)**: The web video player built from the ground up for an HTML5 world using React library.
-- **[Advanced Cropper](https://advanced-cropper.github.io/react-advanced-cropper/)**: The react cropper library that embraces power of the advanced cropper core to give the possibility to create croppers that exactly suited for your website design. `npm i react-advanced-cropper`
-- **[React Easy Crop](https://valentinh.github.io/react-easy-crop/)**: A React component to crop images with easy interactions. `npm i react-easy-crop`
-- **[React Image Crop](https://github.com/DominicTobias/react-image-crop)**: A responsive image cropping tool for React. `npm i react-image-crop`
-- **[Interweave](https://interweave.dev/)**: React library to safely render HTML, filter attributes, autowrap text with matchers, render emoji characters, and much more. `npm i interweave`
-- **[React Blur](https://javier.xyz/react-blur)**: React component for creating blurred backgrounds using canvas. `npm i react-blur`
-- **[Number Flow](https://number-flow.barvian.me/)**: An animated number component. Dependency-free. Accessible and customizable. `npm i @number-flow/react`
-- **[ui-snippets](https://ui.ibelick.com/)**: A collection of dark mode components and effects crafted with React and Tailwind CSS.
-- **[background-snippets](https://bg.ibelick.com/)**: A collection of modern, background snippets ready-to-use, simply copy and paste into your next project.
-- **[allratestoday-widget](https://github.com/AllRates-Today/allratestoday-widget)**: MIT currency converter and official exchange rate card for React, also available for Vue and Astro. Works without an API key.
-
-## AI & LLM Integration
-
-*Integrate language models and run ML inference directly in your React app.*
-
-- **[Vercel AI SDK](https://sdk.vercel.ai/)**: The AI Toolkit for TypeScript. Build AI-powered products with React streaming UI and LLM integrations. `npm i ai`
-- **[Markstream](https://markstream.simonhe.me/)**: Open-source streaming Markdown renderer for React AI chat interfaces, with incomplete-token handling, Mermaid, KaTeX, syntax highlighting, safe HTML, SSR, and React 18/19 support. `npm i markstream-react`
-- **[LangChain.js](https://js.langchain.com/)**: A framework for developing applications powered by language models in JavaScript and TypeScript. `npm i langchain`
-- **[OpenAI Node SDK](https://github.com/openai/openai-node)**: Official OpenAI SDK for TypeScript/JavaScript to integrate GPT models into your React applications. `npm i openai`
-- **[Anthropic SDK](https://github.com/anthropics/anthropic-sdk-typescript)**: Official Anthropic TypeScript SDK for integrating Claude AI into your React applications. `npm i @anthropic-ai/sdk`
-- **[Transformers.js](https://huggingface.co/docs/transformers.js)**: State-of-the-art machine learning models running directly in the browser, compatible with React. `npm i @huggingface/transformers`
+<img src="assets/families/development.png" alt="" width="100%" />
 
 ## Component Development
 
@@ -561,6 +610,17 @@ Essential libraries and tools for building modern React applications.
 - **[Bit](https://bit.dev/)**: A toolchain for component-driven development. Build, version, and reuse components across projects.
 - **[Compify](https://compify.app/)**: Open-source React component workflow.
 
+## Documentation
+
+*Tools for documenting components and building living style guides.*
+
+- **[Storybook](https://storybook.js.org/)**: A tool for UI development that allows you to create and test components in isolation. `npm i -D storybook`
+- **[Docz](https://www.docz.site/)**: It makes it easy to write and publish beautiful interactive documentation for your code. `npm i -D docz`
+- **[Docusaurus](https://docusaurus.io/)**: A project for building, deploying, and maintaining open source project websites easily. `npm i @docusaurus/core`
+- **[MDX](https://mdxjs.com/)**: A format that lets you seamlessly use JSX in your Markdown documents. `npm i @mdx-js/react`
+- **[Styleguidist](https://react-styleguidist.js.org/)**: Isolated React component development environment with a living style guide. `npm i -D react-styleguidist`
+- **[Nextra](https://nextra.site/)**: Simple, powerful and flexible site generation framework with everything you love from Next.js. `npm i nextra`
+
 ## Monorepo Tools
 
 *Manage multiple packages in a single repository efficiently.*
@@ -570,6 +630,23 @@ Essential libraries and tools for building modern React applications.
 - **[Lerna](https://lerna.js.org/)**: The original monorepo tool for managing and publishing multiple JavaScript packages from one repo. `npm i -D lerna`
 - **[Changesets](https://github.com/changesets/changesets)**: A workflow tool for managing versioning and changelogs in monorepos with multiple packages. `npm i -D @changesets/cli`
 - **[PNPM Workspaces](https://pnpm.io/workspaces)**: Native monorepo support in pnpm — fast, disk-efficient package management for multi-package repos.
+
+## AI & LLM Integration
+
+*Integrate language models and run ML inference directly in your React app.*
+
+- **[Vercel AI SDK](https://sdk.vercel.ai/)**: The AI Toolkit for TypeScript. Build AI-powered products with React streaming UI and LLM integrations. `npm i ai`
+- **[Markstream](https://markstream.simonhe.me/)**: Open-source streaming Markdown renderer for React AI chat interfaces, with incomplete-token handling, Mermaid, KaTeX, syntax highlighting, safe HTML, SSR, and React 18/19 support. `npm i markstream-react`
+- **[LangChain.js](https://js.langchain.com/)**: A framework for developing applications powered by language models in JavaScript and TypeScript. `npm i langchain`
+- **[OpenAI Node SDK](https://github.com/openai/openai-node)**: Official OpenAI SDK for TypeScript/JavaScript to integrate GPT models into your React applications. `npm i openai`
+- **[Anthropic SDK](https://github.com/anthropics/anthropic-sdk-typescript)**: Official Anthropic TypeScript SDK for integrating Claude AI into your React applications. `npm i @anthropic-ai/sdk`
+- **[Transformers.js](https://huggingface.co/docs/transformers.js)**: State-of-the-art machine learning models running directly in the browser, compatible with React. `npm i @huggingface/transformers`
+
+<p align="right"><a href="#table-of-contents">Back to contents</a></p>
+
+# Learning & Community
+
+<img src="assets/families/learning-community.png" alt="" width="100%" />
 
 ## Official Resources
 
@@ -652,12 +729,16 @@ Essential libraries and tools for building modern React applications.
 - **[Reactiflux online chat](https://discord.gg/reactiflux)**: The largest Discord community of React developers.
 - **[Reddit’s React community](https://www.reddit.com/r/reactjs/)**: The r/reactjs subreddit for news and discussions.
 
+<p align="right"><a href="#table-of-contents">Back to contents</a></p>
+
 ---
 
 ## Contributing
 
-1. ⭐ [Star this repository](https://github.com/drbarzaga/React-Toolkit)
-2. [Edit this README](https://github.com/drbarzaga/React-Toolkit/edit/main/README.md) and add one line to the right section:
+Know a library that belongs here?
+
+1. [Star the repository](https://github.com/drbarzaga/React-Toolkit). Pull requests have a check for it.
+2. [Edit this README](https://github.com/drbarzaga/React-Toolkit/edit/main/README.md) and add one line at the end of the right section:
 
    ```md
    - **[Name](https://example.com)**: Short description. `npm i package`
@@ -665,26 +746,28 @@ Essential libraries and tools for building modern React applications.
 
    The `npm i` part is only for libraries that install from npm.
 
-3. Open the pull request
+3. Open the pull request.
 
-The [website](https://reacttoolkit.vercel.app/resources) and the [VS Code extension](https://marketplace.visualstudio.com/items?itemName=drbarzaga.reacttoolkit) update from this file. See the [contributing guidelines](CONTRIBUTING.md) for details.
+Prefer not to open one? [Suggest it in an issue](https://github.com/drbarzaga/React-Toolkit/issues/new?template=add-resource.yml). The [contributing guide](CONTRIBUTING.md) has the details.
 
 ## Contributors
 
-<a href="https://github.com/drbarzaga/react-toolkit/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=drbarzaga/react-toolkit" />
+Thank you to everyone who has added to the catalog.
+
+<a href="https://github.com/drbarzaga/React-Toolkit/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=drbarzaga/react-toolkit" alt="Contributors to React Toolkit" />
 </a>
 
 ## License
 
-MIT — see the [LICENSE](LICENSE) file for details.
+[MIT](LICENSE)
 
 ---
 
 <div align="center">
 
-Made with care for the React community · If you find it useful, consider leaving a ⭐
+If React Toolkit saves you time, [give it a star](https://github.com/drbarzaga/React-Toolkit) or [support the project](https://ko-fi.com/dayanperez).
 
-**[dayan.perez9012@gmail.com](mailto:dayan.perez9012@gmail.com)** · **[@dayanDev](https://twitter.com/dayanDev)** · **[LinkedIn](https://www.linkedin.com/in/drbarzaga/)**
+Made by [Dayan Perez](https://github.com/drbarzaga) · [X](https://twitter.com/dayanDev) · [LinkedIn](https://www.linkedin.com/in/drbarzaga/) · [Email](mailto:dayan.perez9012@gmail.com)
 
 </div>

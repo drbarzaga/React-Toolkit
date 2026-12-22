@@ -29,12 +29,14 @@ export const GET: APIRoute = async () => {
   // sharp cannot read .ico
   const readable = wallLogos(36).filter((r) => !r.logo.endsWith('.ico')).slice(0, 20);
   const logos = await Promise.all(readable.map(async (r) => ({ src: await png(r.logo, 144), dark: r.logoIsLight })));
-  const mark = readFileSync(resolve('public/toolkit-icon.svg'), 'utf8').replace(/stroke="#[0-9a-f]+"/i, 'stroke="#fff"');
+  const mark = readFileSync(resolve('public/toolkit-icon.svg'));
 
   const card = el('div', { width: '100%', height: '100%', alignItems: 'center', justifyContent: 'space-between', padding: '0 45px 0 64px', background: '#2447d8', color: '#fff', fontFamily: 'Albert Sans' }, [
     el('div', { flexDirection: 'column', width: 500 }, [
       el('div', { alignItems: 'center', gap: 16, fontSize: 32, fontWeight: 700 }, [
-        el('img', { width: 42, height: 42 }, undefined, { src: `data:image/svg+xml;base64,${Buffer.from(mark).toString('base64')}`, width: 42, height: 42 }),
+        el('div', { padding: 11, borderRadius: 14, background: '#fff' }, [
+          el('img', { width: 36, height: 36 }, undefined, { src: `data:image/svg+xml;base64,${mark.toString('base64')}`, width: 36, height: 36 }),
+        ]),
         'React Toolkit',
       ]),
       el('div', { marginTop: 44, fontSize: 76, fontWeight: 700, lineHeight: 1.04, letterSpacing: '-0.03em' }, 'Find the right React library'),

@@ -1,6 +1,6 @@
 ---
-import { categories, groups, shortKey, slug, totalResources, wallLogos } from '../lib/catalog';
-import knife from '../../public/toolkit-icon.svg?raw';
+import { categories, groups, slug, totalResources, wallLogos } from '../lib/catalog';
+import mark from '../../public/toolkit-icon.svg?raw';
 import { icon } from '../lib/icon';
 import { githubStars, marketplaceInstalls } from '../lib/stats';
 
@@ -28,7 +28,6 @@ const families = groups.map((g) => ({
 }));
 // Three rows of up to twelve
 const wall = wallLogos(36);
-const mark = knife.replace(/stroke="#[0-9a-f]+"/i, 'stroke="currentColor"');
 ---
 
 <div class="shell">
@@ -138,7 +137,7 @@ const mark = knife.replace(/stroke="#[0-9a-f]+"/i, 'stroke="currentColor"');
                 data-name={r.name}
                 data-category={c.name}
                 data-legacy-id={r.legacyId}
-                data-key={shortKey(r.id)}
+                data-key={r.key}
                 data-npm={r.npm}
                 data-new={r.isNew ? '' : undefined}
                 data-text={`${r.name} ${r.description} ${c.name}`.toLowerCase()}

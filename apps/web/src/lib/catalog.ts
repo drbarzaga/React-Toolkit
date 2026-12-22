@@ -3,6 +3,8 @@ import data from '../catalog.json';
 
 export interface Resource {
   id: string;
+  /** Short, stable key, for the links that share a kit */
+  key: string;
   legacyId?: string;
   name: string;
   url: string;
@@ -35,13 +37,6 @@ export const groups = [...byGroup]
   .map(([name, categories]) => ({ name, categories }))
   // Categories missing from the table of contents go last
   .sort((a, b) => Number(a.name === 'More') - Number(b.name === 'More'));
-
-/** Short, stable key of a resource, for the links that share a kit */
-export const shortKey = (id: string) => {
-  let hash = 0x811c9dc5;
-  for (const char of id) hash = Math.imul(hash ^ char.codePointAt(0)!, 0x01000193) >>> 0;
-  return hash.toString(36);
-};
 
 /** The first self-hosted logos of every category, so a wall of them never waits on another server */
 export function wallLogos(count: number): Resource[] {

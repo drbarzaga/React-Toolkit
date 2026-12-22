@@ -6,16 +6,16 @@
 
 <p align="center">
   <a href="https://marketplace.visualstudio.com/items?itemName=drbarzaga.reacttoolkit">
-    <img src="https://img.shields.io/visual-studio-marketplace/v/drbarzaga.reacttoolkit?label=version&color=blue" alt="Version" />
+    <img src="https://vsmarketplacebadges.dev/version-short/drbarzaga.reacttoolkit.svg?labelColor=14236b&color=2447d8" alt="Version" />
   </a>
   <a href="https://marketplace.visualstudio.com/items?itemName=drbarzaga.reacttoolkit">
-    <img src="https://img.shields.io/visual-studio-marketplace/i/drbarzaga.reacttoolkit?label=installs&color=brightgreen" alt="Installs" />
+    <img src="https://vsmarketplacebadges.dev/installs-short/drbarzaga.reacttoolkit.svg?labelColor=14236b&color=2447d8" alt="Installs" />
   </a>
   <a href="https://marketplace.visualstudio.com/items?itemName=drbarzaga.reacttoolkit">
-    <img src="https://img.shields.io/visual-studio-marketplace/r/drbarzaga.reacttoolkit?label=rating&color=orange" alt="Rating" />
+    <img src="https://vsmarketplacebadges.dev/rating-short/drbarzaga.reacttoolkit.svg?labelColor=14236b&color=2447d8" alt="Rating" />
   </a>
   <a href="./LICENSE.md">
-    <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License" />
+    <img src="https://img.shields.io/badge/license-MIT-2447d8.svg?labelColor=14236b" alt="License" />
   </a>
 </p>
 

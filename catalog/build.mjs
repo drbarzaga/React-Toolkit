@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { normalizeUrl, parseGroups, parseReadme } from "./parse.mjs";
+import { normalizeUrl, parseGroups, parseReadme, shortKey } from "./parse.mjs";
 
 const NEW_FOR_DAYS = 14;
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -75,6 +75,7 @@ if (out) {
       const logo = logos.get(key);
       return {
         id: r.url,
+        key: shortKey(r.url),
         legacyId: legacyIds.get(key),
         ...r,
         logo: logo ? `/logos/${logo}` : autoLogo(r.url),
