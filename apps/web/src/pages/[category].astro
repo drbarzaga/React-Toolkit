@@ -4,15 +4,14 @@ import Layout from '../layouts/Layout.astro';
 import '../styles/shared.css';
 import mark from '../../public/toolkit-icon.svg?raw';
 import { icon } from '../lib/icon';
+import { SUGGEST } from '../lib/links';
+import Editors from '../components/Editors.astro';
 import { categories, groups, npmFigures, slug, totalResources, type Category } from '../lib/catalog';
 
 export const getStaticPaths = (() =>
   categories.map((category) => ({ params: { category: slug(category.name) }, props: { category } }))) satisfies GetStaticPaths;
 
 const { category } = Astro.props as { category: Category };
-const REPO = 'https://github.com/drbarzaga/React-Toolkit';
-const MARKETPLACE = 'https://marketplace.visualstudio.com/items?itemName=drbarzaga.reacttoolkit';
-const SUGGEST = `${REPO}/issues/new?template=add-resource.yml`;
 const SITE = 'https://reacttoolkit.vercel.app';
 
 const { name, resources } = category;
@@ -69,10 +68,7 @@ const listing = {
           </a>
         ))}
       </div>
-      <div class="install">
-        <a class="btn" href={MARKETPLACE} target="_blank" rel="noopener">Install for VS Code</a>
-        <p>The same catalog in your editor.</p>
-      </div>
+      <Editors />
     </nav>
 
     <main>

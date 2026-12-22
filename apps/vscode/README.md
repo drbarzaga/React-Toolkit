@@ -36,6 +36,7 @@
 ## Features
 
 - **Your Kit** — Press the plus on a library to add it, then install the whole kit in your project. The command is written in a terminal with your package manager (npm, pnpm, yarn or bun), skips what you already have, and runs only when you press Enter.
+- **3D Keyboard** — The catalog as a keyboard: press a key to add its library to your kit.
 - **Copy for AI** — Copy your kit as text, with descriptions and links, for your AI assistant.
 - **Resource Library** — 300+ hand-picked resources from official docs to cutting-edge libraries, always up to date.
 - **Instant Search** — Filter any resource or category in real time from the search bar.
@@ -50,6 +51,7 @@
 ## Getting Started
 
 1. Install **ReactToolkit** from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=drbarzaga.reacttoolkit).
+   In **Cursor, Windsurf or VSCodium**, [download the extension](https://marketplace.visualstudio.com/_apis/public/gallery/publishers/drbarzaga/vsextensions/reacttoolkit/latest/vspackage) and run **Extensions: Install from VSIX…** in the command palette.
 2. Click the ReactToolkit icon in the activity bar to open the sidebar.
 3. Browse categories or type in the search bar to find what you need.
 4. Click any resource to open its website or documentation.

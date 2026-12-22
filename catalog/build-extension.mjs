@@ -1,0 +1,15 @@
+// node catalog/build-extension.mjs <media folder>   what the extension shares with the website, besides the catalog
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { parseKits, parseReadme, shortKey } from "./parse.mjs";
+
+const read = (file) => readFileSync(new URL(file, import.meta.url), "utf8");
+const media = process.argv[2];
+
+// Its webview takes plain scripts
+writeFileSync(join(media, "keyboard.js"), `// Generated from catalog/keyboard.mjs\n${read("./keyboard.mjs").replace(/^export /gm, "")}`);
+
+const readme = read("../README.md");
+const urls = new Map(parseReadme(readme).categories.flatMap((c) => c.resources.map((r) => [shortKey(r.url), r.url])));
+const kits = parseKits(readme).map(({ name, holds, keys }) => ({ name, holds, ids: keys.map((key) => urls.get(key)) }));
+writeFileSync(join(media, "shared.json"), JSON.stringify({ kits, groupIcons: JSON.parse(read("./group-icons.json")) }));

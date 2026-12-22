@@ -1,7 +1,7 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
 import { ReactToolkitViewProvider } from "../ReactToolkitViewProvider";
-import { escapeCatalog, installCommand, loadCatalog, pickResources, type Category } from "../resources";
+import { escapeCatalog, installCommand, loadCatalog, loadShared, pickResources, type Category } from "../resources";
 
 suite("ReactToolkit", () => {
   const extension = vscode.extensions.getExtension("drbarzaga.reacttoolkit")!;
@@ -45,6 +45,16 @@ suite("ReactToolkit", () => {
       globalThis.fetch = original;
     }
     assert.deepStrictEqual(favorites, ["https://react.dev/", "https://nextjs.org/"]);
+  });
+
+  test("bundles the ready-made kits, only with what can be installed", async () => {
+    const resource = (url: string, npm?: string) => ({ id: url, name: url, description: "", url, npm });
+    const { kits, groupIcons } = await loadShared(extension.extensionUri, [
+      { name: "A", icon: "x", resources: [resource("https://nextjs.org/", "next"), resource("https://zod.dev/")] },
+    ]);
+    assert.ok(kits.length > 0);
+    assert.ok(kits.every((k) => k.name && k.resources.length === 1 && k.resources[0].npm === "next"));
+    assert.strictEqual(groupIcons["UI &amp; Styling"], "swatch-book");
   });
 
   test("escapes contributed text before it reaches the webview", () => {

@@ -1,0 +1,10 @@
+{
+  "Foundation": "blocks",
+  "Components": "toggle-right",
+  "UI & Styling": "swatch-book",
+  "Advanced": "chart-column",
+  "Data & State": "database",
+  "Tooling": "cog",
+  "Development": "code-xml",
+  "Learning & Community": "book-open"
+}
