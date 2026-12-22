@@ -17,9 +17,7 @@ const VSIX = 'https://marketplace.visualstudio.com/_apis/public/gallery/publishe
     {stars && <span class="count num"><Fragment set:html={icon('star', 14)} />{stars}</span>}
   </a>
   <a class="btn" href={MARKETPLACE} target="_blank" rel="noopener" data-editors>Install the extension</a>
-  <p class="where">
-    VS Code, Cursor, Windsurf and VSCodium.{installs && ` ${installs} installs.`}
-  </p>
+  {installs && <p class="where">{installs} installs</p>}
 </div>
 
 <dialog class="editors" id="editors" aria-labelledby="editors-title">
@@ -53,7 +51,7 @@ const VSIX = 'https://marketplace.visualstudio.com/_apis/public/gallery/publishe
   .count { display: flex; align-items: center; gap: 5px; margin-left: auto; padding: 5px 10px; border-radius: 7px; background: var(--page); }
   .count svg { color: #e0a100; fill: #ffc42e; transition: rotate 0.4s var(--ease), scale 0.4s var(--ease); }
   .star:hover .count svg { rotate: 72deg; scale: 1.2; }
-  .where { margin-top: 10px; padding: 0 12px; font-size: 0.8125rem; color: var(--muted); }
+  .where { margin-top: 10px; text-align: center; font-size: 0.8125rem; color: var(--muted); }
 
   .editors { width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 32px; overflow-y: auto; border: 0; border-radius: 22px; background: var(--page); color: var(--text); }
   .editors::backdrop { background: rgb(14 26 85 / 0.55); }
