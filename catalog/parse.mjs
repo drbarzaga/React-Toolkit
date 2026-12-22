@@ -81,6 +81,14 @@ export function parseGroups(markdown) {
   return groups;
 }
 
+/**
+ * The ready-made kits: images that link to /?kit=, with "Name: what it holds" as their text.
+ * @param {string} markdown
+ * @returns {{ name: string, holds: string, keys: string[] }[]}
+ */
+export const parseKits = (markdown) =>
+  [...markdown.matchAll(/\?kit=([\w.]+)"><img [^>]*alt="([^":]+): ([^"]+)"/g)].map(([, keys, name, holds]) => ({ name, holds, keys: keys.split(".") }));
+
 /** "react-dnd react-dnd-html5-backend", or "-D vitest" for a dev dependency. Ends up in a terminal, so nothing else passes. */
 export const isNpmSpec = (spec) =>
   spec

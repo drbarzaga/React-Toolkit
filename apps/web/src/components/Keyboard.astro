@@ -2,7 +2,11 @@
 // The catalog as a keyboard seen from above: every key is a library, and the wide one opens the kit.
 // Drawn as plain SVG because browsers drop faces when this many boxes share a CSS 3D scene.
 import { wallLogos, type Resource } from '../lib/catalog';
+// `sockets` leaves only the holes, for an empty kit. The page fills the ones marked as slots.
 import mark from '../../public/toolkit-icon.svg?raw';
+
+interface Props { sockets?: boolean }
+const { sockets = false } = Astro.props;
 
 const KEY = 104;
 const PITCH = KEY + 14;
@@ -35,6 +39,7 @@ function shape(width: number) {
     room: path([[front[0][0], -400], ...down(HEIGHT), [front[front.length - 1][0], -400]]),
   };
 }
+const prefix = sockets ? 'socket' : 'key';
 const shapes = { one: shape(KEY), two: shape(KEY + PITCH) };
 
 const WIDE = { row: 2, col: 1 };
@@ -58,32 +63,40 @@ const sharp = (r: Resource) => Number(!r.logo.endsWith('.svg'));
 logos.sort((a, b) => sharp(a) - sharp(b)).splice(64);
 const hidden = (c: { y: number }) => Number(c.y <= -75);
 cells.sort((a, b) => hidden(a) - hidden(b) || a.x - b.x).filter((c) => !c.wide).forEach((c, i) => (c.r = logos[i % logos.length]));
+// Around the wide key
+const slots = new Set(cells.filter((c) => !c.wide).sort((a, b) => Math.hypot(a.x - 300, a.y - 172) - Math.hypot(b.x - 300, b.y - 172)).slice(0, 6));
 cells.sort((a, b) => a.y - b.y);
 ---
 
-<svg class="keyboard" width={WIDTH} height={TALL} viewBox={`0 0 ${WIDTH} ${TALL}`} aria-hidden="true">
+<svg class:list={['keyboard', { sockets }]} width={WIDTH} height={TALL} viewBox={`0 0 ${WIDTH} ${TALL}`} aria-hidden="true">
   <defs>
     {Object.entries(shapes).map(([id, s]) => (
-      <path id={`key-${id}`} d={s.top} />
-      <path id={`key-${id}-body`} d={s.body} />
-      <clipPath id={`key-${id}-room`}><path d={s.room} /></clipPath>
+      <path id={`${prefix}-${id}`} d={s.top} />
+      <path id={`${prefix}-${id}-body`} d={s.body} />
+      <clipPath id={`${prefix}-${id}-room`}><path d={s.room} /></clipPath>
     ))}
   </defs>
-  {cells.map(({ x, y, wide, far, r }) => {
+  {cells.map((cell) => {
+    const { x, y, wide, far } = cell;
     const id = wide ? 'two' : 'one';
+    const slot = sockets && slots.has(cell);
+    const r = sockets ? undefined : cell.r;
     return (
-      <g class:list={['key', { dark: r?.logoIsLight, wide, far }]} data-key-id={r?.id} data-key-name={r?.name} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`} clip-path={`url(#key-${id}-room)`}>
+      <g class:list={['key', { dark: r?.logoIsLight, wide, far, slot }]} data-key-id={r?.id} data-key-name={r?.name} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`} clip-path={`url(#${prefix}-${id}-room)`}>
+        {sockets && <use class="hole" href={`#${prefix}-${id}`} y={HEIGHT} />}
+        {(!sockets || wide || slot) && (
         <g class="cap" style={`animation-delay:${Math.round(x * 0.7)}ms`}>
-          <use class="body" href={`#key-${id}-body`} />
-          <use class="top" href={`#key-${id}`} />
+          <use class="body" href={`#${prefix}-${id}-body`} />
+          <use class="top" href={`#${prefix}-${id}`} />
           <g transform={matrix}>
-            {r ? <image href={r.logo} x="-29" y="-29" width="58" height="58" /> : (
+            {!wide ? <image href={r?.logo} x="-29" y="-29" width="58" height="58" /> : (
               <g class="mark" transform="translate(-88 -23) scale(1.92)"><Fragment set:html={mark} /></g>
-              <text id="key-label" x="-30" dy="0.34em">Your kit</text>
+              <text id={sockets ? undefined : 'key-label'} x="-30" dy="0.34em">Your kit</text>
             )}
           </g>
         </g>
-        <use class="hit" href={`#key-${id}`} />
+        )}
+        {!sockets && <use class="hit" href={`#${prefix}-${id}`} />}
       </g>
     );
   })}
@@ -104,6 +117,11 @@ cells.sort((a, b) => a.y - b.y);
   .key.on .top { stroke: #6f8dff; }
   .mark :global(svg), .mark :global(svg *) { stroke: #fff; }
   text { fill: #fff; font-size: 30px; font-weight: 700; letter-spacing: -0.02em; }
+  .hole { fill: #0e1a55; stroke: #3a4c9f; stroke-width: 1.5; }
+  .sockets .key { cursor: default; }
+  .sockets .cap { animation: none; transform: none; }
+  .sockets .slot .cap { opacity: 0; transform: translateY(-46px); transition: transform 0.32s var(--ease), opacity 0.16s; }
+  .sockets .slot.filled .cap { opacity: 1; transform: none; }
   /* One stroke runs along the keyboard when the page opens */
   @keyframes strike { 35% { transform: translateY(18px); } }
   /* On a phone the keyboard ends in a diagonal under the text, like a desk seen from the side */

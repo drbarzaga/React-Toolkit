@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { isNpmSpec, parseGroups, mainPackage, parseReadme, shortKey } from "./parse.mjs";
+import { isNpmSpec, parseGroups, mainPackage, parseReadme, shortKey, parseKits } from "./parse.mjs";
 
 const ok = "- **[A](https://a.dev/)**: Does A.";
 
@@ -71,4 +71,11 @@ test("the main package is the first one, without flags or versions", () => {
   assert.equal(mainPackage("-D @testing-library/react @testing-library/dom"), "@testing-library/react");
   assert.equal(mainPackage("@scope/name@2.1.0"), "@scope/name");
   assert.equal(mainPackage("zod"), "zod");
+});
+
+test("every kit linked in the README has a name and its resources", () => {
+  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+  const kits = parseKits(readme);
+  assert.equal(kits.length, [...readme.matchAll(/\?kit=/g)].length);
+  for (const kit of kits) assert.ok(kit.name && kit.holds && kit.keys.length > 1, JSON.stringify(kit));
 });

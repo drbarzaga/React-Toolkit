@@ -1,7 +1,9 @@
 // Generated from the root README.md by catalog/build.mjs (see the "catalog" script).
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import data from '../catalog.json';
 import npm from '../npm.json';
-import { mainPackage } from '../../../../catalog/parse.mjs';
+import { mainPackage, parseKits } from '../../../../catalog/parse.mjs';
 
 export interface Resource {
   id: string;
@@ -31,6 +33,13 @@ export interface Category {
 
 export const categories = data as Category[];
 export const totalResources = categories.reduce((n, c) => n + c.resources.length, 0);
+
+/** The ready-made kits of the README */
+export const kits = parseKits(readFileSync(resolve('../../README.md'), 'utf8')).map(({ name, holds, keys }) => ({
+  name,
+  holds,
+  resources: keys.flatMap((key) => categories.flatMap((c) => c.resources).find((r) => r.key === key) ?? []),
+}));
 
 export const slug = (name: string) =>
   name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
