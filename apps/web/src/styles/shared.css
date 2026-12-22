@@ -1,0 +1,60 @@
+/* What the catalog and the category pages have in common */
+.num { font-variant-numeric: tabular-nums; }
+.shell { display: grid; grid-template-columns: 262px minmax(0, 1fr); align-items: start; }
+.side { position: sticky; top: 0; height: 100dvh; overflow-y: auto; scrollbar-width: none; }
+.side { display: flex; flex-direction: column; padding: 26px 16px 22px; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 1.1875rem; font-weight: 600; letter-spacing: -0.01em; }
+.side .brand { padding: 0 12px; margin-bottom: 26px; }
+.brand svg { width: 22px; height: 22px; }
+.item {
+  display: flex; align-items: center; gap: 11px;
+  width: 100%; padding: 7px 12px; border-radius: 8px; text-align: left; font-size: 0.9375rem;
+  transition: background 0.15s, color 0.15s;
+}
+.item svg { flex: none; color: var(--pick); }
+.item[aria-pressed='true'] svg { color: inherit; }
+.item span:first-of-type { flex: 1; }
+.item:hover { background: var(--lift); }
+.item[aria-pressed='true'] { background: var(--pick); color: var(--on-pick); font-weight: 600; }
+.families { margin-top: 18px; }
+.subs { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.28s var(--ease), visibility 0.28s; }
+.subs > div { overflow: hidden; }
+.open .subs { grid-template-rows: 1fr; visibility: visible; }
+.sub { padding: 5px 12px 5px 40px; font-size: 0.875rem; color: var(--muted); }
+.sub:hover { color: var(--text); }
+.links { padding: 16px 12px 0; display: grid; gap: 6px; font-size: 0.8125rem; color: var(--muted); }
+.links a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+main { min-width: 0; padding: 0 28px 120px; }
+.tile {
+  position: relative; display: grid; place-items: center; width: 76px; height: 76px; border-radius: 16px;
+  color-scheme: light;
+  background: #fff;
+  transition: translate 0.25s var(--ease), box-shadow 0.25s var(--ease), scale 0.25s var(--ease), opacity 0.15s;
+}
+.tile.dark { color-scheme: dark; background: #1d222c; }
+.tile img { width: 60%; height: 60%; object-fit: contain; border-radius: 4px; }
+.tile.failed img { display: none; }
+.tile.failed::after { content: attr(data-initial); font-size: 1.375rem; font-weight: 600; color: #3a3f47; }
+.new { margin-left: 7px; padding: 1px 7px; border-radius: 5px; background: var(--button); color: var(--on-button); font-size: 0.75rem; font-weight: 600; }
+.keep {
+  position: absolute; top: 7px; right: 7px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px;
+  color: var(--muted); opacity: 0; transition: opacity 0.15s, background 0.15s, color 0.15s;
+}
+.keep svg { transition: rotate 0.25s var(--ease); }
+.keep:hover { background: var(--pick); color: var(--on-pick); }
+.dock {
+  position: fixed; z-index: 5; bottom: 20px; left: calc(50% + 131px); translate: -50% 0;
+  display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100vw - 262px - 56px); padding: 10px 14px 10px 10px;
+  border-radius: 18px; background: #14236b; color: #fff; box-shadow: 0 14px 34px rgb(20 35 107 / 0.32);
+  animation: arrive 0.3s var(--ease);
+}
+@keyframes arrive { from { opacity: 0; } }
+.dock > button { flex: none; height: 46px; padding: 0 16px; border-radius: 11px; background: var(--pick); font-weight: 600; }
+.dock > button:hover { background: #3a5cf0; }
+.dock > button[aria-pressed='true'] { background: #fff; color: #14236b; }
+.dock .num { margin-left: 5px; }
+.dock :focus-visible { outline-color: #fff; }
+.install { margin-top: auto; padding: 28px 0 0; }
+.install p { margin-top: 8px; padding: 0 12px; font-size: 0.8125rem; color: var(--muted); }
+.btn { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 20px; border-radius: 10px; background: var(--button); color: var(--on-button); font-weight: 600; transition: background 0.15s; }
+.btn:hover { background: color-mix(in srgb, var(--button) 86%, var(--text)); }

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { isNpmSpec, parseGroups, parseReadme, shortKey } from "./parse.mjs";
+import { isNpmSpec, parseGroups, mainPackage, parseReadme, shortKey } from "./parse.mjs";
 
 const ok = "- **[A](https://a.dev/)**: Does A.";
 
@@ -15,7 +15,7 @@ test("parses entries and skips non-category sections", () => {
   const { categories, errors } = parseReadme(`## Table of Contents\n- [X](#x)\n## Tools\r\n*Intro*\r\n${ok}\r\n## License\n- MIT`);
   assert.deepEqual(errors, []);
   assert.deepEqual(categories, [
-    { name: "Tools", resources: [{ name: "A", url: "https://a.dev/", description: "Does A." }] },
+    { name: "Tools", intro: "Intro", resources: [{ name: "A", url: "https://a.dev/", description: "Does A." }] },
   ]);
 });
 
@@ -59,4 +59,16 @@ test("the kits linked in the README only hold resources that can be installed", 
   const kits = [...readme.matchAll(/\?kit=([\w.]+)/g)];
   assert.ok(kits.length > 0);
   for (const [link, keys] of kits) for (const key of keys.split(".")) assert.ok(installable.has(key), `${key} in ${link}`);
+});
+
+test("reads the introduction of a category, and only the first line in italics", () => {
+  const { categories, errors } = parseReadme("## Tables\n\n*For data-heavy grids.*\n\n*Another.*\n\n- **[A](https://a.dev)**: A grid.\n");
+  assert.deepEqual(errors, []);
+  assert.equal(categories[0].intro, "For data-heavy grids.");
+});
+
+test("the main package is the first one, without flags or versions", () => {
+  assert.equal(mainPackage("-D @testing-library/react @testing-library/dom"), "@testing-library/react");
+  assert.equal(mainPackage("@scope/name@2.1.0"), "@scope/name");
+  assert.equal(mainPackage("zod"), "zod");
 });

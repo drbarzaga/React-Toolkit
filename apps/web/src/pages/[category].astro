@@ -1,0 +1,345 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Layout from '../layouts/Layout.astro';
+import '../styles/shared.css';
+import mark from '../../public/toolkit-icon.svg?raw';
+import { icon } from '../lib/icon';
+import { categories, groups, npmFigures, slug, totalResources, type Category } from '../lib/catalog';
+
+export const getStaticPaths = (() =>
+  categories.map((category) => ({ params: { category: slug(category.name) }, props: { category } }))) satisfies GetStaticPaths;
+
+const { category } = Astro.props as { category: Category };
+const REPO = 'https://github.com/drbarzaga/React-Toolkit';
+const MARKETPLACE = 'https://marketplace.visualstudio.com/items?itemName=drbarzaga.reacttoolkit';
+const SUGGEST = `${REPO}/issues/new?template=add-resource.yml`;
+const SITE = 'https://reacttoolkit.vercel.app';
+
+const { name, resources } = category;
+const here = slug(name);
+const group = groups.find((g) => g.name === category.group)!;
+const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+const month = new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const today = new Date();
+const twoYearsAgo = new Date(new Date(today).setFullYear(today.getFullYear() - 2)).toISOString().slice(0, 10);
+
+const rows = resources
+  .map((r) => ({ ...r, figures: npmFigures(r) }))
+  .sort((a, b) => (b.figures?.weekly ?? -1) - (a.figures?.weekly ?? -1));
+const packages = rows.filter((r) => r.figures);
+const others = resources.filter((r) => !r.npm);
+const most = Math.max(...packages.map((r) => r.figures!.weekly ?? 0));
+const comparable = packages.length > 1;
+
+// Two facts that help to choose, straight from the figures
+const [top] = packages;
+const quiet = packages.filter((r) => r.figures!.released && r.figures!.released < twoYearsAgo);
+const facts = [
+  comparable && top.figures!.weekly && `${top.name} is the most downloaded, with ${compact.format(top.figures!.weekly)} a week.`,
+  comparable && quiet.length > 0 && (quiet.length === 1
+    ? `${quiet[0].name} has not had a release in over two years.`
+    : `${quiet.length} of the ${packages.length} have not had a release in over two years.`),
+].filter(Boolean).join(' ');
+
+const title = comparable
+  ? `React ${name}: ${packages.length} libraries compared | React Toolkit`
+  : `React ${name}: ${resources.length} hand-picked | React Toolkit`;
+const named = rows.slice(0, 4).map((r) => r.name).join(', ');
+const description = `${category.intro ?? ''} ${comparable ? 'Compare' : 'Including'} ${named}${rows.length > 4 ? ' and more' : ''}${comparable ? ' by weekly downloads, last release and license' : ''}.`.trim();
+const listing = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: `React ${name}`,
+  numberOfItems: rows.length,
+  itemListElement: rows.map((r, i) => ({ '@type': 'ListItem', position: i + 1, name: r.name, url: r.url })),
+};
+---
+
+<Layout title={title} description={description} ogImage={`${SITE}/og/${here}.png`}>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(listing).replace(/</g, '\\u003c')} />
+  <div class="shell">
+    <nav class="side" aria-label="Categories">
+      <a class="brand" href="/"><Fragment set:html={mark} />React Toolkit</a>
+      <a class="item" href="/"><Fragment set:html={icon('layout-grid', 17)} /><span>All resources</span><span class="num">{totalResources}</span></a>
+      <div class="families">
+        <p class="family-name">{group.name}</p>
+        {group.categories.map((c) => (
+          <a class="item" href={`/${slug(c.name)}`} aria-current={c.name === name ? 'page' : undefined}>
+            <Fragment set:html={icon(c.icon, 17)} /><span>{c.name}</span><span class="num">{c.resources.length}</span>
+          </a>
+        ))}
+      </div>
+      <div class="install">
+        <a class="btn" href={MARKETPLACE} target="_blank" rel="noopener">Install for VS Code</a>
+        <p>The same catalog in your editor.</p>
+      </div>
+    </nav>
+
+    <main>
+      <a class="brand top" href="/"><Fragment set:html={mark} />React Toolkit</a>
+      <header class="intro">
+        <h1>{name}</h1>
+        {category.intro && <p>{category.intro}</p>}
+        {facts && <p class="facts">{facts}</p>}
+      </header>
+
+      {packages.length > 0 && (
+        <section aria-label="Libraries on npm">
+          {comparable && (
+            <div class="sort" role="group" aria-label="Sort by">
+              <span>Sort by</span>
+              <button data-sort="weekly" aria-pressed="true">Downloads</button>
+              <button data-sort="released" aria-pressed="false">Last release</button>
+              <button data-sort="name" aria-pressed="false">Name</button>
+            </div>
+          )}
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Library</th>
+                <th scope="col">Weekly downloads</th>
+                <th scope="col">Last release</th>
+                <th scope="col">License</th>
+                <th scope="col"><span class="sr-only">Kit</span></th>
+              </tr>
+            </thead>
+            <tbody id="rows">
+              {packages.map(({ figures, ...r }) => (
+                <tr data-id={r.id} data-name={r.name} data-weekly={figures!.weekly ?? 0} data-released={figures!.released ?? ''}>
+                  <th scope="row">
+                    <a class="lib" href={r.url} target="_blank" rel="noopener">
+                      <span class:list={['tile', { dark: r.logoIsLight }]} data-initial={r.name[0].toUpperCase()}><img src={r.logo} alt="" width="32" height="32" decoding="async" /></span>
+                      <span>
+                        <span class="name">{r.name}</span>
+                        {r.isNew && <span class="new">New</span>}
+                        {figures!.deprecated && <span class="flag">Deprecated</span>}
+                        <span class="about">{r.description}</span>
+                      </span>
+                    </a>
+                    <button class="cmd" data-command={`npm i ${r.npm}`} aria-label={`Copy npm i ${r.npm}`}><code>npm i {r.npm}</code><Fragment set:html={icon('clipboard', 16)} /><Fragment set:html={icon('check', 16)} /></button>
+                  </th>
+                  <td class="downloads" data-label="Weekly downloads">
+                    {figures!.weekly ? <><span class="num">{compact.format(figures!.weekly)}</span><i style={`--share:${(figures!.weekly / most).toFixed(4)}`} /></> : <span class="none">No data</span>}
+                  </td>
+                  <td data-label="Last release">
+                    {figures!.released ? <time datetime={figures!.released}>{month.format(new Date(figures!.released))}</time> : <span class="none">No data</span>}
+                  </td>
+                  <td data-label="License">{figures!.license ?? <span class="none">See its site</span>}</td>
+                  <td class="add"><button class="toggle" aria-pressed="false" aria-label={`Add ${r.name} to your kit`}><Fragment set:html={icon('plus', 17)} /></button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p class="source">Figures from npm, {month.format(today)}. They belong to the first package of each command. Downloads show how much a library is used, not how good it is.</p>
+        </section>
+      )}
+
+      {others.length > 0 && (
+        <section class="others" aria-label={packages.length ? 'Other resources' : name}>
+          {packages.length > 0 && <h2>Not installed from npm</h2>}
+          <ul>
+            {others.map((r) => (
+              <li>
+                <a class="lib" href={r.url} target="_blank" rel="noopener">
+                  <span class:list={['tile', { dark: r.logoIsLight }]} data-initial={r.name[0].toUpperCase()}><img src={r.logo} alt="" width="32" height="32" loading="lazy" decoding="async" /></span>
+                  <span>
+                    <span class="name">{r.name}</span>
+                    {r.isNew && <span class="new">New</span>}
+                    <span class="about">{r.description}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <p class="suggest">Is something missing? <a href={SUGGEST} target="_blank" rel="noopener">Suggest a resource</a></p>
+
+      <nav class="index" aria-label="All categories">
+        {groups.map((g) => (
+          <div>
+            <h2>{g.name}</h2>
+            <ul>{g.categories.map((c) => <li><a href={`/${slug(c.name)}`} aria-current={c.name === name ? 'page' : undefined}>{c.name}</a></li>)}</ul>
+          </div>
+        ))}
+      </nav>
+    </main>
+
+    <aside class="dock" id="dock" aria-label="Your kit" hidden>
+      <a href="/?category=favorites">Your kit <span class="num" id="kit-count"></span></a>
+      <a class="light" href="/?category=favorites">Get the install command</a>
+    </aside>
+    <p class="sr-only" id="status" role="status"></p>
+  </div>
+</Layout>
+
+<style>
+  .top { display: none; }
+  .item[aria-current] { background: var(--pick); color: var(--on-pick); font-weight: 600; }
+  .item[aria-current] :global(svg) { color: inherit; }
+  .family-name { padding: 0 12px 6px; font-size: 0.8125rem; color: var(--muted); }
+
+  .intro { margin: 22px 0 30px; padding: 36px; border-radius: 20px; background: var(--pick); color: var(--on-pick); }
+  .intro h1 { font-size: 2.625rem; line-height: 1.04; font-weight: 700; letter-spacing: -0.03em; text-wrap: balance; }
+  .intro p { margin-top: 12px; max-width: 62ch; font-size: 1.0625rem; line-height: 1.45; color: #dfe6ff; }
+  .intro .facts { margin-top: 6px; color: #fff; font-weight: 600; }
+
+  .sort { display: flex; align-items: center; gap: 4px; margin-bottom: 8px; font-size: 0.875rem; }
+  .sort span { margin-right: 8px; color: var(--muted); }
+  .sort button { padding: 6px 12px; border-radius: 8px; }
+  .sort button:hover { background: var(--lift); }
+  .sort button[aria-pressed='true'] { background: var(--recess); font-weight: 600; }
+
+  table { width: 100%; border-collapse: collapse; }
+  thead th { padding: 10px 20px 10px 0; text-align: left; font-size: 0.8125rem; font-weight: 400; color: var(--muted); white-space: nowrap; }
+  tbody tr { border-top: 1px solid var(--recess); }
+  tbody th { padding: 18px 28px 18px 0; text-align: left; font-weight: 400; }
+  td { padding: 18px 20px 18px 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .lib { display: flex; align-items: flex-start; gap: 16px; border-radius: 12px; }
+  .lib .tile { flex: none; width: 56px; height: 56px; border-radius: 13px; background: var(--recess); }
+  .lib .tile.dark { background: #1d222c; }
+  .lib .name { font-size: 1.0625rem; font-weight: 600; }
+  .lib:hover .name { text-decoration: underline; text-underline-offset: 3px; }
+  .about { display: block; max-width: 60ch; color: var(--muted); font-size: 0.875rem; line-height: 1.45; }
+  .flag { margin-left: 7px; padding: 1px 7px; border-radius: 5px; background: #fde8d7; color: #8a3b00; font-size: 0.75rem; font-weight: 600; }
+  .cmd { display: flex; width: fit-content; align-items: center; gap: 10px; max-width: 100%; margin: 6px 0 0 66px; padding: 4px 6px; border-radius: 7px; font-size: 0.8125rem; text-align: left; }
+  .cmd:hover, .cmd:focus-visible { background: var(--lift); }
+  .cmd code { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 0.8125rem; overflow-wrap: anywhere; }
+  .cmd :global(svg) { flex: none; color: var(--muted); }
+  .cmd:hover :global(svg), .cmd:focus-visible :global(svg) { color: var(--pick); }
+  .cmd :global(svg:last-child), .cmd.copied :global(svg:first-of-type) { display: none; }
+  .cmd.copied :global(svg:last-child) { display: block; color: #14804a; stroke-width: 2.5; animation: pop 0.25s var(--ease); }
+  @keyframes pop { from { scale: 0.5; opacity: 0; } }
+  .downloads { width: 150px; }
+  .downloads .num { font-size: 1.0625rem; font-weight: 600; }
+  .downloads i { display: block; height: 4px; margin-top: 6px; border-radius: 2px; background: linear-gradient(var(--pick) 0 0) 0 / max(4px, calc(var(--share) * 100%)) no-repeat var(--recess); }
+  .none { color: var(--muted); }
+  .add { width: 40px; padding-right: 0; }
+  .toggle { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--recess); color: var(--pick); transition: background 0.15s, color 0.15s; }
+  .toggle:hover, .toggle[aria-pressed='true'] { background: var(--pick); color: var(--on-pick); }
+  .toggle :global(svg) { transition: rotate 0.25s var(--ease); }
+  .toggle[aria-pressed='true'] :global(svg) { rotate: 45deg; }
+  .source { margin-top: 14px; max-width: 75ch; font-size: 0.8125rem; color: var(--muted); }
+
+  .others h2 { margin: 48px 0 18px; font-size: 1.375rem; font-weight: 600; letter-spacing: -0.015em; }
+  .others ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 22px 32px; }
+  .suggest { margin-top: 44px; color: var(--muted); }
+  .suggest a { color: var(--pick); font-weight: 600; }
+  .suggest a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  .index { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 32px 24px; margin-top: 56px; padding: 32px 36px 36px; border-radius: 20px; background: var(--lift); }
+  .index h2 { margin-bottom: 8px; font-weight: 600; }
+  .index li a { display: block; padding: 3px 0; font-size: 0.875rem; color: var(--muted); }
+  .index a:hover, .index a[aria-current] { color: var(--pick); }
+
+  .dock a { display: flex; align-items: center; height: 46px; padding: 0 16px; border-radius: 11px; background: var(--pick); font-weight: 600; white-space: nowrap; }
+  .dock a:hover { background: #3a5cf0; }
+  .dock a.light { background: #fff; color: #14236b; }
+  .dock a.light:hover { background: #dfe6ff; }
+
+  @media (max-width: 1160px) {
+    .shell { grid-template-columns: 232px minmax(0, 1fr); }
+  }
+  @media (max-width: 960px) {
+    .shell { display: block; }
+    .side { display: none; }
+    .top { display: inline-flex; margin-top: 18px; }
+    main { padding: 0 16px 110px; }
+    .dock { left: 50%; bottom: 12px; max-width: calc(100vw - 24px); }
+  }
+  @media (max-width: 760px) {
+    .intro { margin: 16px 0 24px; padding: 24px 20px; }
+    .intro h1 { font-size: 2rem; }
+    .sort button { min-height: 44px; }
+    table, tbody { display: block; }
+    thead { display: none; }
+    tbody tr { position: relative; display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 14px 12px; padding: 20px 0; }
+    tbody th { grid-column: 1 / -1; padding: 0 52px 0 0; }
+    td { width: auto; padding: 0; white-space: normal; overflow-wrap: anywhere; }
+    td::before { content: attr(data-label); display: block; font-size: 0.75rem; color: var(--muted); }
+    .downloads .num { font-size: 0.9375rem; }
+    .add { position: absolute; top: 20px; right: 0; width: 44px; }
+    .add::before { display: none; }
+    .toggle { width: 44px; height: 44px; }
+    .lib .tile { width: 48px; height: 48px; }
+    .cmd { margin-left: 58px; min-height: 36px; }
+    .index { padding: 24px 20px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .index li a { padding: 7px 0; }
+  }
+</style>
+
+<script>
+  const body = document.getElementById('rows');
+  const status = document.getElementById('status')!;
+
+  // ── The same kit as the home page ──
+  const KEY = 'rt-favorites';
+  const read = (): Set<string> => {
+    try {
+      return new Set(JSON.parse(localStorage.getItem(KEY) || '[]'));
+    } catch {
+      return new Set();
+    }
+  };
+  function sync() {
+    const kit = read();
+    for (const row of body?.querySelectorAll<HTMLElement>('tr') ?? []) {
+      const on = kit.has(row.dataset.id!);
+      const button = row.querySelector('.toggle')!;
+      button.setAttribute('aria-pressed', String(on));
+      button.setAttribute('aria-label', `${on ? 'Remove' : 'Add'} ${row.dataset.name} ${on ? 'from' : 'to'} your kit`);
+    }
+    document.getElementById('kit-count')!.textContent = String(kit.size);
+    document.getElementById('dock')!.hidden = kit.size === 0;
+  }
+  const timers = new WeakMap<Element, ReturnType<typeof setTimeout>>();
+  body?.addEventListener('click', async (e) => {
+    const target = e.target as Element;
+    const row = target.closest<HTMLElement>('tr')!;
+    if (target.closest('.toggle')) {
+      const kit = read();
+      if (!kit.delete(row.dataset.id!)) kit.add(row.dataset.id!);
+      try { localStorage.setItem(KEY, JSON.stringify([...kit])); } catch {}
+      sync();
+    }
+    const command = target.closest<HTMLElement>('.cmd');
+    if (command) {
+      let copied = true;
+      try {
+        await navigator.clipboard.writeText(command.dataset.command!);
+      } catch {
+        copied = false;
+      }
+      command.classList.toggle('copied', copied);
+      status.textContent = copied ? 'Copied' : 'Could not copy';
+      clearTimeout(timers.get(command));
+      timers.set(command, setTimeout(() => command.classList.remove('copied'), 1600));
+    }
+  });
+  // Another tab, or coming back with the browser's back button
+  addEventListener('storage', sync);
+  addEventListener('pageshow', sync);
+
+  // ── Sorting ──
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-sort]')];
+  const by: Record<string, (a: DOMStringMap, b: DOMStringMap) => number> = {
+    weekly: (a, b) => Number(b.weekly) - Number(a.weekly),
+    released: (a, b) => b.released!.localeCompare(a.released!),
+    name: (a, b) => a.name!.localeCompare(b.name!),
+  };
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const order = by[button.dataset.sort!];
+      body!.append(...[...body!.children].sort((a, b) => order((a as HTMLElement).dataset, (b as HTMLElement).dataset)));
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b === button));
+      status.textContent = `Sorted by ${button.textContent}`;
+    });
+  }
+
+  for (const img of document.querySelectorAll<HTMLImageElement>('.tile img')) {
+    const fail = () => img.parentElement!.classList.add('failed');
+    if (img.complete && img.naturalWidth === 0) fail();
+    img.addEventListener('error', fail);
+  }
+</script>
