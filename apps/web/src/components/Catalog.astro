@@ -1,5 +1,5 @@
 ---
-import { categories, groups, slug, totalResources } from '../lib/catalog';
+import { categories, groups, kits, slug, totalResources } from '../lib/catalog';
 import Keyboard from './Keyboard.astro';
 import '../styles/shared.css';
 import mark from '../../public/toolkit-icon.svg?raw';
@@ -101,7 +101,7 @@ const families = groups.map((g) => ({
     <p class="sr-only" id="status" role="status"></p>
 
     <section class="kit-panel" id="kit-panel" aria-labelledby="kit-title" hidden>
-      <h2 id="kit-title"></h2>
+      <h2 id="kit-title" tabindex="-1"></h2>
       <div class="command" id="command">
         <div class="managers" role="group" aria-label="Package manager">
           {['npm', 'pnpm', 'yarn', 'bun'].map((pm) => <button data-pm={pm} aria-pressed="false">{pm}</button>)}
@@ -160,6 +160,33 @@ const families = groups.map((g) => ({
       ))}
     </div>
 
+    <section class="no-kit" id="no-kit" aria-labelledby="no-kit-title" hidden>
+      <div class="hero">
+        <div>
+          <h2 id="no-kit-title">Your kit is empty</h2>
+          <p>Add the libraries you need and install them all with one command.</p>
+          <button class="btn" id="browse">Browse the catalog</button>
+        </div>
+        <Keyboard sockets />
+      </div>
+      <h3>Or start with a ready-made kit</h3>
+      <ul>
+        {kits.map((k) => (
+          <li>
+            <button class="ready" data-ids={JSON.stringify(k.resources.map((r) => r.id))}>
+              <span class="ready-name">{k.name}<span class="add"><Fragment set:html={icon('plus', 17)} />Add {k.resources.length}</span></span>
+              <span class="ready-holds">{k.holds}</span>
+              <span class="ready-tiles">
+                {k.resources.map((r) => (
+                  <span class:list={['tile', { dark: r.logoIsLight }]} data-initial={r.name[0].toUpperCase()}><img src={r.logo} alt="" loading="lazy" /></span>
+                ))}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+
     <div class="empty" id="empty" hidden>
       <h2 id="empty-title"></h2>
       <p id="empty-text"></p>
@@ -202,14 +229,14 @@ const families = groups.map((g) => ({
 
   .hero { position: relative; display: flex; align-items: center; gap: 24px; height: 330px; margin-top: 22px; padding-left: 36px; border-radius: 20px; background: #14236b; color: #fff; overflow: hidden; }
   .hero > div { flex: none; width: 270px; }
-  .hero h1 { font-size: 2.625rem; line-height: 1.04; font-weight: 700; letter-spacing: -0.03em; text-wrap: balance; }
+  .hero h1, .hero h2 { font-size: 2.625rem; line-height: 1.04; font-weight: 700; letter-spacing: -0.03em; text-wrap: balance; }
   .hero p { margin-top: 12px; font-size: 1.0625rem; line-height: 1.4; color: #dfe6ff; text-wrap: balance; }
 
   .group + .group { margin-top: 64px; }
   .plate { display: flex; align-items: baseline; gap: 12px; margin: 14px 0 18px; }
   .plate h2 { font-size: 2rem; line-height: 1.1; font-weight: 700; letter-spacing: -0.025em; }
   .plate p { color: var(--muted); }
-  body[data-view='shared'] .plate, body.searching .hero, body.searching .plate, body:not([data-view='all']) .hero, body[data-view='new'] .plate, body[data-view='favorites'] .plate { display: none; }
+  body[data-view='shared'] .plate, body.searching .hero, body.searching .plate, body:not([data-view='all']) header.hero, body[data-view='new'] .plate, body[data-view='favorites'] .plate { display: none; }
   body.searching .group + .group, body[data-view='favorites'] .group + .group, body[data-view='shared'] .group + .group, body[data-view='new'] .group + .group { margin-top: 34px; }
 
   .cat + .cat { margin-top: 34px; }
@@ -254,6 +281,7 @@ const families = groups.map((g) => ({
   .kit-panel { margin: 8px 0 34px; padding: 26px 28px 28px; border-radius: 20px; background: var(--pick); color: var(--on-pick); }
   .kit-panel h2 { font-size: 2rem; line-height: 1.1; font-weight: 700; letter-spacing: -0.025em; }
   .kit-panel :focus-visible { outline-color: #fff; }
+  #kit-title { outline: 0; }
   .command { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px 16px; margin-top: 20px; padding: 14px 14px 16px 18px; border-radius: 14px; background: #14236b; }
   .managers { grid-column: 1 / -1; display: flex; gap: 4px; margin-left: -8px; }
   .managers button { padding: 4px 10px; border-radius: 7px; font-size: 0.875rem; color: #b9c7ff; }
@@ -273,6 +301,20 @@ const families = groups.map((g) => ({
   .btn.small { display: none; }
   .ghost { position: fixed; z-index: 9; transform-origin: 0 0; pointer-events: none; opacity: 1 !important; transition: none; }
 
+  .no-kit .hero { margin-top: 8px; }
+  .no-kit .hero .btn { display: inline-flex; margin-top: 22px; background: #fff; color: #14236b; }
+  .no-kit .hero .btn:hover { background: #dfe6ff; }
+  .no-kit .hero :focus-visible { outline-color: #fff; }
+  .no-kit h3 { margin: 36px 0 16px; font-size: 1.375rem; font-weight: 700; letter-spacing: -0.02em; }
+  .no-kit ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .ready { display: flex; flex-direction: column; width: 100%; height: 100%; padding: 24px 26px 26px; border-radius: 20px; background: #dfe6ff; color: #14236b; text-align: left; transition: background 0.2s; }
+  .ready:hover { background: #d0daff; }
+  .ready-name { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 1.375rem; font-weight: 700; letter-spacing: -0.02em; }
+  .add { display: flex; align-items: center; gap: 5px; padding: 5px 13px 5px 9px; border-radius: 9px; background: var(--pick); color: #fff; font-size: 0.875rem; font-weight: 600; letter-spacing: 0; white-space: nowrap; }
+  .ready-holds { margin: 4px 0 20px; color: #3b4a8c; }
+  .ready-tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 72px)); gap: 10px; margin-top: auto; }
+  .ready .tile { width: 100%; height: auto; aspect-ratio: 1; border-radius: 22%; }
+
   .empty { padding: 96px 0; text-align: center; }
   .empty h2 { font-size: 1.375rem; font-weight: 600; letter-spacing: -0.015em; overflow-wrap: anywhere; }
   .empty p { margin: 6px auto 22px; max-width: 46ch; color: var(--muted); }
@@ -282,7 +324,8 @@ const families = groups.map((g) => ({
   @media (max-width: 1160px) {
     .shell { grid-template-columns: 232px minmax(0, 1fr); }
     .hero > div { width: 236px; }
-    .hero h1 { font-size: 2.25rem; }
+    .hero h1, .hero h2 { font-size: 2.25rem; }
+    .no-kit .ready { padding: 20px; }
     .tools { display: block; }
   }
   @media (max-width: 760px) {
@@ -294,7 +337,8 @@ const families = groups.map((g) => ({
     .tools { display: grid; align-items: center; padding: 12px 0; gap: 12px 8px; }
     .hero { flex-direction: column; align-items: flex-start; gap: 18px; height: auto; margin: 4px 0 12px; padding: 24px 0 0 20px; }
     .hero > div { position: relative; z-index: 1; width: auto; max-width: 300px; padding-right: 20px; }
-    .hero h1 { font-size: 2rem; }
+    .hero h1, .hero h2 { font-size: 2rem; }
+    .no-kit ul { grid-template-columns: minmax(0, 1fr); }
     .hero .keyboard { height: 250px; width: auto; margin: 14px 0 0 -130px; }
     .plate h2 { font-size: 1.5rem; }
     .group + .group { margin-top: 48px; }
@@ -344,7 +388,7 @@ const families = groups.map((g) => ({
   }
 
   const kit = $('kit');
-  const keys = [...document.querySelectorAll<SVGGElement>('.key')];
+  const keys = [...document.querySelectorAll<SVGGElement>('header.hero .key')];
   const keyLabel = document.getElementById('key-label')!;
   const params = new URLSearchParams(location.search);
   const sharedKeys = params.get('kit')?.split('.') ?? [];
@@ -579,17 +623,17 @@ const families = groups.map((g) => ({
     }
     syncCommand();
     list.hidden = visible === 0;
-    empty.hidden = visible > 0;
+    const noKit = view === 'favorites' && favorites.size === 0;
+    $('no-kit').hidden = !noKit;
+    empty.hidden = visible > 0 || noKit;
     $('status').textContent = `${visible} ${visible === 1 ? 'resource' : 'resources'}`;
     if (visible === 0) {
-      const noFavorites = view === 'favorites' && !query;
-      $('empty-title').textContent = noFavorites ? 'Your kit is empty' : `Nothing matches “${query}”`;
-      $('empty-text').textContent = noFavorites
-        ? 'Press the plus on a library to add it, then install them all with one command.'
-        : view === 'all'
+      $('empty-title').textContent = `Nothing matches “${query}”`;
+      $('empty-text').textContent =
+        view === 'all'
           ? 'Try a broader word, or suggest the resource you expected to find.'
-          : 'You are searching inside one category. Try all resources.';
-      $('empty-suggest').hidden = noFavorites;
+          : `You are searching inside ${view === 'favorites' ? 'your kit' : 'one category'}. Try all resources.`;
+      if (noKit) $('status').textContent = 'Your kit is empty';
     }
 
     const next = new URLSearchParams();
@@ -614,7 +658,39 @@ const families = groups.map((g) => ({
     v.addEventListener('click', () => setView(v.dataset.view === 'favorites' && view === 'favorites' ? 'all' : v.dataset.view!));
   }
   picker.addEventListener('change', () => setView(picker.value));
-  search.addEventListener('input', () => { apply(); toResults(); });
+  search.addEventListener('input', () => {
+    // There is nothing to find in an empty kit
+    if (view === 'favorites' && !favorites.size) view = 'all';
+    apply(); toResults();
+  });
+  $('browse').addEventListener('click', () => { search.value = ''; setView('all'); });
+
+  // ── Ready-made kits: their keys drop into the sockets before you choose ──
+  const slots = [...document.querySelectorAll<SVGGElement>('.sockets .slot')];
+  for (const ready of document.querySelectorAll<HTMLElement>('.ready')) {
+    const ids: string[] = JSON.parse(ready.dataset.ids!);
+    const tiles = [...ready.querySelectorAll<HTMLElement>('.tile')];
+    const show = () => slots.forEach((slot, i) => {
+      slot.classList.toggle('filled', i < tiles.length);
+      if (!tiles[i]) return;
+      slot.querySelector('image')!.setAttribute('href', tiles[i].querySelector('img')!.src);
+      slot.classList.toggle('dark', tiles[i].classList.contains('dark'));
+      slot.querySelector<SVGGElement>('.cap')!.style.transitionDelay = `${i * 35}ms`;
+    });
+    const hide = () => slots.forEach((slot) => slot.classList.remove('filled'));
+    ready.addEventListener('pointerenter', show);
+    ready.addEventListener('focus', show);
+    ready.addEventListener('pointerleave', hide);
+    ready.addEventListener('blur', hide);
+    ready.addEventListener('click', () => {
+      // The kit shows the last one added first
+      for (const id of [...ids].reverse()) favorites.add(id);
+      search.value = '';
+      syncFavorites();
+      setView('favorites');
+      $('kit-title').focus({ preventScroll: true });
+    });
+  }
   $('reset').addEventListener('click', () => { search.value = ''; setView('all'); search.focus(); });
 
   list.addEventListener('click', (e) => {
