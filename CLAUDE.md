@@ -8,6 +8,6 @@ Monorepo. `README.md` is the only place where resources are defined; never add a
 - `catalog/legacy-ids.json`: ids of the old database, used only to migrate saved favorites. Do not add entries.
 - `/api/resources` is consumed by every published version of the extension. Do not rename its fields (`resources_view`, `logo_url`, `is_new`).
 - The extension loads the API and falls back to its bundled catalog. It has no runtime dependencies, and catalog text must go through `escapeCatalog` before reaching the webview.
-- `.github/workflows/star-check.yml` runs with a write token on fork PRs: never check out PR code there.
+- `.github/workflows/star-check.yml` uses `pull_request`, not `pull_request_target`, which GitHub blocks by default in public repositories. The job is a required check on `main`; the `skip-star-check` label exempts a PR.
 
 Release the extension: bump `version` in `apps/vscode/package.json`, `npm run package`, then `npx vsce publish --packagePath <file>.vsix`.

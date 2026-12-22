@@ -1,28 +1,44 @@
 name: Star check
 
-# pull_request_target gives this workflow a token that can comment on PRs from
-# forks. It must never check out or run code from the PR: the checkout below is main.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, synchronize, labeled]
   watch:
     types: [started]
 
-permissions:
-  contents: read
-  statuses: write
-  pull-requests: write
+permissions: {}
 
 jobs:
-  star:
+  # Required check. Fork PRs get a read-only token, which is all it needs.
+  star-check:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
           persist-credentials: false
       - uses: actions/github-script@v7
         with:
           script: |
-            const { default: run } = await import(`${process.env.GITHUB_WORKSPACE}/.github/scripts/star-check.mjs`);
-            await run({ github, context });
+            const { check } = await import(`${process.env.GITHUB_WORKSPACE}/.github/scripts/star-check.mjs`);
+            await check({ github, context, core });
+
+  # Somebody starred the repository: run the failed check of their open PRs again.
+  recheck:
+    if: github.event_name == 'watch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const { recheck } = await import(`${process.env.GITHUB_WORKSPACE}/.github/scripts/star-check.mjs`);
+            await recheck({ github, context, core });
