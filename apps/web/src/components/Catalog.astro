@@ -1,5 +1,6 @@
 ---
-import { categories, groups, slug, totalResources, wallLogos } from '../lib/catalog';
+import { categories, groups, slug, totalResources } from '../lib/catalog';
+import Keyboard from './Keyboard.astro';
 import '../styles/shared.css';
 import mark from '../../public/toolkit-icon.svg?raw';
 import { icon } from '../lib/icon';
@@ -27,8 +28,6 @@ const families = groups.map((g) => ({
   glyph: icon(GLYPHS[g.name] ?? 'package', 17),
   total: g.categories.reduce((n, c) => n + c.resources.length, 0),
 }));
-// Three rows of up to twelve
-const wall = wallLogos(36);
 ---
 
 <div class="shell">
@@ -73,9 +72,7 @@ const wall = wallLogos(36);
         <h1>Find the right React library</h1>
         <p>{totalResources} tools picked by hand. Add the ones you need to your kit and install them together.</p>
       </div>
-      <ul class="wall" aria-hidden="true">
-        {wall.map((r) => <li class:list={['tile', { dark: r.logoIsLight }]}><img src={r.logo} alt="" /></li>)}
-      </ul>
+      <Keyboard />
     </header>
     <div class="tools">
       <a class="brand small" href="/"><Fragment set:html={mark} />React Toolkit</a>
@@ -203,13 +200,10 @@ const wall = wallLogos(36);
   .search kbd { min-width: 24px; padding: 1px 7px; border: 1px solid color-mix(in srgb, var(--ink-2) 40%, transparent); border-radius: 6px; text-align: center; font: inherit; font-size: 0.8125rem; }
   .search:focus-within kbd { visibility: hidden; }
 
-  .hero { position: relative; display: flex; align-items: center; gap: 32px; height: 268px; margin-top: 22px; padding: 0 14px 0 36px; border-radius: 20px; background: var(--pick); color: var(--on-pick); overflow: hidden; }
+  .hero { position: relative; display: flex; align-items: center; gap: 24px; height: 330px; margin-top: 22px; padding-left: 36px; border-radius: 20px; background: #14236b; color: #fff; overflow: hidden; }
   .hero > div { flex: none; width: 270px; }
   .hero h1 { font-size: 2.625rem; line-height: 1.04; font-weight: 700; letter-spacing: -0.03em; text-wrap: balance; }
   .hero p { margin-top: 12px; font-size: 1.0625rem; line-height: 1.4; color: #dfe6ff; text-wrap: balance; }
-  /* Whole tiles only: as many columns as fit, and the rows past the third are clipped */
-  .wall { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, 72px); grid-auto-rows: 72px; justify-content: end; gap: 12px; height: 240px; overflow: hidden; }
-  .hero .tile { width: 72px; height: 72px; border-radius: 15px; }
 
   .group + .group { margin-top: 64px; }
   .plate { display: flex; align-items: baseline; gap: 12px; margin: 14px 0 18px; }
@@ -298,11 +292,10 @@ const wall = wallLogos(36);
     .side { display: none; }
     main { padding: 0 16px 110px; }
     .tools { display: grid; align-items: center; padding: 12px 0; gap: 12px 8px; }
-    .hero { flex-direction: column; align-items: flex-start; gap: 22px; height: auto; margin: 4px 0 12px; padding: 24px 20px 20px; }
-    .hero > div { width: auto; }
+    .hero { flex-direction: column; align-items: flex-start; gap: 18px; height: auto; margin: 4px 0 12px; padding: 24px 0 0 20px; }
+    .hero > div { position: relative; z-index: 1; width: auto; max-width: 300px; padding-right: 20px; }
     .hero h1 { font-size: 2rem; }
-    .wall { flex: none; width: 100%; height: 126px; grid-template-columns: repeat(auto-fill, 58px); grid-auto-rows: 58px; gap: 10px; justify-content: space-between; }
-    .hero .tile { width: 58px; height: 58px; border-radius: 13px; }
+    .hero .keyboard { height: 250px; width: auto; margin: 14px 0 0 -130px; }
     .plate h2 { font-size: 1.5rem; }
     .group + .group { margin-top: 48px; }
     .brand.small { display: flex; min-width: 0; white-space: nowrap; }
@@ -351,12 +344,20 @@ const wall = wallLogos(36);
   }
 
   const kit = $('kit');
+  const keys = [...document.querySelectorAll<SVGGElement>('.key')];
+  const keyLabel = document.getElementById('key-label')!;
   const params = new URLSearchParams(location.search);
   const sharedKeys = params.get('kit')?.split('.') ?? [];
   const shared = new Set(sharedKeys.flatMap((key) => rows.find((r) => r.dataset.key === key)?.dataset.id ?? []));
   let view = shared.size ? 'shared' : (params.get('category') ?? 'all');
   if (view !== 'shared' && !views.some((v) => v.dataset.view === view)) view = 'all';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  /** The wide key of the keyboard names the library under the pointer */
+  function labelKey(name?: string) {
+    keyLabel.textContent = name ?? (favorites.size ? `Your kit ${favorites.size}` : 'Your kit');
+    keyLabel.style.fontSize = `${Math.min(30, 250 / keyLabel.textContent!.length)}px`;
+  }
 
   function syncFavorites() {
     try {
@@ -397,6 +398,8 @@ const wall = wallLogos(36);
     );
     document.querySelectorAll('[data-kit-count]').forEach((el) => (el.textContent = String(saved.length)));
     $('dock').hidden = saved.length === 0;
+    for (const key of keys) key.classList.toggle('on', favorites.has(key.dataset.keyId!));
+    labelKey();
     syncCommand();
   }
 
@@ -512,16 +515,16 @@ const wall = wallLogos(36);
     });
   }
 
-  function toggle(id: string, row?: HTMLElement) {
+  function toggle(id: string, row?: HTMLElement, key?: Element) {
     row ??= rows.find((r) => r.dataset.id === id)!;
     const inKit = () => [...kit.children].find((el) => (el as HTMLElement).dataset.id === id)?.querySelector('.tile');
     const inCase = row.querySelector('.tile')!;
     const removing = favorites.has(id);
-    const from = (removing ? inKit() : inCase)?.getBoundingClientRect() ?? new DOMRect();
+    const from = (removing ? inKit() : key ?? inCase)?.getBoundingClientRect() ?? new DOMRect();
     if (removing) favorites.delete(id);
     else favorites.add(id);
     syncFavorites();
-    travel(from, inCase, removing ? inCase : inKit());
+    if (!key || !removing) travel(from, inCase, removing ? inCase : inKit());
     if (view === 'favorites') apply();
   }
 
@@ -618,6 +621,13 @@ const wall = wallLogos(36);
     const row = (e.target as Element).closest('.keep')?.closest<HTMLElement>('.row');
     if (row) toggle(row.dataset.id!, row);
   });
+  for (const key of keys) {
+    const { keyId, keyName } = key.dataset;
+    key.addEventListener('click', () => (keyId ? toggle(keyId, undefined, key.querySelector('image')!) : setView('favorites')));
+    if (!keyId) continue;
+    key.addEventListener('pointerenter', () => labelKey(keyName));
+    key.addEventListener('pointerleave', () => labelKey());
+  }
   kit.addEventListener('click', (e) => {
     const item = (e.target as Element).closest('button')?.closest<HTMLElement>('[data-id]');
     if (item) toggle(item.dataset.id!);
