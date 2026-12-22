@@ -1,0 +1,25 @@
+{
+  "name": "reacttoolkit-web",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "catalog": "node ../../catalog/build.mjs src/catalog.json",
+    "dev": "bun run catalog && astro dev",
+    "build": "bun run catalog && astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@fontsource/geist": "^5.2.8",
+    "@tailwindcss/vite": "^4.2.2",
+    "@vercel/analytics": "^2.0.1",
+    "astro": "^6.1.5",
+    "lucide": "^1.7.0",
+    "motion": "^12.38.0",
+    "satori": "^0.26.0",
+    "tailwindcss": "^4.2.2"
+  }
+}

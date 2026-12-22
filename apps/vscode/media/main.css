@@ -1,0 +1,1070 @@
+/* ─────────────────────────────────────────
+   ReactToolkit – Elegant Sidebar Design
+   ───────────────────────────────────────── */
+
+:root {
+  --accent: #61dafb;
+  --accent-dim: rgba(97, 218, 251, 0.10);
+  --radius-sm: 4px;
+  --radius-md: 7px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: var(--vscode-font-family);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--vscode-foreground);
+  margin: 0;
+  padding: 0 14px 24px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Header ─────────────────────────────── */
+header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 24px 0 16px;
+}
+
+.toolkit-icon {
+  width: 60px;
+  height: 60px;
+  display: block;
+  margin-bottom: 12px;
+  filter: drop-shadow(0 4px 12px rgba(97, 218, 251, 0.22));
+}
+
+h1 {
+  font-size: 1.12em;
+  font-weight: 700;
+  margin: 0 0 6px;
+  letter-spacing: 0.01em;
+}
+
+.info-text {
+  font-size: 0.80em;
+  margin: 0 0 14px;
+  color: var(--vscode-descriptionForeground);
+  line-height: 1.55;
+  max-width: 280px;
+}
+
+.stats {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72em;
+  font-weight: 500;
+  padding: 3px 9px 3px 6px;
+  border-radius: 20px;
+  border: 1px solid var(--vscode-panel-border);
+  color: var(--vscode-descriptionForeground);
+}
+
+.stat svg {
+  width: 11px;
+  height: 11px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.stat-sep {
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--vscode-panel-border);
+  flex-shrink: 0;
+  margin: 0 2px;
+}
+
+/* ── Search ─────────────────────────────── */
+.search-container {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--vscode-editor-background);
+  padding: 10px 0;
+  margin: 0 -14px 14px;
+  transition: box-shadow 0.2s ease;
+}
+
+.search-container.sticky {
+  box-shadow: 0 1px 0 var(--vscode-panel-border);
+}
+
+.search-wrapper {
+  padding: 0 14px;
+  position: relative;
+}
+
+.search-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 14px;
+  color: var(--vscode-input-placeholderForeground);
+  pointer-events: none;
+  z-index: 1;
+}
+
+#search {
+  width: 100%;
+  height: 32px;
+  padding: 0 52px 0 36px;
+  border-radius: 8px;
+  background: var(--vscode-input-background);
+  color: var(--vscode-input-foreground);
+  border: 1px solid var(--vscode-input-border);
+  font-size: 0.86em;
+  font-family: var(--vscode-font-family);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+#search:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(97, 218, 251, 0.12);
+}
+
+#search::placeholder {
+  color: var(--vscode-input-placeholderForeground);
+}
+
+.search-results {
+  position: absolute;
+  right: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.71em;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 10px;
+  border: 1px solid var(--vscode-panel-border);
+  color: var(--vscode-descriptionForeground);
+  background: var(--vscode-editor-background);
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+  opacity: 0;
+  white-space: nowrap;
+}
+
+.search-results:not(:empty) { opacity: 1; }
+
+/* ── Category header ─────────────────────── */
+.category {
+  margin-bottom: 4px;
+}
+
+.category h2 {
+  font-size: 0.88em;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+  margin: 0;
+  border-radius: var(--radius-md);
+  color: var(--vscode-foreground);
+  transition: background 0.12s ease;
+  letter-spacing: 0.005em;
+}
+
+.category h2:hover {
+  background: var(--vscode-list-hoverBackground);
+}
+
+.category-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--accent);
+  opacity: 0.9;
+}
+
+.category-icon svg { width: 15px; height: 15px; }
+
+.category-icon-img {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+}
+
+.category-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: 8px;
+  font-size: 0.75em;
+  font-weight: 600;
+  border: 1px solid var(--vscode-panel-border);
+  color: var(--vscode-descriptionForeground);
+  flex-shrink: 0;
+  letter-spacing: 0;
+}
+
+.category-toggle {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  color: var(--vscode-descriptionForeground);
+  flex-shrink: 0;
+  opacity: 0.4;
+}
+
+.category-toggle svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+  transition: transform 0.2s var(--ease);
+}
+
+.category.expanded .category-toggle svg {
+  transform: rotate(180deg);
+}
+
+/* ── Resource list ───────────────────────── */
+.resources {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 0 8px 2px;
+}
+
+.category:not(.expanded) .resources {
+  display: none;
+}
+
+/* ── Resource row ────────────────────────── */
+.resource {
+  display: flex;
+  align-items: stretch;
+  border-radius: var(--radius-md);
+  transition: background 0.1s ease;
+  border: 1px solid transparent;
+  position: relative; /* needed for absolute link overlay */
+  cursor: pointer;
+}
+
+.resource:hover {
+  background: var(--vscode-list-hoverBackground);
+  border-color: var(--vscode-panel-border);
+}
+
+.resource-content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  padding: 9px 60px 9px 10px; /* right padding reserves space for heart + arrow */
+}
+
+/* Logo */
+.resource-logo-container {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--vscode-input-background);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  padding: 4px;
+}
+
+.resource-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.resource-logo-fallback {
+  width: 16px;
+  height: 16px;
+  color: var(--vscode-descriptionForeground);
+  opacity: 0.3;
+}
+
+/* Text */
+.resource-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.resource h3 {
+  font-size: 0.86em;
+  font-weight: 600;
+  margin: 0 0 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--vscode-foreground);
+  letter-spacing: 0.005em;
+}
+
+.resource p {
+  font-size: 0.76em;
+  margin: 0;
+  color: var(--vscode-descriptionForeground);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.4;
+}
+
+.resource-text {
+  display: block;
+  -webkit-line-clamp: unset;
+}
+
+/* Visit link — covers the entire row */
+.resource a {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 10px;
+  text-decoration: none;
+  color: transparent; /* arrow hidden by default */
+  transition: color 0.12s ease;
+  z-index: 1;
+}
+
+.resource:hover a {
+  color: var(--accent);
+}
+
+.resource a svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+  flex-shrink: 0;
+}
+
+/* ── Empty state ─────────────────────────── */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 3rem 1rem;
+}
+
+.empty-state-icon {
+  width: 32px;
+  height: 32px;
+  color: var(--vscode-descriptionForeground);
+  opacity: 0.2;
+  margin-bottom: 12px;
+}
+
+.empty-state h2 {
+  font-size: 0.90em;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+
+.empty-state p {
+  font-size: 0.78em;
+  color: var(--vscode-descriptionForeground);
+  margin: 0 0 14px;
+}
+
+.clear-search-button {
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  padding: 5px 16px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 0.78em;
+  font-family: var(--vscode-font-family);
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.clear-search-button:hover {
+  background: var(--accent);
+  color: #000;
+}
+
+/* ── Header actions ──────────────────────── */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 10px;
+}
+
+.header-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--vscode-panel-border);
+  color: var(--vscode-descriptionForeground);
+  text-decoration: none;
+  font-size: 0.74em;
+  opacity: 0.6;
+  transition: opacity 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+  /* reset button defaults */
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--vscode-font-family);
+  outline: none;
+}
+
+.header-action-btn:hover {
+  opacity: 1;
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.header-action-btn svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+/* ── New resources banner ───────────────────── */
+.new-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  border-radius: var(--radius-md);
+  background: rgba(97, 218, 251, 0.06);
+  border: 1px solid rgba(97, 218, 251, 0.18);
+}
+
+.new-banner-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.new-banner-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.80em;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.new-banner-title svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.new-banner-body {
+  font-size: 0.75em;
+  color: var(--vscode-descriptionForeground);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.show-new-btn {
+  align-self: flex-start;
+  background: rgba(97, 218, 251, 0.10);
+  color: var(--accent);
+  border: 1px solid rgba(97, 218, 251, 0.25);
+  padding: 3px 10px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 0.74em;
+  font-weight: 500;
+  font-family: var(--vscode-font-family);
+  transition: background 0.12s ease;
+}
+
+.show-new-btn:hover {
+  background: rgba(97, 218, 251, 0.18);
+}
+
+.dismiss-btn {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  color: var(--vscode-descriptionForeground);
+  cursor: pointer;
+  padding: 0;
+  opacity: 0.5;
+  transition: opacity 0.12s ease, color 0.12s ease;
+}
+
+.dismiss-btn:hover {
+  opacity: 1;
+  color: var(--vscode-foreground);
+}
+
+.dismiss-btn svg {
+  width: 11px;
+  height: 11px;
+  color: inherit;
+}
+
+/* ── Search row (search + favorites toggle) ── */
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+}
+
+.search-row .search-wrapper {
+  flex: 1;
+  padding: 0;
+  position: relative;
+}
+
+/* ── Search row icon buttons (favorites + expand) ── */
+.favorites-filter-btn,
+.expand-btn {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--vscode-input-background);
+  border: 1px solid var(--vscode-input-border);
+  border-radius: 8px;
+  color: var(--vscode-descriptionForeground);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.favorites-filter-btn:hover {
+  border-color: #ff6b81;
+  color: #ff6b81;
+}
+
+.expand-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.favorites-filter-btn.active {
+  border-color: #ff6b81;
+  color: #ff6b81;
+  background: rgba(255, 107, 129, 0.08);
+}
+
+.favorites-filter-btn svg,
+.expand-btn svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+.favorites-filter-btn.active svg {
+  fill: #ff6b81;
+}
+
+/* ── Resource favorite button ────────────── */
+.resource-favorite {
+  position: absolute;
+  top: 50%;
+  right: 30px;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--vscode-descriptionForeground);
+  opacity: 0;
+  padding: 0;
+  transition: opacity 0.12s ease, color 0.12s ease;
+}
+
+.resource:hover .resource-favorite {
+  opacity: 0.4;
+}
+
+.resource-favorite:hover {
+  opacity: 1 !important;
+  color: #ff6b81;
+}
+
+.resource-favorite.favorited {
+  opacity: 1 !important;
+  color: #ff6b81;
+}
+
+.resource-favorite.favorited svg {
+  fill: #ff6b81;
+}
+
+.resource-favorite svg {
+  width: 12px;
+  height: 12px;
+  display: block;
+}
+
+/* ── New badge ───────────────────────────── */
+.badge-new {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  margin-left: 5px;
+  padding: 1px 5px;
+  font-size: 0.65em;
+  font-weight: 700;
+  border-radius: 4px;
+  background: rgba(97, 218, 251, 0.10);
+  color: var(--accent);
+  border: 1px solid rgba(97, 218, 251, 0.22);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+/* ══════════════════════════════════════════
+   Panel mode — full editor tab layout
+   ══════════════════════════════════════════ */
+body.panel-mode {
+  padding: 0;
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Panel shell (full height flex column) ── */
+.panel-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ── Panel header ──────────────────────────── */
+.panel-header {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  text-align: left !important;
+  gap: 10px;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--vscode-panel-border);
+  flex-shrink: 0;
+}
+
+.panel-header .toolkit-icon {
+  width: 26px;
+  height: 26px;
+  margin-bottom: 0;
+  flex-shrink: 0;
+  filter: none;
+}
+
+.panel-header h1 {
+  font-size: 0.95em;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.panel-header .info-text {
+  display: none !important;
+}
+
+.panel-header-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--vscode-panel-border);
+  flex-shrink: 0;
+  margin: 0 4px;
+}
+
+.panel-header-version {
+  font-size: 11px;
+  color: var(--vscode-descriptionForeground);
+  opacity: 0.6;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+}
+
+.panel-header-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.panel-header-right .stats {
+  gap: 5px;
+}
+
+.panel-header-right .stat {
+  font-size: 0.70em;
+  padding: 2px 7px 2px 5px;
+}
+
+.panel-header-right .header-actions {
+  margin-top: 0;
+  gap: 6px;
+}
+
+.panel-header-right .header-action-btn {
+  border: 1px solid var(--vscode-panel-border);
+  opacity: 0.7;
+  padding: 3px 10px;
+  font-size: 0.74em;
+}
+
+.panel-header-right .header-action-btn:hover {
+  opacity: 1;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Collapse button */
+.panel-header .expand-btn {
+  opacity: 0.5;
+  width: 26px;
+  height: 26px;
+  background: transparent;
+  border: none;
+}
+
+.panel-header .expand-btn:hover {
+  opacity: 1;
+  background: var(--vscode-list-hoverBackground);
+  border: none;
+}
+
+/* ── Panel search bar ─────────────────────── */
+.panel-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--vscode-panel-border);
+  flex-shrink: 0;
+}
+
+.panel-search-bar .search-wrapper {
+  flex: 1;
+  padding: 0;
+  position: relative;
+}
+
+.panel-search-bar .search-icon {
+  left: 10px;
+}
+
+.panel-search-bar #search {
+  width: 100%;
+  height: 32px;
+  padding: 0 52px 0 36px;
+  border-radius: 8px;
+  background: var(--vscode-input-background);
+  color: var(--vscode-input-foreground);
+  border: 1px solid var(--vscode-input-border);
+  font-size: 0.86em;
+  font-family: var(--vscode-font-family);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.panel-search-bar #search:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(97, 218, 251, 0.12);
+}
+
+/* ── Panel body (nav + content) ─────────────── */
+.panel-body {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ── Left navigation ──────────────────────── */
+.panel-nav {
+  width: 210px;
+  flex-shrink: 0;
+  overflow-y: auto;
+  border-right: 1px solid var(--vscode-panel-border);
+  padding: 10px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.pnav-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: var(--radius-md);
+  border: none;
+  background: transparent;
+  color: var(--vscode-foreground);
+  cursor: pointer;
+  font-size: 0.80em;
+  font-family: var(--vscode-font-family);
+  text-align: left;
+  width: 100%;
+  transition: background 0.1s ease;
+  opacity: 0.75;
+}
+
+.pnav-item:hover {
+  background: var(--vscode-list-hoverBackground);
+  opacity: 1;
+}
+
+.pnav-item.active {
+  background: var(--accent-dim);
+  color: var(--accent);
+  opacity: 1;
+  font-weight: 600;
+}
+
+.pnav-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: inherit;
+}
+
+.pnav-icon svg,
+.pnav-icon img {
+  width: 14px;
+  height: 14px;
+}
+
+.pnav-label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pnav-count {
+  flex-shrink: 0;
+  font-size: 0.78em;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: var(--vscode-panel-border);
+  color: var(--vscode-descriptionForeground);
+  font-weight: 500;
+}
+
+.pnav-item.active .pnav-count {
+  background: rgba(97, 218, 251, 0.15);
+  color: var(--accent);
+}
+
+/* ── Main content area ────────────────────── */
+.panel-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px;
+}
+
+/* ── Resource cards grid ──────────────────── */
+.panel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 8px;
+}
+
+.pcard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--vscode-panel-border);
+  border-radius: var(--radius-md);
+  background: var(--vscode-input-background);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  position: relative;
+}
+
+.pcard:hover {
+  border-color: var(--accent);
+  background: rgba(97, 218, 251, 0.06);
+  box-shadow: 0 0 0 1px rgba(97, 218, 251, 0.1);
+}
+
+.pcard-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.pcard-logo {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--vscode-editor-background);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  padding: 4px;
+}
+
+.pcard-logo .resource-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.pcard-logo .resource-logo-fallback {
+  width: 14px;
+  height: 14px;
+  color: var(--vscode-descriptionForeground);
+  opacity: 0.3;
+}
+
+.pcard-name {
+  font-size: 0.88em;
+  font-weight: 600;
+  color: var(--vscode-foreground);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.pcard-desc {
+  font-size: 0.76em;
+  color: var(--vscode-descriptionForeground);
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  /* Reserve exactly 2 lines so all cards align regardless of description length */
+  min-height: calc(1.45em * 2);
+  flex: 1;
+}
+
+.pcard-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 8px;
+  border-top: 1px solid var(--vscode-panel-border);
+  margin-top: 4px;
+}
+
+.pcard-cat {
+  font-size: 0.68em;
+  color: var(--vscode-descriptionForeground);
+  padding: 2px 7px;
+  border-radius: 10px;
+  border: 1px solid var(--vscode-panel-border);
+  opacity: 0.7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 130px;
+}
+
+.pcard-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.pcard-actions .resource-favorite {
+  position: static;
+  transform: none;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  opacity: 0.5;
+}
+
+.pcard-actions .resource-favorite:hover {
+  border-color: #ff6b81;
+  opacity: 1;
+}
+
+.pcard-actions .resource-favorite.favorited {
+  opacity: 1;
+}
+
+.pcard-actions a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  color: var(--vscode-descriptionForeground);
+  opacity: 0.5;
+  transition: border-color 0.12s, opacity 0.12s, color 0.12s;
+}
+
+.pcard-actions a:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  opacity: 1;
+}
+
+.pcard-actions a svg,
+.pcard-actions .resource-favorite svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* Empty state in panel */
+body.panel-mode .empty-state {
+  grid-column: 1 / -1;
+}

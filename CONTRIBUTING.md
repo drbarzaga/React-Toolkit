@@ -1,42 +1,37 @@
-# Contributing to React Frontend Toolkit
+# Contributing to React Toolkit
 
-Thank you for considering contributing to React Frontend Toolkit. Here are some guidelines to help you get started.
+## Add a resource
 
-## How to Contribute
+1. **[Star the repository](https://github.com/drbarzaga/React-Toolkit)** ⭐. PRs have a check for it.
+2. **[Edit README.md on GitHub](https://github.com/drbarzaga/React-Toolkit/edit/main/README.md)**. GitHub creates the fork for you.
+3. Add one line at the end of the right section:
 
-1. **Fork the Repository**: Start by forking the repository to your GitHub account.
-
-2. **Clone the Repository**: Clone the forked repository to your local machine.
-
-   ```bash
-   git clone git@github.com:drbarzaga/React-Frontend-Toolkit.git
+   ```md
+   - **[Name](https://example.com)**: Short description.
    ```
 
-3. **Create a Branch**: Create a new branch for your feature or bug fix.
+4. Open the pull request.
 
-   ```bash
-   git checkout -b feature/your-feature-name
-   ```
+That is all. `README.md` is the single source of truth: once your PR is merged, the [website](https://reacttoolkit.vercel.app/resources) and the [VS Code extension](https://marketplace.visualstudio.com/items?itemName=drbarzaga.reacttoolkit) show your resource. The logo comes from the site's icon, or from the owner's avatar for GitHub links, and the "New" badge lasts 14 days.
 
-4. **Make Changes**: Make your changes in the codebase.
+**Rules:** it must be useful for React projects, have a public `http(s)` URL, include a description, and not be in that section already. CI checks the format and tells you the line if something is off.
 
-5. **Commit Changes**: Commit your changes with a clear and concise commit message.
+**New category:** add a `## Category` section with at least one resource, and link it in the table of contents. To give it an icon, add a [Lucide](https://lucide.dev/icons) name to `catalog/icons.json`.
 
-   ```bash
-   git add .
-   git commit -m "Add feature: your feature name"
-   ```
+Prefer not to open a PR? [Suggest it in an issue](https://github.com/drbarzaga/React-Toolkit/issues/new?template=add-resource.yml).
 
-6. **Push Changes**: Push your changes to your forked repository.
+## Work on the code
 
-   ```bash
-   git push origin feature/your-feature-name
-   ```
+| Path | What it is |
+| --- | --- |
+| `README.md` | The catalog |
+| `catalog/` | Parses the README into the JSON both apps use |
+| `apps/web` | Website and `/api/resources` (Astro, Vercel) |
+| `apps/vscode` | VS Code extension |
 
-7. **Create a Pull Request**: Open a pull request to the main repository. Provide a detailed description of your changes.
-
-## Reporting Issues
-
-If you find any bugs or have feature requests, please open an issue on the [GitHub Issues](https://github.com/drbarzaga/React-Frontend-Toolkit/issues) page.
-
-Thank you for your contributions!
+```bash
+node catalog/build.mjs                               # validate the README
+node --test catalog/*.test.mjs                       # parser tests
+cd apps/web && bun install && bun run dev            # website
+cd apps/vscode && npm install && npm run catalog     # extension, then press F5 in VS Code
+```

@@ -1,0 +1,35 @@
+name: Suggest a resource
+description: Suggest a library, tool or site for React Toolkit
+title: "[Resource] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Faster option: [edit the README](https://github.com/drbarzaga/React-Toolkit/edit/main/README.md) and add one line. That opens a PR for you.
+  - type: input
+    id: name
+    attributes:
+      label: Name
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: URL
+      placeholder: https://
+    validations:
+      required: true
+  - type: input
+    id: category
+    attributes:
+      label: Category
+      description: One of the README sections, or a new one
+    validations:
+      required: true
+  - type: input
+    id: description
+    attributes:
+      label: Short description
+      description: One sentence, as it should appear in the list
+    validations:
+      required: true

@@ -1,0 +1,9 @@
+out
+dist
+node_modules
+.vscode-test/
+*.vsix
+media/.DS_Store
+.DS_Store
+# generated from the root README.md
+media/catalog.json

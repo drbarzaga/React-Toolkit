@@ -107,13 +107,13 @@ Essential libraries and tools for building modern React applications.
 
 *The starting point — directly from the React team.*
 
-- **[React Website](https://react.dev/)**
-- **[React Repository](https://github.com/facebook/react)**
-- **[React Community](https://react.dev/community)**
-- **[React Blog](https://react.dev/blog)**
-- **[React Conferences](https://react.dev/community/conferences)**
-- **[React Quick Start Tutorial](https://react.dev/learn)**
-- **[Using React in VS Code](https://code.visualstudio.com/docs/nodejs/reactjs-tutorial)**
+- **[React Website](https://react.dev/)**: Official React documentation and learning resources.
+- **[React Repository](https://github.com/facebook/react)**: Official React source code on GitHub.
+- **[React Community](https://react.dev/community)**: Where to get help and meet other React developers.
+- **[React Blog](https://react.dev/blog)**: Official announcements and release notes from the React team.
+- **[React Conferences](https://react.dev/community/conferences)**: Upcoming and past React conferences around the world.
+- **[React Quick Start Tutorial](https://react.dev/learn)**: Official introduction to the React concepts you will use every day.
+- **[Using React in VS Code](https://code.visualstudio.com/docs/nodejs/reactjs-tutorial)**: Official VS Code tutorial for React development.
 
 ## Frameworks
 
@@ -157,7 +157,7 @@ Essential libraries and tools for building modern React applications.
 - **[SortableJS](https://github.com/SortableJS/react-sortablejs)**: A React wrapper for SortableJS, a library for reorderable drag-and-drop lists.
 - **[React Dragula](https://github.com/bevacqua/react-dragula)**: A drag-and-drop library for React based on Dragula.
 - **[React Complex Tree](https://rct.lukasbach.com/)**: Unopinionated Accessible Tree Component with Multi-Select and Drag-And-Drop.
-- **[FormKit’s Drag and Drop](https://drag-and-drop.formkit.com/)**:A small library for adding data-first drag and drop sorting and transferring for lists in your app. It’s simple, flexible, framework agnostic, and clocks in at only ~4Kb gzipped.
+- **[FormKit’s Drag and Drop](https://drag-and-drop.formkit.com/)**: A small library for adding data-first drag and drop sorting and transferring for lists in your app. It’s simple, flexible, framework agnostic, and clocks in at only ~4Kb gzipped.
 - **[react-movable](https://react-movable.pages.dev/)**: Drag and drop for your React lists and tables.
 - **[GridstackJS](https://gridstackjs.com/)**: Mobile-friendly modern TypeScript library for dashboard layout and creation. Drag-and-drop, multi-column responsive dashboards with bindings for React, Angular, Vue and more.
 
@@ -188,7 +188,7 @@ Essential libraries and tools for building modern React applications.
 - **[PrimeReact](https://primereact.org/)**: A comprehensive suite of customizable, feature-rich UI components.
 - **[ZenUI](https://zenui.net/)**: An Tailwind CSS components library for any needs. Comes with UI examples & blocks, templates, Icons, Color Palette and more.
 - **[FlyonUI](https://flyonui.com/)**: An open-source Tailwind CSS Components Library with semantic classes and powerful JS plugins.
-- **[DaysiUI](https://daisyui.com/)**:The most popular component library for Tailwind CSS.
+- **[daisyUI](https://daisyui.com/)**: The most popular component library for Tailwind CSS.
 - **[Headless UI](https://headlessui.dev/)**: A set of completely unstyled, fully accessible UI components, designed to integrate beautifully with Tailwind CSS.
 - **[React Email](https://react.email/)**: An open source component library optimized for fast development, easy maintenance, and accessibility.
 - **[Polaris](https://polaris.shopify.com/)**: Shopify’s design system to help us work together to build a great experience for all of our merchants.
@@ -207,8 +207,9 @@ Essential libraries and tools for building modern React applications.
 - **[Ring UI](https://jetbrains.github.io/ring-ui/master/index.html)**: A collection of JetBrains Web UI components.
 - **[Orbit](https://orbit.kiwi/)**: React components of open-source Orbit design system by Kiwi.com.
 - **[Preline](https://www.preline.co/)**: An open-source Tailwind CSS components library for any needs.
-- **[Magic UI](https://www.maigc.design/)**: 150+ free and open-source animated components and effects built with React, Typescript, Tailwind CSS, and Motion.
-- **[CuiCui](https://cuicui.day)**:A collection of components, tools, and hooks that are designed to be simple, customizable and educational.
+- **[Base UI](https://base-ui.com/)**: Unstyled, accessible UI components from the MUI team, with full control over styling.
+- **[Magic UI](https://magicui.design/)**: 150+ free and open-source animated components and effects built with React, Typescript, Tailwind CSS, and Motion.
+- **[CuiCui](https://cuicui.day)**: A collection of components, tools, and hooks that are designed to be simple, customizable and educational.
 - **[Kokonut UI](https://kokonutui.com/)**: Open Source UI components built with Tailwind CSS for React and Next.js.
 - **[EverUI](https://www.ever-ui.com/)**: Unstyled highly composable components that you can copy/paste in your own codebase.
 - **[Indie UI](https://ui.indie-starter.dev/)**: Rich Styled UI Components built with Reactjs, shadcn and Framer Motion for animation.
@@ -319,7 +320,6 @@ Essential libraries and tools for building modern React applications.
 - **[Apache ECharts](https://echarts.apache.org/)**: Apache ECharts is a powerful, interactive charting and data visualization library for browser.
 - **[Unovis](https://unovis.dev/)**: A modular data visualization framework for React, Angular, Svelte, Vue, Solid.
 - **[Mermaid Js](https://mermaid.js.org/)**: JavaScript based diagramming and charting tool that renders Markdown-inspired text definitions to create and modify diagrams dynamically.
-- **[React Flow](https://reactflow.dev/)**: A customizable React component for building node-based editors and interactive diagrams.
 - **[React Google Charts](https://www.react-google-charts.com/)**: A thin, typed, React wrapper over Google Charts Visualization and Charts API.
 - **[React Timeseries Charts](https://software.es.net/react-timeseries-charts/)**: Declarative and modular timeseries charting components for React.
 
@@ -511,7 +511,7 @@ Essential libraries and tools for building modern React applications.
 - **[Vercel](https://vercel.com/)**: A platform for frontend frameworks and static sites, built to integrate with your headless content, commerce, or database.
 - **[Netlify](https://www.netlify.com/)**: A platform for automating modern web projects, with continuous deployment, serverless functions, and more.
 - **[Firebase](https://firebase.google.com/)**: A comprehensive app development platform that provides hosting for static and dynamic content, as well as backend services.
-- **[AWS Amplify](https://aws.amazon.com/es/amplify/)**: A set of tools and services that enables mobile and front-end web developers to build secure, scalable full-stack applications.
+- **[AWS Amplify](https://aws.amazon.com/amplify/)**: A set of tools and services that enables mobile and front-end web developers to build secure, scalable full-stack applications.
 
 ## Utilities
 
@@ -587,7 +587,7 @@ Essential libraries and tools for building modern React applications.
 
 *Snippets, IntelliSense, and workflow tools for React development in VS Code.*
 
-- **[ReactToolkit](https://marketplace.visualstudio.com/items?itemName=drbarzaga.react-toolkit)**: A collection of essential tools and resources for React developers.
+- **[ReactToolkit](https://marketplace.visualstudio.com/items?itemName=drbarzaga.reacttoolkit)**: A collection of essential tools and resources for React developers.
 - **[ES7+ React/Redux/React-Native snippets](https://marketplace.visualstudio.com/items?itemName=dsznajder.es7-react-js-snippets)**: Provides a collection of useful snippets for React, Redux, and React Native.
 - **[Simple React Snippets](https://marketplace.visualstudio.com/items?itemName=burkeholland.simple-react-snippets)**: Dead simple React snippets you will actually use.
 - **[Prettier - Code formatter](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode)**: An opinionated code formatter that supports many languages and integrates with most editors.
@@ -604,7 +604,6 @@ Essential libraries and tools for building modern React applications.
 - **[Code Spell Checker](https://marketplace.visualstudio.com/items?itemName=streetsidesoftware.code-spell-checker)**: A basic spell checker that works well with camelCase code.
 - **[Live Server](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer)**: Launch a development local Server with live reload feature for static & dynamic pages.
 - **[Paste JSON as Code](https://marketplace.visualstudio.com/items?itemName=quicktype.quicktype)**: Copy JSON, paste as Go, TypeScript, C#, C++ and more.
-- **[Tailwind CSS IntelliSense](https://marketplace.visualstudio.com/items?itemName=bradlc.vscode-tailwindcss)**: Intelligent Tailwind CSS tooling for VS Code
 - **[Nova.js Visual Studio Code Extension](https://marketplace.visualstudio.com/items?itemName=novajs.nova-js-vsce)**: Add dependency-free React hooks to your project without leaving VS Code
 
 ## Live Coding Tools
@@ -647,16 +646,25 @@ Essential libraries and tools for building modern React applications.
 
 *Communities where React developers ask questions and share knowledge.*
 
-- **[DEV’s React community](https://dev.to/t/react)**
-- **[Hashnode’s React community](https://hashnode.com/n/reactjs)**
-- **[Reactiflux online chat](https://discord.gg/reactiflux)**
-- **[Reddit’s React community](https://www.reddit.com/r/reactjs/)**
+- **[DEV’s React community](https://dev.to/t/react)**: React articles and discussions on DEV.
+- **[Hashnode’s React community](https://hashnode.com/n/reactjs)**: React articles and discussions on Hashnode.
+- **[Reactiflux online chat](https://discord.gg/reactiflux)**: The largest Discord community of React developers.
+- **[Reddit’s React community](https://www.reddit.com/r/reactjs/)**: The r/reactjs subreddit for news and discussions.
 
 ---
 
 ## Contributing
 
-Contributions are welcome! If you know a library or tool that belongs here, feel free to open an issue or submit a pull request. Please check the [contributing guidelines](CONTRIBUTING.md) first.
+1. ⭐ [Star this repository](https://github.com/drbarzaga/React-Toolkit)
+2. [Edit this README](https://github.com/drbarzaga/React-Toolkit/edit/main/README.md) and add one line to the right section:
+
+   ```md
+   - **[Name](https://example.com)**: Short description.
+   ```
+
+3. Open the pull request
+
+The [website](https://reacttoolkit.vercel.app/resources) and the [VS Code extension](https://marketplace.visualstudio.com/items?itemName=drbarzaga.reacttoolkit) update from this file. See the [contributing guidelines](CONTRIBUTING.md) for details.
 
 ## Contributors
 

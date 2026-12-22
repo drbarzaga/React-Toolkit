@@ -1,0 +1,104 @@
+{
+  "name": "reacttoolkit",
+  "displayName": "ReactToolkit",
+  "description": "All the essential libraries and tools for React developers delivered in a single extension pack.",
+  "publisher": "drbarzaga",
+  "author": {
+    "name": "Dayan Perez",
+    "email": "dayan.perez9012@gmail.com"
+  },
+  "icon": "media/icon-marketplace.png",
+  "galleryBanner": {
+    "color": "#373a3b",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/drbarzaga/React-Toolkit",
+    "directory": "apps/vscode"
+  },
+  "version": "1.8.0",
+  "engines": {
+    "vscode": "^1.82.0"
+  },
+  "categories": [
+    "Other",
+    "Extension Packs"
+  ],
+  "keywords": [
+    "react",
+    "toolkit",
+    "frontend",
+    "curated",
+    "tools",
+    "essential",
+    "extension",
+    "pack",
+    "libraries",
+    "development",
+    "web",
+    "javascript",
+    "typescript"
+  ],
+  "activationEvents": [
+    "onCommand:react-toolkit.showResources"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "react-toolkit.showResources",
+        "title": "ReactToolkit"
+      },
+      {
+        "command": "react-toolkit.openPanel",
+        "title": "ReactToolkit: Open as Full Panel",
+        "icon": "$(maximize)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "react-toolkit-sidebar",
+          "title": "React Toolkit",
+          "icon": "media/toolkit-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "react-toolkit-sidebar": [
+        {
+          "type": "webview",
+          "id": "react-toolkit",
+          "name": "Resources"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "catalog": "node ../../catalog/build.mjs media/catalog.json",
+    "vscode:prepublish": "npm run catalog && npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run catalog && npm run compile && npm run lint",
+    "lint": "eslint src",
+    "test": "vscode-test",
+    "package": "vsce package --no-dependencies --baseContentUrl https://github.com/drbarzaga/React-Toolkit/blob/main/apps/vscode --baseImagesUrl https://raw.githubusercontent.com/drbarzaga/React-Toolkit/main/apps/vscode"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^20.17.17",
+    "@types/vscode": "1.82.0",
+    "@typescript-eslint/eslint-plugin": "^8.17.0",
+    "@typescript-eslint/parser": "^8.17.0",
+    "@vscode/test-cli": "^0.0.16",
+    "@vscode/test-electron": "^4.0.0",
+    "@vscode/vsce": "^4.1.1",
+    "eslint": "^9.16.0",
+    "typescript": "^5.7.2"
+  },
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/drbarzaga/React-Toolkit/issues"
+  }
+}
