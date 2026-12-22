@@ -1,6 +1,7 @@
 /* What the catalog and the category pages have in common */
 .num { font-variant-numeric: tabular-nums; }
-.shell { display: grid; grid-template-columns: 262px minmax(0, 1fr); align-items: start; }
+:root { --side: 300px; }
+.shell { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); align-items: start; }
 .side { position: sticky; top: 0; height: 100dvh; overflow-y: auto; scrollbar-width: none; }
 .side { display: flex; flex-direction: column; padding: 26px 16px 22px; }
 .brand { display: flex; align-items: center; gap: 10px; font-size: 1.1875rem; font-weight: 600; letter-spacing: -0.01em; }
@@ -20,7 +21,7 @@
 .subs { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.28s var(--ease), visibility 0.28s; }
 .subs > div { overflow: hidden; }
 .open .subs { grid-template-rows: 1fr; visibility: visible; }
-.sub { padding: 5px 12px 5px 40px; font-size: 0.875rem; color: var(--muted); }
+.sub { gap: 6px; padding: 5px 12px 5px 40px; font-size: 0.875rem; color: var(--muted); }
 .sub:hover { color: var(--text); }
 .links { padding: 16px 12px 0; display: grid; gap: 6px; font-size: 0.8125rem; color: var(--muted); }
 .links a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
@@ -43,8 +44,8 @@ main { min-width: 0; padding: 0 28px 120px; }
 .keep svg { transition: rotate 0.25s var(--ease); }
 .keep:hover { background: var(--pick); color: var(--on-pick); }
 .dock {
-  position: fixed; z-index: 5; bottom: 20px; left: calc(50% + 131px); translate: -50% 0;
-  display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100vw - 262px - 56px); padding: 10px 14px 10px 10px;
+  position: fixed; z-index: 5; bottom: 20px; left: calc(50% + var(--side) / 2); translate: -50% 0;
+  display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100vw - var(--side) - 56px); padding: 10px 14px 10px 10px;
   border-radius: 18px; background: #14236b; color: #fff; box-shadow: 0 14px 34px rgb(20 35 107 / 0.32);
   animation: arrive 0.3s var(--ease);
 }

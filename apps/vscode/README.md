@@ -21,7 +21,7 @@
 The catalog is a keyboard. Every key is a library: press the ones you want and they join your kit. Below it, 300+ resources in 45 categories, with search.
 
 <p align="center">
-  <img src="./media/demo.gif" alt="Next.js, Vite and useHooks are pressed on the keyboard and join the kit, which is ready to install" width="100%" />
+  <img src="./media/demo.gif" alt="Next.js, Radix UI and useHooks are pressed on the keyboard and join the kit, which is ready to install" width="100%" />
 </p>
 
 ## Install your kit in the project you have open
