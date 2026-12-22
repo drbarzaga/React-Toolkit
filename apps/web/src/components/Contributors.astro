@@ -1,0 +1,55 @@
+---
+// Everyone with a commit in the repository, as keys. The empty one is for whoever comes next.
+import { contributors } from '../lib/stats';
+import { REPO } from '../lib/links';
+import { icon } from '../lib/icon';
+
+const people = await contributors();
+---
+
+{people.length > 0 && (
+  <section class="people" id="people" aria-labelledby="people-title">
+    <div>
+      <h2 id="people-title" tabindex="-1">Made by {people.length} people</h2>
+      <p>Add a library to the catalog and your key joins theirs.</p>
+    </div>
+    <ul>
+      {people.map((p) => (
+        <li>
+          <a class="person" href={`https://github.com/${p.login}`} target="_blank" rel="noopener" data-login={p.login}>
+            <img src={`${p.avatar}&s=128`} alt={p.login} width="64" height="64" loading="lazy" decoding="async" />
+          </a>
+        </li>
+      ))}
+      <li>
+        <a class="person yours" href={`${REPO}#contributing`} target="_blank" rel="noopener" aria-label="Add a library" data-login="You?"><Fragment set:html={icon('plus', 24)} /></a>
+      </li>
+    </ul>
+  </section>
+)}
+
+<style>
+  .people { display: grid; grid-template-columns: 270px minmax(0, 1fr); align-items: center; gap: 24px 48px; margin-top: 64px; padding: 44px 36px 48px; border-radius: 20px; background: #14236b; color: #fff; }
+  h2 { font-size: 2rem; line-height: 1.06; font-weight: 700; letter-spacing: -0.03em; text-wrap: balance; outline: none; }
+  p { margin-top: 12px; font-size: 1.0625rem; line-height: 1.4; color: #dfe6ff; text-wrap: balance; }
+  ul { display: flex; flex-wrap: wrap; gap: 22px 14px; }
+  .person { position: relative; display: block; width: 64px; height: 64px; border-radius: 16px; box-shadow: 0 8px 0 #aebbe6; transition: translate 0.16s var(--ease), box-shadow 0.16s var(--ease); }
+  .person img { width: 100%; height: 100%; border-radius: inherit; background: #fff; object-fit: cover; }
+  .person:hover, .person:focus-visible { translate: 0 5px; box-shadow: 0 3px 0 #aebbe6; }
+  .person:active { translate: 0 8px; box-shadow: 0 0 0 #aebbe6; }
+  .person:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .person::after {
+    content: attr(data-login); position: absolute; z-index: 1; bottom: calc(100% + 10px); left: 50%; translate: -50% 4px; padding: 4px 9px; border-radius: 7px;
+    background: #fff; color: #14236b; font-size: 0.8125rem; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s, translate 0.15s var(--ease);
+  }
+  .person:hover::after, .person:focus-visible::after { opacity: 1; translate: -50% 0; }
+  .yours { display: grid; place-items: center; translate: 0 8px; box-shadow: inset 0 0 0 1.5px #3f56b8; background: #0e1a55; color: #aebbe6; }
+  .yours:hover, .yours:focus-visible { translate: 0 0; box-shadow: 0 8px 0 #1a37ad; background: #2f55f0; color: #fff; }
+  @media (max-width: 1100px) { .people { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) {
+    .people { margin-top: 44px; padding: 28px 20px 34px; }
+    ul { gap: 20px 12px; }
+    .person { width: 54px; height: 54px; border-radius: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .person, .person::after { transition: none; } }
+</style>

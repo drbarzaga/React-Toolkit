@@ -5,11 +5,12 @@ import '../styles/shared.css';
 import mark from '../../public/toolkit-icon.svg?raw';
 import { icon } from '../lib/icon';
 import { MARKETPLACE, REPO, SUGGEST } from '../lib/links';
-import { githubStars } from '../lib/stats';
+import { contributors, githubStars } from '../lib/stats';
+import Contributors from './Contributors.astro';
 import Editors from './Editors.astro';
 import GLYPHS from '../../../../catalog/group-icons.json';
 
-const stars = await githubStars();
+const [stars, people] = await Promise.all([githubStars(), contributors()]);
 const newCount = categories.reduce((n, c) => n + c.resources.filter((r) => r.isNew).length, 0);
 const families = groups.map((g) => ({
   ...g,
@@ -45,6 +46,12 @@ const families = groups.map((g) => ({
       ))}
     </div>
     <Editors />
+    {people.length > 0 && (
+      <button class="crew" id="crew">
+        <span class="faces">{people.slice(0, 4).map((p) => <img src={`${p.avatar}&s=56`} alt="" width="26" height="26" />)}</span>
+        {people.length} contributors
+      </button>
+    )}
     <p class="links">
       <a href={SUGGEST} target="_blank" rel="noopener">Suggest a resource</a>
       <a href="https://ko-fi.com/dayanperez" target="_blank" rel="noopener">Support the project</a>
@@ -182,6 +189,8 @@ const families = groups.map((g) => ({
       <button class="btn" id="reset">Show all resources</button>
       <a id="empty-suggest" href={SUGGEST} target="_blank" rel="noopener">Suggest a resource</a>
     </div>
+
+    <Contributors />
   </main>
 
   <aside class="dock" id="dock" aria-label="Your kit" hidden>
@@ -218,6 +227,13 @@ const families = groups.map((g) => ({
 
   .hero { position: relative; display: flex; align-items: center; gap: 24px; height: 330px; margin-top: 22px; padding-left: 36px; border-radius: 20px; background: #14236b; color: #fff; overflow: hidden; }
   .hero > div { flex: none; width: 270px; }
+  .crew { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 4px 12px; border-radius: 8px; font-size: 0.8125rem; color: var(--muted); white-space: nowrap; }
+  .crew:hover { color: var(--text); }
+  .faces { display: flex; }
+  .faces img { width: 26px; height: 26px; border-radius: 8px; box-shadow: 0 0 0 2px var(--page); transition: margin 0.25s var(--ease); }
+  .faces img + img { margin-left: -8px; }
+  .crew:hover .faces img + img { margin-left: -3px; }
+  body:not([data-view='all']) .people, body.searching .people { display: none; }
   .hero h1, .hero h2 { font-size: 2.625rem; line-height: 1.04; font-weight: 700; letter-spacing: -0.03em; text-wrap: balance; }
   .hero p { margin-top: 12px; font-size: 1.0625rem; line-height: 1.4; color: #dfe6ff; text-wrap: balance; }
 
@@ -684,6 +700,12 @@ const families = groups.map((g) => ({
       $('kit-title').focus({ preventScroll: true });
     });
   }
+  document.getElementById('crew')?.addEventListener('click', () => {
+    search.value = '';
+    setView('all');
+    $('people').scrollIntoView({ block: 'center' });
+    $('people-title').focus({ preventScroll: true });
+  });
   $('reset').addEventListener('click', () => { search.value = ''; setView('all'); search.focus(); });
 
   list.addEventListener('click', (e) => {
