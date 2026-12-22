@@ -10,6 +10,7 @@ export const GET: APIRoute = () =>
     categories.map((c) => ({
       name: c.name,
       icon: c.icon,
+      group: c.group,
       resources_view: c.resources.map((r) => ({
         id: r.id,
         legacy_id: r.legacyId,
@@ -17,6 +18,8 @@ export const GET: APIRoute = () =>
         description: r.description,
         url: r.url,
         logo_url: new URL(r.logo, SITE).href,
+        logo_is_light: r.logoIsLight,
+        npm: r.npm,
         is_new: r.isNew,
       })),
     }))

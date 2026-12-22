@@ -1,6 +1,5 @@
 ---
 import '../styles/global.css';
-import { ClientRouter } from 'astro:transitions';
 import Analytics from '@vercel/analytics/astro'
 
 interface Props {
@@ -50,85 +49,10 @@ const ogImageUrl = ogImage ?? `${siteUrl}/og.png`;
     <meta name="twitter:image:alt" content="ReactToolkit — Curated React Resources" />
 
     <link rel="icon" type="image/svg+xml" href="/toolkit-icon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800;900&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
-    <ClientRouter />
+    <meta name="theme-color" content="#ffffff" />
   </head>
-  <body style="font-family:'Geist',sans-serif;">
+  <body>
     <slot />
     <Analytics />
-
-    <!-- Go to top button -->
-    <button id="go-top" aria-label="Back to top" title="Back to top">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 19V5M5 12l7-7 7 7"/>
-      </svg>
-    </button>
   </body>
 </html>
-
-<script>
-  function initAnimations() {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('in-view');
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.08, rootMargin: '0px 0px -40px 0px' }
-    );
-    document.querySelectorAll('[data-animate]').forEach(el => observer.observe(el));
-  }
-
-  initAnimations();
-  document.addEventListener('astro:page-load', initAnimations);
-
-  // ── Go to top ──
-  function initGoTop() {
-    const btn = document.getElementById('go-top');
-    if (!btn) return;
-    const onScroll = () => btn.classList.toggle('visible', window.scrollY > 400);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-  }
-  initGoTop();
-  document.addEventListener('astro:page-load', initGoTop);
-</script>
-
-<style>
-  #go-top {
-    position: fixed;
-    bottom: 1.5rem;
-    right: 1.5rem;
-    z-index: 99;
-    width: 44px;
-    height: 44px;
-    border-radius: var(--radius-sm, 8px);
-    border: 1px solid var(--border-strong);
-    background: var(--bg-card);
-    color: var(--text-muted);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    opacity: 0;
-    transform: translateY(8px);
-    pointer-events: none;
-    transition: opacity 0.2s, transform 0.2s, border-color 0.15s, color 0.15s, background 0.15s;
-    backdrop-filter: blur(8px);
-  }
-  #go-top.visible {
-    opacity: 1;
-    transform: translateY(0);
-    pointer-events: auto;
-  }
-  #go-top:hover {
-    border-color: var(--border-accent);
-    color: var(--text);
-    background: var(--bg-card-hover);
-  }
-</style>

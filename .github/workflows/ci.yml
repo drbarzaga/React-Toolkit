@@ -18,6 +18,7 @@ jobs:
           node-version: 22
       - run: node catalog/build.mjs
       - run: node --test catalog/*.test.mjs
+      - run: node catalog/check-npm.mjs
 
   web:
     runs-on: ubuntu-latest
