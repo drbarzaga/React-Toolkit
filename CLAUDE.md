@@ -15,6 +15,7 @@ Monorepo. `README.md` is the only place where resources are defined; never add a
 - `catalog/keyboard.mjs` has the geometry of the 3D keyboard. The website draws it at build time (`Keyboard.astro`), the extension in its webview. `catalog/build-extension.mjs` writes what the extension shares: `media/keyboard.js` and `media/shared.json`, with the ready-made kits and `catalog/group-icons.json` (both gitignored).
 - The extension is on Microsoft's marketplace only. Cursor, Windsurf and VSCodium use other stores, so the website (`Editors.astro`) offers them the `.vsix`.
 - Category groups come from the table of contents in `README.md`.
+- A resource's URL is its id in saved kits. When a website moves or dies, change the URL in `README.md` and `logos.json`, and add `new: old` to `catalog/moved.json`, so that saved kits and shared links still find it.
 - `catalog/legacy-ids.json`: ids of the old database, used only to migrate saved favorites. Do not add entries.
 - `/api/resources` is consumed by every published version of the extension. Do not rename its fields (`resources_view`, `logo_url`, `is_new`).
 - The extension loads the API and falls back to its bundled catalog. It has no runtime dependencies, and catalog text must go through `escapeCatalog` before reaching the webview.

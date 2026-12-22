@@ -62,6 +62,7 @@ if (out) {
   const byUrl = (file) => new Map(Object.entries(json(file)).map(([url, v]) => [normalizeUrl(url), v]));
   const logos = byUrl("logos.json");
   const legacyIds = byUrl("legacy-ids.json");
+  const moved = byUrl("moved.json");
   const isNew = newChecker();
   const groups = parseGroups(readme);
   const lightLogos = new Set(json("light-logos.json"));
@@ -74,14 +75,16 @@ if (out) {
     resources: c.resources.map((r) => {
       const key = normalizeUrl(r.url);
       const logo = logos.get(key);
+      // Its address before it moved: shared links keep its key, and the apps update the saved kits that have it
+      const before = moved.get(key);
       return {
         id: r.url,
-        key: shortKey(r.url),
-        legacyId: legacyIds.get(key),
+        key: shortKey(before ?? r.url),
+        legacyId: before ?? legacyIds.get(key),
         ...r,
         logo: logo ? `/logos/${logo}` : autoLogo(r.url),
         logoIsLight: lightLogos.has(logo),
-        isNew: isNew(r),
+        isNew: isNew({ ...r, url: before ?? r.url }),
       };
     }),
   }));
