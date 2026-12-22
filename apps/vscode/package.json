@@ -1,0 +1,101 @@
+{
+  "name": "reacttoolkit",
+  "displayName": "ReactToolkit",
+  "description": "All the essential libraries and tools for React developers delivered in a single extension pack.",
+  "publisher": "drbarzaga",
+  "author": {
+    "name": "Dayan Perez",
+    "email": "dayan.perez9012@gmail.com"
+  },
+  "icon": "media/icon-marketplace.png",
+  "galleryBanner": {
+    "color": "#373a3b",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/drbarzaga/ReactToolkit-VSCE"
+  },
+  "version": "1.7.4",
+  "engines": {
+    "vscode": "^1.60.0"
+  },
+  "categories": [
+    "Other",
+    "Extension Packs"
+  ],
+  "keywords": [
+    "react",
+    "toolkit",
+    "frontend",
+    "curated",
+    "tools",
+    "essential",
+    "extension",
+    "pack",
+    "libraries",
+    "development",
+    "web",
+    "javascript",
+    "typescript"
+  ],
+  "activationEvents": [
+    "onCommand:react-toolkit.showResources"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "react-toolkit.showResources",
+        "title": "ReactToolkit"
+      },
+      {
+        "command": "react-toolkit.openPanel",
+        "title": "ReactToolkit: Open as Full Panel",
+        "icon": "$(maximize)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "react-toolkit-sidebar",
+          "title": "React Toolkit",
+          "icon": "media/toolkit-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "react-toolkit-sidebar": [
+        {
+          "type": "webview",
+          "id": "react-toolkit",
+          "name": "Resources"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile && npm run lint",
+    "lint": "eslint src",
+    "test": "vscode-test"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^20.17.17",
+    "@types/vscode": "^1.60.0",
+    "@typescript-eslint/eslint-plugin": "^8.17.0",
+    "@typescript-eslint/parser": "^8.17.0",
+    "@vscode/test-cli": "^0.0.10",
+    "@vscode/test-electron": "^2.4.1",
+    "eslint": "^9.16.0",
+    "typescript": "^5.7.2"
+  },
+  "dependencies": {
+    "@million/lint": "^1.0.14",
+    "lucide": "^0.471.0"
+  },
+  "license": "LICENSE.md"
+}
