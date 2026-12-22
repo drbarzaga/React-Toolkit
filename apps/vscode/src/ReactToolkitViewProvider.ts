@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { fetchCategories, setCategories, type Category } from "./resources";
+import { loadCatalog, type Category } from "./resources";
 
 export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
   public static readonly viewType = "react-toolkit";
@@ -7,24 +7,36 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
   private static readonly STATE_KEY_FAVORITES = "react-toolkit.favorites";
   private static readonly STATE_KEY_SEEN_VERSION =
     "react-toolkit.seenNewVersion";
-  private static readonly CURRENT_VERSION = "1.6.0";
 
   private _view?: vscode.WebviewView;
   private _panel?: vscode.WebviewPanel;
   private _statusBarItem?: vscode.StatusBarItem;
   private _categories: Category[] = [];
-  private _loadError = false;
 
   constructor(private readonly _context: vscode.ExtensionContext) {}
 
+  private get _version(): string {
+    return this._context.extension.packageJSON.version;
+  }
+
   public async loadCategories(): Promise<void> {
-    try {
-      this._categories = await fetchCategories();
-      this._loadError = false;
-      setCategories(this._categories);
-    } catch (e) {
-      this._loadError = true;
-      console.error("[ReactToolkit] Failed to load from Supabase:", e);
+    this._categories = await loadCatalog(this._extensionUri);
+    await this._migrateFavorites();
+  }
+
+  /** Favorites saved before 1.8.0 used the numeric ids of the old database. */
+  private async _migrateFavorites(): Promise<void> {
+    const key = ReactToolkitViewProvider.STATE_KEY_FAVORITES;
+    const saved = this._context.globalState.get<string[]>(key, []);
+    const urlByLegacyId = new Map(
+      this._categories
+        .flatMap((c) => c.resources)
+        .filter((r) => r.legacyId)
+        .map((r) => [r.legacyId, r.url.replace(/&amp;/g, "&")]),
+    );
+    const migrated = [...new Set(saved.map((id) => urlByLegacyId.get(id) ?? id))];
+    if (migrated.some((id, i) => id !== saved[i])) {
+      await this._context.globalState.update(key, migrated);
     }
   }
 
@@ -33,7 +45,7 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
       ReactToolkitViewProvider.STATE_KEY_SEEN_VERSION,
       "",
     );
-    if (seenVersion === ReactToolkitViewProvider.CURRENT_VERSION) {
+    if (seenVersion === this._version) {
       return;
     }
 
@@ -49,7 +61,7 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
       0,
     );
     this._statusBarItem.text = `$(sparkles) ${newCatCount} new in React Toolkit`;
-    this._statusBarItem.tooltip = `${newCatCount} categories updated in v${ReactToolkitViewProvider.CURRENT_VERSION} — Click to open`;
+    this._statusBarItem.tooltip = `${newCatCount} categories updated in v${this._version} — Click to open`;
     this._statusBarItem.command =
       "workbench.view.extension.react-toolkit-sidebar";
     this._statusBarItem.show();
@@ -81,16 +93,11 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
     // Show loading state immediately
     webviewView.webview.html = this._getLoadingHtml();
 
-    // Fetch from Supabase then render
-    fetchCategories()
-      .then((cats) => {
-        this._categories = cats;
-        this._loadError = false;
-        setCategories(cats);
+    this.loadCategories()
+      .then(() => {
         webviewView.webview.html = this.getWebviewContent(webviewView.webview);
       })
       .catch(() => {
-        this._loadError = true;
         webviewView.webview.html = this._getErrorHtml();
       });
 
@@ -99,7 +106,7 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
       ReactToolkitViewProvider.STATE_KEY_SEEN_VERSION,
       "",
     );
-    if (seenVersion !== ReactToolkitViewProvider.CURRENT_VERSION) {
+    if (seenVersion !== this._version) {
       const newCatCount = this._categories.filter((cat) =>
         cat.resources.some((r) => r.isNew),
       ).length;
@@ -107,7 +114,7 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
         try {
           (webviewView as any).badge = {
             value: newCatCount,
-            tooltip: `${newCatCount} categories updated in v${ReactToolkitViewProvider.CURRENT_VERSION}`,
+            tooltip: `${newCatCount} categories updated in v${this._version}`,
           };
         } catch {}
       }
@@ -151,7 +158,7 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
         case "dismissNew": {
           await this._context.globalState.update(
             ReactToolkitViewProvider.STATE_KEY_SEEN_VERSION,
-            ReactToolkitViewProvider.CURRENT_VERSION,
+            this._version,
           );
           try {
             if (this._view) (this._view as any).badge = undefined;
@@ -260,12 +267,12 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
             ReactToolkitViewProvider.STATE_KEY_FAVORITES,
             [],
           );
-          const url = message.url as string;
-          const idx = favorites.indexOf(url);
+          const id = (message.id ?? message.url) as string;
+          const idx = favorites.indexOf(id);
           if (idx >= 0) {
             favorites.splice(idx, 1);
           } else {
-            favorites.push(url);
+            favorites.push(id);
           }
           await this._context.globalState.update(
             ReactToolkitViewProvider.STATE_KEY_FAVORITES,
@@ -284,7 +291,7 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
         case "dismissNew": {
           await this._context.globalState.update(
             ReactToolkitViewProvider.STATE_KEY_SEEN_VERSION,
-            ReactToolkitViewProvider.CURRENT_VERSION,
+            this._version,
           );
           try {
             if (this._view) (this._view as any).badge = undefined;
@@ -339,19 +346,14 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
     ) => {
       if (!resource.logo)
         return `<i data-lucide="package" class="resource-logo-fallback" style="display:flex"></i>`;
-      const src = resource.logo.startsWith("http")
-        ? resource.logo
-        : webview.asWebviewUri(
-            vscode.Uri.joinPath(this._extensionUri, resource.logo),
-          );
-      return `<img class="resource-logo" src="${src}" alt="${resource.name}" loading="lazy"
+      return `<img class="resource-logo" src="${resource.logo}" alt="${resource.name}" loading="lazy"
         onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
         <i data-lucide="package" class="resource-logo-fallback" style="display:none"></i>`;
     };
 
     const navItems = this._categories
       .map((cat) => {
-        const icon = this.getCategoryIcon(cat, webview);
+        const icon = this.getCategoryIcon(cat);
         return `<button class="pnav-item" data-filter="${cat.name}" title="${cat.name}">
         <span class="pnav-icon">${icon}</span>
         <span class="pnav-label">${cat.name}</span>
@@ -400,7 +402,7 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
       <img class="toolkit-icon" src="${toolkitIconUri}" alt="ReactToolkit">
       <h1>ReactToolkit</h1>
       <div class="panel-header-divider"></div>
-      <span class="panel-header-version">v${ReactToolkitViewProvider.CURRENT_VERSION}</span>
+      <span class="panel-header-version">v${this._version}</span>
       <div class="panel-header-right">
         <div class="stats">
           <span class="stat"><i data-lucide="layers"></i>${totalResources} resources</span>
@@ -408,10 +410,10 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
           <span class="stat"><i data-lucide="folder"></i>${totalCategories} categories</span>
         </div>
         <div class="header-actions">
-          <a href="https://github.com/drbarzaga/ReactToolkit-VSCE/issues/new?template=request-new-resource.md" target="_blank" class="header-action-btn" title="Suggest a resource">
+          <a href="https://github.com/drbarzaga/React-Toolkit/issues/new?template=add-resource.yml" target="_blank" class="header-action-btn" title="Suggest a resource">
             <i data-lucide="package-plus"></i><span>Suggest a Resource</span>
           </a>
-          <a href="https://github.com/drbarzaga/ReactToolkit-VSCE" target="_blank" class="header-action-btn" title="Star on GitHub">
+          <a href="https://github.com/drbarzaga/React-Toolkit" target="_blank" class="header-action-btn" title="Star on GitHub">
             <i data-lucide="star"></i><span>Star on GitHub</span>
           </a>
           <a href="https://ko-fi.com/dayanperez" target="_blank" class="header-action-btn" title="Support on Ko-fi">
@@ -463,22 +465,8 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
 </html>`;
   }
 
-  private getCategoryIcon(
-    category: (typeof this._categories)[0],
-    webview: vscode.Webview,
-  ): string {
-    switch (category.icon.type) {
-      case "lucide":
-        return `<i data-lucide="${category.icon.value}"></i>`;
-      case "url":
-        return `<img src="${category.icon.value}" alt="${category.name} icon" class="category-icon-img">`;
-      case "local":
-        return `<img src="${webview.asWebviewUri(
-          vscode.Uri.joinPath(this._extensionUri, category.icon.value),
-        )}" alt="${category.name} icon" class="category-icon-img">`;
-      default:
-        return `<i data-lucide="help-circle"></i>`;
-    }
+  private getCategoryIcon(category: Category): string {
+    return `<i data-lucide="${category.icon}"></i>`;
   }
 
   public getWebviewContent(webview: vscode.Webview, isPanel = false) {
@@ -512,7 +500,7 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
       ReactToolkitViewProvider.STATE_KEY_SEEN_VERSION,
       "",
     );
-    const showBanner = seenVersion !== ReactToolkitViewProvider.CURRENT_VERSION;
+    const showBanner = seenVersion !== this._version;
     const newCategories = showBanner
       ? this._categories.filter((cat) => cat.resources.some((r) => r.isNew))
       : [];
@@ -547,11 +535,11 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
           <span class="stat"><i data-lucide="folder"></i>${totalCategories} categories</span>
         </div>
         <div class="header-actions">
-          <a href="https://github.com/drbarzaga/ReactToolkit-VSCE/issues/new?template=request-new-resource.md" target="_blank" class="header-action-btn" title="Suggest a new resource">
+          <a href="https://github.com/drbarzaga/React-Toolkit/issues/new?template=add-resource.yml" target="_blank" class="header-action-btn" title="Suggest a new resource">
             <i data-lucide="package-plus"></i>
             <span>Suggest</span>
           </a>
-          <a href="https://github.com/drbarzaga/ReactToolkit-VSCE" target="_blank" class="header-action-btn" title="Star on GitHub">
+          <a href="https://github.com/drbarzaga/React-Toolkit" target="_blank" class="header-action-btn" title="Star on GitHub">
             <i data-lucide="star"></i>
             <span>Star</span>
           </a>
@@ -566,7 +554,7 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
           ? `
       <div class="new-banner" id="new-banner">
         <div class="new-banner-top">
-          <span class="new-banner-title"><i data-lucide="sparkles"></i> What's new in v${ReactToolkitViewProvider.CURRENT_VERSION}</span>
+          <span class="new-banner-title"><i data-lucide="sparkles"></i> What's new in v${this._version}</span>
           <button id="dismiss-new" class="dismiss-btn" title="Dismiss" aria-label="Dismiss">
             <i data-lucide="x"></i>
           </button>
@@ -600,9 +588,9 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
           .map(
             (category) => `
 <div class="category" data-category-name="${category.name}">
-  <h2 role="button" aria-expanded="false" aria-controls="resources-${category.name.toLowerCase().replace(/\s+/g, "-")}" tabindex="0">
+  <h2 role="button" aria-expanded="false" aria-controls="resources-${category.name.toLowerCase().replace(/[^a-z]+/g, "-")}" tabindex="0">
     <span class="category-icon" aria-hidden="true">
-      ${this.getCategoryIcon(category, webview)}
+      ${this.getCategoryIcon(category)}
     </span>
     ${category.name}
     <span class="category-count" aria-label="${category.resources.length} resources">${category.resources.length}</span>
@@ -610,7 +598,7 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
       <i data-lucide="chevron-down"></i>
     </span>
   </h2>
-  <div class="resources" id="resources-${category.name.toLowerCase().replace(/\s+/g, "-")}" role="list">
+  <div class="resources" id="resources-${category.name.toLowerCase().replace(/[^a-z]+/g, "-")}" role="list">
     ${category.resources
       .map(
         (resource) => `
@@ -619,13 +607,7 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
     <div class="resource-logo-container">
       ${
         resource.logo
-          ? `<img class="resource-logo" src="${
-              resource.logo.startsWith("http")
-                ? resource.logo
-                : webview.asWebviewUri(
-                    vscode.Uri.joinPath(this._extensionUri, resource.logo),
-                  )
-            }"
+          ? `<img class="resource-logo" src="${resource.logo}"
           alt="${resource.name} logo"
           loading="lazy"
           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
@@ -658,7 +640,7 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
       <div id="empty-state" class="empty-state" style="display: none;">
         <i data-lucide="search-x" class="empty-state-icon"></i>
         <h2 id="empty-state-title">No results found</h2>
-        <p id="empty-state-msg">Try adjusting your search or explore our this._categories.</p>
+        <p id="empty-state-msg">Try adjusting your search or explore our categories.</p>
         <button id="clear-search" class="clear-search-button" aria-label="Clear search and show all categories">Clear search</button>
       </div>
       <script src="${lucideUri}"></script>

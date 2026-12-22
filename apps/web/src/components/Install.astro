@@ -1,4 +1,5 @@
 ---
+import { resourcesLabel } from '../lib/catalog';
 let installs = '–';
 try {
   const res = await fetch('https://marketplace.visualstudio.com/_apis/public/gallery/extensionquery', {
@@ -27,7 +28,7 @@ try {
 
     <p class="text-sm font-semibold mb-3" style="color:var(--accent);letter-spacing:0.08em;text-transform:uppercase;">Get Started</p>
     <h2 class="text-3xl md:text-4xl font-bold mb-4" style="color:var(--text);letter-spacing:-0.02em;">One install. Everything you need.</h2>
-    <p class="text-lg mb-10" style="color:var(--text-muted);">Add ReactToolkit to VS Code and get instant access to 270+ curated React resources — no browser, no distractions.</p>
+    <p class="text-lg mb-10" style="color:var(--text-muted);">Add ReactToolkit to VS Code and get instant access to {resourcesLabel} curated React resources — no browser, no distractions.</p>
 
     <div class="flex flex-col sm:flex-row gap-3 justify-center mb-8">
       <a
@@ -42,7 +43,7 @@ try {
         Install on VS Code Marketplace
       </a>
       <a
-        href="https://github.com/drbarzaga/ReactToolkit-VSCE"
+        href="https://github.com/drbarzaga/React-Toolkit"
         target="_blank"
         rel="noopener"
         class="btn-secondary justify-center"

@@ -25,7 +25,6 @@ export function activate(context: vscode.ExtensionContext) {
     })
   );
 
-  // Load resources from Supabase, then init status bar with fresh data
   provider.loadCategories().then(() => {
     provider.initStatusBar();
   });

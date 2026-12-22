@@ -1,16 +1,5 @@
 ---
-import { SUPABASE_URL, SUPABASE_KEY } from '../lib/env';
-
-let totalResources = 270;
-let totalCategories = 40;
-try {
-  const [rRes, cRes] = await Promise.all([
-    fetch(`${SUPABASE_URL}/rest/v1/resources?select=id`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, Prefer: 'count=exact', Range: '0-0' } }),
-    fetch(`${SUPABASE_URL}/rest/v1/categories?select=id`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, Prefer: 'count=exact', Range: '0-0' } }),
-  ]);
-  totalResources = parseInt(rRes.headers.get('content-range')?.split('/')[1] ?? '270');
-  totalCategories = parseInt(cRes.headers.get('content-range')?.split('/')[1] ?? '40');
-} catch {}
+import { totalResources, totalCategories, resourcesLabel, categoriesLabel } from '../lib/catalog';
 
 let installs = '–';
 try {
@@ -52,8 +41,8 @@ try {
     <!-- Badge -->
     <div class="hero-badge badge inline-flex mb-7">
       <span class="w-1.5 h-1.5 rounded-full flex-shrink-0" style="background:var(--accent);animation:pulse 2.5s ease-in-out infinite;"></span>
-      <span class="hidden sm:inline">VS Code Extension &nbsp;·&nbsp; 270+ resources &nbsp;·&nbsp; 40+ categories</span>
-      <span class="sm:hidden">VS Code Extension · 270+ resources</span>
+      <span class="hidden sm:inline">VS Code Extension &nbsp;·&nbsp; {resourcesLabel} resources &nbsp;·&nbsp; {categoriesLabel} categories</span>
+      <span class="sm:hidden">VS Code Extension · {resourcesLabel} resources</span>
     </div>
 
     <!-- Heading -->

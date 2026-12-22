@@ -3,15 +3,16 @@ import satori from 'satori';
 import sharp from 'sharp';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { categoriesLabel, resourcesLabel } from '../lib/catalog';
 
 export const prerender = true;
 
 const fontBold = readFileSync(
   resolve('node_modules/@fontsource/geist/files/geist-latin-700-normal.woff')
-).buffer as ArrayBuffer;
+);
 const fontRegular = readFileSync(
   resolve('node_modules/@fontsource/geist/files/geist-latin-400-normal.woff')
-).buffer as ArrayBuffer;
+);
 
 async function getLogoDataUri(size: number): Promise<string> {
   const svgContent = readFileSync(resolve('public/toolkit-icon.svg'));
@@ -299,7 +300,7 @@ export const GET: APIRoute = async () => {
                               type: 'span',
                               props: {
                                 style: { fontSize: '22px', fontWeight: 700, color: '#61dafb', lineHeight: 1 },
-                                children: '270+',
+                                children: resourcesLabel,
                               },
                             },
                             {
@@ -330,7 +331,7 @@ export const GET: APIRoute = async () => {
                               type: 'span',
                               props: {
                                 style: { fontSize: '22px', fontWeight: 700, color: '#818cf8', lineHeight: 1 },
-                                children: '40+',
+                                children: categoriesLabel,
                               },
                             },
                             {

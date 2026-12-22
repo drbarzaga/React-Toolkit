@@ -5,3 +5,5 @@ node_modules
 *.vsix
 media/.DS_Store
 .DS_Store
+# generated from the root README.md
+media/catalog.json

@@ -3,20 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 
-import { SUPABASE_URL, SUPABASE_KEY } from '../lib/env';
-
-let categories: any[] = [];
-try {
-  const res = await fetch(
-    `${SUPABASE_URL}/rest/v1/categories?select=*,resources_view(*)&order=order_index`,
-    { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }
-  );
-  categories = await res.json();
-} catch (e) {
-  console.error('Failed to fetch from Supabase:', e);
-}
-
-const totalResources = categories.reduce((acc: number, cat: any) => acc + (cat.resources_view?.length ?? 0), 0);
+import { categories, totalResources, resourcesLabel, categoriesLabel } from '../lib/catalog';
 
 // ── Lucide icon renderer ──────────────────────────────
 import * as LucideIcons from 'lucide';
@@ -41,13 +28,9 @@ function avatarColor(name: string) {
   for (const c of name) hash = (hash * 31 + c.charCodeAt(0)) >>> 0;
   return AVATAR_COLORS[hash % AVATAR_COLORS.length];
 }
-
-function logoSrc(r: { logo_url?: string }) {
-  return r.logo_url ?? '';
-}
 ---
 
-<Layout title="Resources — ReactToolkit" description="Browse 270+ curated React libraries, tools and resources across 40+ categories.">
+<Layout title="Resources — ReactToolkit" description={`Browse ${resourcesLabel} curated React libraries, tools and resources across ${categoriesLabel} categories.`}>
   <Navbar />
 
   <div class="min-h-screen pt-14">
@@ -135,7 +118,7 @@ function logoSrc(r: { logo_url?: string }) {
       <!-- Cards grid -->
       <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
         {categories.map((cat, ci) =>
-          cat.resources_view.map((r: any, ri: number) => (
+          cat.resources.map((r, ri) => (
             <div
               class="pcard"
               data-animate
@@ -148,10 +131,10 @@ function logoSrc(r: { logo_url?: string }) {
               <!-- Header: logo + name -->
               <div class="pcard-header">
                 <div class="pcard-logo">
-                  {logoSrc(r) ? (
+                  {r.logo ? (
                     <>
                       <img
-                        src={logoSrc(r)}
+                        src={r.logo}
                         alt={r.name}
                         class="resource-logo"
                         loading="lazy"
@@ -169,7 +152,7 @@ function logoSrc(r: { logo_url?: string }) {
                 </div>
                 <div class="pcard-name">
                   {r.name}
-                  {r.is_new && <span class="badge-new">New</span>}
+                  {r.isNew && <span class="badge-new">New</span>}
                 </div>
               </div>
 
@@ -180,7 +163,7 @@ function logoSrc(r: { logo_url?: string }) {
               <div class="pcard-footer">
                 <span class="pcard-cat">{cat.name}</span>
                 <div class="pcard-actions">
-                  <button class="resource-favorite" data-fav-id={String(r.id)} data-url={r.url} aria-label={`Add ${r.name} to favorites`} title="Add to favorites">
+                  <button class="resource-favorite" data-fav-id={r.id} data-legacy-id={r.legacyId} data-url={r.url} aria-label={`Add ${r.name} to favorites`} title="Add to favorites">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                       <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
                     </svg>
@@ -443,6 +426,12 @@ function logoSrc(r: { logo_url?: string }) {
   let searchTerm     = '';
   let showingFavs    = false;
   let favorites: Set<string> = new Set(JSON.parse(localStorage.getItem('rt-favorites') || '[]'));
+
+  // Favorites saved before the catalog moved to the README used numeric ids
+  document.querySelectorAll<HTMLButtonElement>('.resource-favorite[data-legacy-id]').forEach(btn => {
+    if (favorites.delete(btn.dataset.legacyId!)) favorites.add(btn.dataset.favId!);
+  });
+  localStorage.setItem('rt-favorites', JSON.stringify([...favorites]));
 
   // ── Sync favorite buttons visuals ──
   function syncFavButtons() {

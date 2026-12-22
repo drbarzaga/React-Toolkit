@@ -1,7 +1,7 @@
 ---
 let stars = '–';
 try {
-  const res = await fetch('https://api.github.com/repos/drbarzaga/ReactToolkit-VSCE');
+  const res = await fetch('https://api.github.com/repos/drbarzaga/React-Toolkit');
   const data = await res.json();
   const count = data.stargazers_count ?? 0;
   stars = count >= 1000 ? (count / 1000).toFixed(1) + 'k' : String(count);
@@ -29,7 +29,7 @@ try {
       <!-- GitHub star (desktop/tablet) -->
       <div class="hidden sm:flex items-center gh-star-wrap">
         <a
-          href="https://github.com/drbarzaga/ReactToolkit-VSCE"
+          href="https://github.com/drbarzaga/React-Toolkit"
           target="_blank"
           rel="noopener"
           class="gh-star-left"
@@ -41,7 +41,7 @@ try {
           Star on GitHub
         </a>
         <a
-          href="https://github.com/drbarzaga/ReactToolkit-VSCE/stargazers"
+          href="https://github.com/drbarzaga/React-Toolkit/stargazers"
           target="_blank"
           rel="noopener"
           class="gh-star-count"
@@ -80,7 +80,7 @@ try {
       <div class="pt-3 mt-1.5" style="border-top:1px solid var(--border);">
         <div class="gh-star-wrap inline-flex">
           <a
-            href="https://github.com/drbarzaga/ReactToolkit-VSCE"
+            href="https://github.com/drbarzaga/React-Toolkit"
             target="_blank"
             rel="noopener"
             class="gh-star-left"
@@ -92,7 +92,7 @@ try {
             Star on GitHub
           </a>
           <a
-            href="https://github.com/drbarzaga/ReactToolkit-VSCE/stargazers"
+            href="https://github.com/drbarzaga/React-Toolkit/stargazers"
             target="_blank"
             rel="noopener"
             class="gh-star-count"
@@ -255,7 +255,7 @@ try {
 
   async function loadGitHubStars() {
     try {
-      const res = await fetch('https://api.github.com/repos/drbarzaga/ReactToolkit-VSCE');
+      const res = await fetch('https://api.github.com/repos/drbarzaga/React-Toolkit');
       const data = await res.json();
       const count: number = data.stargazers_count ?? 0;
       const label = count >= 1000 ? (count / 1000).toFixed(1) + 'k' : String(count);

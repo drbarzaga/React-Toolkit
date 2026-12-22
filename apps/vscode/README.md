@@ -14,7 +14,7 @@
   <a href="https://marketplace.visualstudio.com/items?itemName=drbarzaga.reacttoolkit">
     <img src="https://img.shields.io/visual-studio-marketplace/r/drbarzaga.reacttoolkit?label=rating&color=orange" alt="Rating" />
   </a>
-  <a href="./LICENSE">
+  <a href="./LICENSE.md">
     <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License" />
   </a>
 </p>
@@ -24,7 +24,7 @@
 </p>
 
 <p align="center">
-  <b>Curated libraries, tools, and docs — instantly searchable, right inside your editor.</b> 239+ hand-picked resources across 37 categories, with real-time search and visual logos. Free and open source.
+  <b>Curated libraries, tools, and docs — instantly searchable, right inside your editor.</b> 300+ hand-picked resources across 45 categories, with real-time search and visual logos. Free and open source.
 </p>
 
 <p align="center">
@@ -35,9 +35,9 @@
 
 ## Features
 
-- **Resource Library** — 239+ hand-picked resources from official docs to cutting-edge libraries, always up to date.
+- **Resource Library** — 300+ hand-picked resources from official docs to cutting-edge libraries, always up to date.
 - **Instant Search** — Filter any resource or category in real time from the search bar.
-- **37 Categories** — Everything neatly organized and collapsible for distraction-free browsing.
+- **45 Categories** — Everything neatly organized and collapsible for distraction-free browsing.
 - **Visual Logos** — Every resource displays its logo so you can spot what you need at a glance.
 - **Theme Compatible** — Adapts seamlessly to VS Code light and dark themes.
 
@@ -52,7 +52,7 @@
 
 ## Contributing
 
-Have a resource that belongs here? [Open an issue](https://github.com/drbarzaga/ReactToolkit-VSCE/issues/new?template=request-new-resource.md) using the **Request new resource** template.
+Have a resource that belongs here? Add one line to the [React Toolkit README](https://github.com/drbarzaga/React-Toolkit#contributing) and it will show up here once merged.
 
 ## Support
 
@@ -63,8 +63,8 @@ If ReactToolkit saves you time, consider supporting the project:
 
 ## Contributors
 
-<a href="https://github.com/drbarzaga/ReactToolkit-VSCE/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=drbarzaga/ReactToolkit-VSCE" />
+<a href="https://github.com/drbarzaga/React-Toolkit/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=drbarzaga/React-Toolkit" />
 </a>
 
 ## License
