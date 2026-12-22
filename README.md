@@ -625,6 +625,7 @@ Essential libraries and tools for building modern React applications.
 - **[Scrimba](https://scrimba.com/learn/learnreact)**: Provides interactive coding screencasts to learn React and other web development technologies.
 - **[Frontend Masters](https://frontendmasters.com/)**: Offers in-depth courses on React and other frontend technologies taught by industry experts.
 - **[Egghead.io](https://egghead.io/)**: Short, concise video tutorials on React and other modern web development tools.
+- **[FrontendAtlas](https://frontendatlas.com/guides/framework-prep/react-prep-path)**: React interview study plan covering hooks, state, rendering, testing, and performance.
 
 ## GitHub Repositories
 
