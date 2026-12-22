@@ -23,6 +23,7 @@
 .open .subs { grid-template-rows: 1fr; visibility: visible; }
 .sub { gap: 6px; padding: 5px 12px 5px 40px; font-size: 0.875rem; color: var(--muted); }
 .sub:hover { color: var(--text); }
+.sub[aria-pressed='true'] { font-weight: 500; }
 .links { padding: 16px 12px 0; display: grid; gap: 6px; font-size: 0.8125rem; color: var(--muted); }
 .links a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 main { min-width: 0; padding: 0 28px 120px; }
