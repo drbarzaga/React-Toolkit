@@ -223,7 +223,7 @@ body.vscode-light .ready { color: var(--navy); }
 .actions .quiet { background: #3a5ae0; color: #fff; }
 .actions .quiet:hover { background: var(--navy); }
 .kit-view .dock #kit-actions { display: none; }
-.panel { display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: start; }
+.panel { display: grid; grid-template-columns: 276px minmax(0, 1fr); align-items: start; }
 .panel .nav { display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 16px 10px 20px; }
 .brand { display: flex; align-items: center; gap: 9px; margin: 4px 0 18px; padding: 0 10px; font-size: 1.25em; font-weight: 600; letter-spacing: -0.01em; }
 .brand svg { width: 20px; height: 20px; stroke-width: 2; color: var(--accent); }
@@ -237,8 +237,9 @@ body.vscode-light .ready { color: var(--navy); }
 .subs { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.28s var(--ease), visibility 0.28s; }
 .subs > div { min-height: 0; overflow: hidden; }
 .open > .subs { grid-template-rows: 1fr; visibility: visible; }
-.subs .nav-item { padding: 4px 10px 4px 36px; color: var(--muted); }
+.subs .nav-item { gap: 6px; padding: 4px 10px 4px 36px; color: var(--muted); }
 .subs .nav-item:hover { color: var(--text); }
+.subs .nav-item[aria-pressed='true'] { font-weight: 400; }
 .panel .star { margin-top: auto; }
 
 .panel main { min-width: 0; padding: 0 20px 100px; }

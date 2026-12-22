@@ -5,9 +5,6 @@ import { githubStars, marketplaceInstalls } from '../lib/stats';
 import { MARKETPLACE, REPO } from '../lib/links';
 import { icon } from '../lib/icon';
 import github from '../editors/github.svg?raw';
-import cursor from '../editors/cursor.svg?raw';
-import windsurf from '../editors/windsurf.svg?raw';
-import vscodium from '../editors/vscodium.svg?raw';
 
 const [stars, installs] = await Promise.all([githubStars(), marketplaceInstalls()]);
 // Those three do not use Microsoft's marketplace, and the extension is not on Open VSX, theirs
@@ -20,10 +17,7 @@ const VSIX = 'https://marketplace.visualstudio.com/_apis/public/gallery/publishe
     {stars && <span class="count num"><Fragment set:html={icon('star', 14)} />{stars}</span>}
   </a>
   <a class="btn" href={MARKETPLACE} target="_blank" rel="noopener" data-editors>Install the extension</a>
-  <p class="where">
-    <span class="marks"><img src="/logos/official/vscode.svg" alt="" /><Fragment set:html={cursor} /><Fragment set:html={windsurf} /><Fragment set:html={vscodium} /></span>
-    VS Code, Cursor, Windsurf and VSCodium.{installs && ` ${installs} installs.`}
-  </p>
+  {installs && <p class="where">{installs} installs</p>}
 </div>
 
 <dialog class="editors" id="editors" aria-labelledby="editors-title">
@@ -31,7 +25,7 @@ const VSIX = 'https://marketplace.visualstudio.com/_apis/public/gallery/publishe
   <h2 id="editors-title">React Toolkit in your editor</h2>
   <p>The same catalog in your sidebar. It installs your kit in the project you have open.</p>
   <section>
-    <h3><span><img src="/logos/official/vscode.svg" alt="" />VS Code</span></h3>
+    <h3>VS Code</h3>
     <p>Opens the extension in VS Code, ready to install.</p>
     <div class="ways">
       <a class="btn" href="vscode:extension/drbarzaga.reacttoolkit">Install in VS Code</a>
@@ -39,7 +33,7 @@ const VSIX = 'https://marketplace.visualstudio.com/_apis/public/gallery/publishe
     </div>
   </section>
   <section>
-    <h3><span><Fragment set:html={cursor} />Cursor</span><span><Fragment set:html={windsurf} />Windsurf</span><span><Fragment set:html={vscodium} />VSCodium</span></h3>
+    <h3>Cursor, Windsurf and VSCodium</h3>
     <ol>
       <li>Download the extension file.</li>
       <li>Open the command palette and run <strong>Extensions: Install from VSIX…</strong></li>
@@ -57,9 +51,7 @@ const VSIX = 'https://marketplace.visualstudio.com/_apis/public/gallery/publishe
   .count { display: flex; align-items: center; gap: 5px; margin-left: auto; padding: 5px 10px; border-radius: 7px; background: var(--page); }
   .count svg { color: #e0a100; fill: #ffc42e; transition: rotate 0.4s var(--ease), scale 0.4s var(--ease); }
   .star:hover .count svg { rotate: 72deg; scale: 1.2; }
-  .where { margin-top: 10px; padding: 0 12px; font-size: 0.8125rem; color: var(--muted); }
-  .marks { display: flex; align-items: center; gap: 12px; margin-bottom: 5px; color: var(--text); }
-  .marks > * { width: 17px; height: 17px; }
+  .where { margin-top: 10px; text-align: center; font-size: 0.8125rem; color: var(--muted); }
 
   .editors { width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 32px; overflow-y: auto; border: 0; border-radius: 22px; background: var(--page); color: var(--text); }
   .editors::backdrop { background: rgb(14 26 85 / 0.55); }
@@ -70,9 +62,7 @@ const VSIX = 'https://marketplace.visualstudio.com/_apis/public/gallery/publishe
   .editors h2 { padding-right: 44px; font-size: 1.625rem; line-height: 1.15; font-weight: 700; letter-spacing: -0.025em; }
   .editors > p { margin-top: 8px; color: var(--muted); }
   .editors section { margin-top: 18px; padding: 20px 22px 22px; border-radius: 16px; background: var(--lift); }
-  .editors h3 { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-bottom: 8px; font-size: 1.0625rem; font-weight: 600; }
-  .editors h3 span { display: flex; align-items: center; gap: 8px; }
-  .editors h3 span > * { flex: none; width: 20px; height: 20px; }
+  .editors h3 { margin-bottom: 8px; font-size: 1.0625rem; font-weight: 600; }
   .editors ol { display: grid; gap: 4px; padding-left: 20px; list-style: decimal; }
   .editors ol ::marker { color: var(--muted); }
   .editors strong { font-weight: 600; }

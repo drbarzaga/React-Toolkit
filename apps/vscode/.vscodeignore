@@ -12,3 +12,8 @@ vsc-extension-quickstart.md
 out/test/**
 .vscode-test.mjs
 **/*.vsix
+media/og.png
+media/panel.png
+media/banner.png
+media/demo.gif
+media/kits.png

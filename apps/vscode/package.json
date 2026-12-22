@@ -1,7 +1,7 @@
 {
   "name": "reacttoolkit",
-  "displayName": "ReactToolkit",
-  "description": "All the essential libraries and tools for React developers delivered in a single extension pack.",
+  "displayName": "React Toolkit",
+  "description": "Find the right React library: 300+ hand-picked tools in your editor, and a kit that installs with one command.",
   "publisher": "drbarzaga",
   "author": {
     "name": "Dayan Perez",
@@ -9,7 +9,7 @@
   },
   "icon": "media/icon-marketplace.png",
   "galleryBanner": {
-    "color": "#2447d8",
+    "color": "#14236b",
     "theme": "dark"
   },
   "repository": {
@@ -17,7 +17,7 @@
     "url": "https://github.com/drbarzaga/React-Toolkit",
     "directory": "apps/vscode"
   },
-  "version": "1.10.0",
+  "version": "1.10.1",
   "engines": {
     "vscode": "^1.82.0"
   },
@@ -48,11 +48,11 @@
     "commands": [
       {
         "command": "react-toolkit.showResources",
-        "title": "ReactToolkit"
+        "title": "React Toolkit: Show Resources"
       },
       {
         "command": "react-toolkit.openPanel",
-        "title": "ReactToolkit: Open as Full Panel",
+        "title": "React Toolkit: Open as Full Panel",
         "icon": "$(maximize)"
       }
     ],
