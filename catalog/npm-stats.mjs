@@ -27,7 +27,10 @@ try {
 } catch {
   previous = (await json(LIVE)) ?? {};
 }
-if (names.every((n) => complete(previous[n]) && age(previous[n]) < REUSE_FOR)) process.exit(0);
+if (names.every((n) => complete(previous[n]) && age(previous[n]) < REUSE_FOR)) {
+  writeFileSync(out, JSON.stringify(previous)); // they may come from the live site, with no local file yet
+  process.exit(0);
+}
 
 const weekly = {};
 const DOWNLOADS = "https://api.npmjs.org/downloads/point/last-week/";
