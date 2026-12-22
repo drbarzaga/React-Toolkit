@@ -239,7 +239,7 @@ body.vscode-light .ready { color: var(--navy); }
 .open > .subs { grid-template-rows: 1fr; visibility: visible; }
 .subs .nav-item { gap: 6px; padding: 4px 10px 4px 36px; color: var(--muted); }
 .subs .nav-item:hover { color: var(--text); }
-.subs .nav-item[aria-pressed='true'] { font-weight: 500; }
+.subs .nav-item[aria-pressed='true'] { font-weight: 400; }
 .panel .star { margin-top: auto; }
 
 .panel main { min-width: 0; padding: 0 20px 100px; }
