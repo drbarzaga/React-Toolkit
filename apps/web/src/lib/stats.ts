@@ -2,7 +2,7 @@ const REPO_API = 'https://api.github.com/repos/drbarzaga/React-Toolkit';
 const compact = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(Math.floor(n)));
 
 /** Build-time figures. Null when the service does not answer, so the page can omit them. */
-export async function githubStars(): Promise<string | null> {
+async function askStars(): Promise<string | null> {
   try {
     const { stargazers_count } = await (await fetch(REPO_API)).json();
     return stargazers_count ? compact(stargazers_count) : null;
@@ -11,7 +11,7 @@ export async function githubStars(): Promise<string | null> {
   }
 }
 
-export async function marketplaceInstalls(): Promise<string | null> {
+async function askInstalls(): Promise<string | null> {
   try {
     const res = await fetch('https://marketplace.visualstudio.com/_apis/public/gallery/extensionquery', {
       method: 'POST',
@@ -32,3 +32,9 @@ export async function marketplaceInstalls(): Promise<string | null> {
     return null;
   }
 }
+
+// Every page shows them: ask once per build
+let stars: Promise<string | null> | undefined;
+let installs: Promise<string | null> | undefined;
+export const githubStars = () => (stars ??= askStars());
+export const marketplaceInstalls = () => (installs ??= askInstalls());

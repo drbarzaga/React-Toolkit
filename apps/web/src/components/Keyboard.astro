@@ -1,62 +1,21 @@
 ---
 // The catalog as a keyboard seen from above: every key is a library, and the wide one opens the kit.
-// Drawn as plain SVG because browsers drop faces when this many boxes share a CSS 3D scene.
-import { wallLogos, type Resource } from '../lib/catalog';
 // `sockets` leaves only the holes, for an empty kit. The page fills the ones marked as slots.
+import { keyboard } from '../../../../catalog/keyboard.mjs';
+import { wallLogos, type Resource } from '../lib/catalog';
 import mark from '../../public/toolkit-icon.svg?raw';
 
 interface Props { sockets?: boolean }
 const { sockets = false } = Astro.props;
 
-const KEY = 104;
-const PITCH = KEY + 14;
 const HEIGHT = 23;
 const WIDTH = 1950;
 const TALL = 330;
-// Tilted 52 degrees back, turned 32 to the left
-const [tilt, turn] = [52, 32].map((d) => (d * Math.PI) / 180);
-const M = [Math.cos(turn), -Math.sin(turn) * Math.cos(tilt), Math.sin(turn), Math.cos(turn) * Math.cos(tilt)];
-const project = (x: number, y: number) => [M[0] * x + M[2] * y, M[1] * x + M[3] * y] as const;
-const matrix = `matrix(${M.map((n) => n.toFixed(4)).join(' ')} 0 0)`;
-const path = (points: (readonly [number, number])[]) => `M${points.map((p) => p.map((n) => n.toFixed(1)).join(' ')).join('L')}Z`;
-
-/** Outlines of a key centered on 0,0: its top, its body, and all the room above its base */
-function shape(width: number) {
-  const r = 19;
-  const top = [[1, -1, -90], [1, 1, 0], [-1, 1, 90], [-1, -1, 180]].flatMap(([sx, sy, from]) =>
-    Array.from({ length: 9 }, (_, i) => {
-      const a = ((from + (i * 90) / 8) * Math.PI) / 180;
-      return project(sx * (width / 2 - r) + r * Math.cos(a), sy * (KEY / 2 - r) + r * Math.sin(a));
-    }),
-  );
-  const at = (pick: (...n: number[]) => number) => top.findIndex((p) => p[0] === pick(...top.map((q) => q[0])));
-  const [right, left] = [at(Math.max), at(Math.min)];
-  const front = left > right ? top.slice(right, left + 1) : [...top.slice(right), ...top.slice(0, left + 1)];
-  const down = (by: number) => front.map(([x, y]) => [x, y + by] as const);
-  return {
-    top: path(top),
-    body: path([front[0], ...down(HEIGHT), front[front.length - 1]]),
-    room: path([[front[0][0], -400], ...down(HEIGHT), [front[front.length - 1][0], -400]]),
-  };
-}
+const AT: [number, number] = [300, 172];
 const prefix = sockets ? 'socket' : 'key';
-const shapes = { one: shape(KEY), two: shape(KEY + PITCH) };
-
-const WIDE = { row: 2, col: 1 };
-const [ox, oy] = project((WIDE.col + 0.5) * PITCH, WIDE.row * PITCH);
-const cells: { x: number; y: number; wide: boolean; far: boolean; r?: Resource }[] = [];
-for (let row = -30; row < 30; row++) {
-  for (let col = -30; col < 30; col++) {
-    if (row === WIDE.row && col === WIDE.col + 1) continue;
-    const wide = row === WIDE.row && col === WIDE.col;
-    const [px, py] = project((wide ? col + 0.5 : col) * PITCH, row * PITCH);
-    const [x, y] = [px - ox + 300, py - oy + 172];
-    const far = row < WIDE.row - 1;
-    // Phones also see the keys above the drawing, up to the diagonal where the far rows start
-    const above = !far && x < 1150 && y > -300;
-    if (x > 78 && x < WIDTH && (y > -75 || above) && y < TALL + 70) cells.push({ x, y, wide, far });
-  }
-}
+// Phones also see the keys above the drawing, up to the diagonal where the far rows start
+const { matrix, shapes, cells: all } = keyboard({ key: 104, gap: 14, height: HEIGHT, width: WIDTH, tall: TALL, at: AT, left: 78, above: 300, aboveUntil: 1150 });
+const cells: ((typeof all)[number] & { r?: Resource })[] = all;
 // The left side shows on every screen, so it gets the first logos. Vector ones go first.
 const logos = wallLogos(200).filter((r) => r.npm);
 const sharp = (r: Resource) => Number(!r.logo.endsWith('.svg'));
@@ -64,7 +23,7 @@ logos.sort((a, b) => sharp(a) - sharp(b)).splice(64);
 const hidden = (c: { y: number }) => Number(c.y <= -75);
 cells.sort((a, b) => hidden(a) - hidden(b) || a.x - b.x).filter((c) => !c.wide).forEach((c, i) => (c.r = logos[i % logos.length]));
 // Around the wide key
-const slots = new Set(cells.filter((c) => !c.wide).sort((a, b) => Math.hypot(a.x - 300, a.y - 172) - Math.hypot(b.x - 300, b.y - 172)).slice(0, 6));
+const slots = new Set(cells.filter((c) => !c.wide).sort((a, b) => Math.hypot(a.x - AT[0], a.y - AT[1]) - Math.hypot(b.x - AT[0], b.y - AT[1])).slice(0, 6));
 cells.sort((a, b) => a.y - b.y);
 ---
 

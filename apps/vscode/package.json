@@ -17,7 +17,7 @@
     "url": "https://github.com/drbarzaga/React-Toolkit",
     "directory": "apps/vscode"
   },
-  "version": "1.9.1",
+  "version": "1.10.0",
   "engines": {
     "vscode": "^1.82.0"
   },
@@ -76,7 +76,7 @@
     }
   },
   "scripts": {
-    "catalog": "node ../../catalog/build.mjs media/catalog.json",
+    "catalog": "node ../../catalog/build.mjs media/catalog.json && node ../../catalog/build-extension.mjs media",
     "vscode:prepublish": "npm run catalog && npm run compile",
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",

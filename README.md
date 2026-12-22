@@ -44,7 +44,7 @@ Pick what you are building. The kit opens on the website with its install comman
 
 ### Use it inside your editor
 
-The [VS Code extension](https://marketplace.visualstudio.com/items?itemName=drbarzaga.reacttoolkit) has the same catalog in your sidebar. **Install in project** writes the command in a terminal, uses your package manager and skips what you already have. It only runs when you press Enter.
+The [VS Code extension](https://marketplace.visualstudio.com/items?itemName=drbarzaga.reacttoolkit) has the same catalog in your sidebar. **Install in project** writes the command in a terminal, uses your package manager and skips what you already have. It only runs when you press Enter. It also works in Cursor, Windsurf and VSCodium: [download it](https://marketplace.visualstudio.com/_apis/public/gallery/publishers/drbarzaga/vsextensions/reacttoolkit/latest/vspackage) and run **Extensions: Install from VSIX…** in the command palette.
 
 <a href="https://marketplace.visualstudio.com/items?itemName=drbarzaga.reacttoolkit"><img src="assets/vscode.png" alt="The React Toolkit panel in VS Code, with the catalog and a kit ready to install" width="100%" /></a>
 

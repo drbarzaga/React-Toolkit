@@ -54,7 +54,5 @@ main { min-width: 0; padding: 0 28px 120px; }
 .dock > button[aria-pressed='true'] { background: #fff; color: #14236b; }
 .dock .num { margin-left: 5px; }
 .dock :focus-visible { outline-color: #fff; }
-.install { margin-top: auto; padding: 28px 0 0; }
-.install p { margin-top: 8px; padding: 0 12px; font-size: 0.8125rem; color: var(--muted); }
 .btn { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 20px; border-radius: 10px; background: var(--button); color: var(--on-button); font-weight: 600; transition: background 0.15s; }
 .btn:hover { background: color-mix(in srgb, var(--button) 86%, var(--text)); }
