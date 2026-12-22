@@ -23,4 +23,4 @@ Monorepo. `README.md` is the only place where resources are defined; never add a
 
 Release the extension: bump `version` in `apps/vscode/package.json`, `npm run package`, then `npx vsce publish --packagePath <file>.vsix`.
 
-The Marketplace page is `apps/vscode/README.md`, and it only changes with a new version. It loads its images from `main`: merge before publishing, and keep the images that the published version still uses.
+The Marketplace page is `apps/vscode/README.md`, and it only changes with a new version. It loads its images from `main`: merge before publishing, and keep the images that the published version still uses. Its `displayName` is `ReactToolkit`, in one word: "React Toolkit" is taken there.
