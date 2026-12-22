@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <img src="./media/og.png" alt="ReactToolkit banner" width="100%" />
+  <img src="./media/og.png" alt="ReactToolkit for VS Code: the sidebar with a kit ready to install" width="100%" />
 </p>
 
 <p align="center">
@@ -35,11 +35,17 @@
 
 ## Features
 
+- **Your Kit** — Press the plus on a library to add it, then install the whole kit in your project. The command is written in a terminal with your package manager (npm, pnpm, yarn or bun), skips what you already have, and runs only when you press Enter.
+- **Copy for AI** — Copy your kit as text, with descriptions and links, for your AI assistant.
 - **Resource Library** — 300+ hand-picked resources from official docs to cutting-edge libraries, always up to date.
 - **Instant Search** — Filter any resource or category in real time from the search bar.
 - **45 Categories** — Everything neatly organized and collapsible for distraction-free browsing.
 - **Visual Logos** — Every resource displays its logo so you can spot what you need at a glance.
 - **Theme Compatible** — Adapts seamlessly to VS Code light and dark themes.
+
+<p align="center">
+  <img src="./media/panel.png" alt="The full panel in VS Code, with the catalog and the kit" width="100%" />
+</p>
 
 ## Getting Started
 
@@ -47,6 +53,7 @@
 2. Click the ReactToolkit icon in the activity bar to open the sidebar.
 3. Browse categories or type in the search bar to find what you need.
 4. Click any resource to open its website or documentation.
+5. Press the plus on the libraries you want, then **Install in project**.
 
 > You can also open the sidebar with `Ctrl+Shift+P` / `Cmd+Shift+P` → **ReactToolkit: Show Resources**.
 

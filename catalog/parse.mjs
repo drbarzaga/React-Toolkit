@@ -2,13 +2,14 @@
 
 const NOT_CATEGORIES = new Set(["Table of Contents", "Contributing", "Contributors", "License"]);
 const ENTRY = /^- \*\*\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)\*\*: (\S.*)$/;
+const INSTALL = /\s+`npm i(?:nstall)? ([^`]*)`$/;
 
 export const normalizeUrl = (url) =>
   url.toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/\/+$/, "");
 
 /**
  * @param {string} markdown
- * @returns {{ categories: { name: string, resources: { name: string, url: string, description: string }[] }[], errors: string[] }}
+ * @returns {{ categories: { name: string, resources: { name: string, url: string, description: string, npm?: string }[] }[], errors: string[] }}
  */
 export function parseReadme(markdown) {
   const categories = [];
@@ -38,14 +39,20 @@ export function parseReadme(markdown) {
       );
       return;
     }
-    const [, name, url, description] = entry;
+    const [, name, url, text] = entry;
+    const npm = text.match(INSTALL)?.[1];
+    const description = text.replace(INSTALL, "");
+    if (npm !== undefined && !isNpmSpec(npm)) {
+      errors.push(`README.md:${i + 1} "${npm}" is not a list of npm packages. Expected: \`npm i package\` or \`npm i -D package\``);
+      return;
+    }
     const key = normalizeUrl(url);
     if (seen.has(key)) {
       errors.push(`README.md:${i + 1} "${name}" is already listed in ${current.name} (line ${seen.get(key)})`);
       return;
     }
     seen.set(key, i + 1);
-    current.resources.push({ name, url, description });
+    current.resources.push({ name, url, description, ...(npm && { npm }) });
   });
 
   for (const c of categories) {
@@ -53,3 +60,28 @@ export function parseReadme(markdown) {
   }
   return { categories, errors };
 }
+
+/**
+ * Groups of the README's table of contents ("**Foundation**" followed by its links).
+ * @param {string} markdown
+ * @returns {Map<string, string>} category name -> group name, in the order of the table
+ */
+export function parseGroups(markdown) {
+  const toc = markdown.split(/^## /m).find((section) => section.startsWith("Table of Contents")) ?? "";
+  const groups = new Map();
+  let group = "";
+  for (const line of toc.split(/\r?\n/)) {
+    const heading = line.match(/^\*\*(.+)\*\*\s*$/);
+    const link = line.match(/^- \[(.+)\]\(#[^)]*\)\s*$/);
+    if (heading) group = heading[1];
+    else if (link && group) groups.set(link[1], group);
+  }
+  return groups;
+}
+
+/** "react-dnd react-dnd-html5-backend", or "-D vitest" for a dev dependency. Ends up in a terminal, so nothing else passes. */
+export const isNpmSpec = (spec) =>
+  spec
+    .replace(/^-D /, "")
+    .split(" ")
+    .every((name) => /^(@[a-z0-9][\w.-]*\/)?[a-z0-9][\w.-]*(@\d[\w.-]*)?$/i.test(name));

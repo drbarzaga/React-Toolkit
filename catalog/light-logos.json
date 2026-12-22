@@ -1,0 +1,15 @@
+[
+  "bundlers/webpack.svg",
+  "data-fetching/apollo-client.svg",
+  "file-handling/react-uploady.png",
+  "frameworks/refine.svg",
+  "frameworks/remix.svg",
+  "icons/ionicons.png",
+  "internationalization/formatjs.svg",
+  "maps/react-google-maps.png",
+  "maps/react-map-gl.png",
+  "official/github-mark-white.svg",
+  "ui-frameworks-libraries/dotui.png",
+  "ui-frameworks-libraries/radix-ui.svg",
+  "utilities/date-fns.svg"
+]

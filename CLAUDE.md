@@ -5,6 +5,10 @@ Monorepo. `README.md` is the only place where resources are defined; never add a
 - `catalog/build.mjs [out.json]` validates the README and generates the JSON. `src/catalog.json` (web) and `media/catalog.json` (extension) are generated and gitignored.
 - `catalog/icons.json`: Lucide icon per category. The extension only has the icons in `apps/vscode/media/icons.js`.
 - `catalog/logos.json`: curated logos in `apps/web/public/logos`. Resources not listed there get an automatic logo.
+- `catalog/light-logos.json`: curated logos drawn in white or very light ink. They get a dark tile in both apps.
+- Only resources with npm packages can join the kit. They come from an optional `` `npm i package` `` at the end of the README line, `-D` first for dev dependencies. Leave out what is deprecated.
+- `catalog/check-npm.mjs` fails CI when a package does not exist on npm.
+- Category groups come from the table of contents in `README.md`.
 - `catalog/legacy-ids.json`: ids of the old database, used only to migrate saved favorites. Do not add entries.
 - `/api/resources` is consumed by every published version of the extension. Do not rename its fields (`resources_view`, `logo_url`, `is_new`).
 - The extension loads the API and falls back to its bundled catalog. It has no runtime dependencies, and catalog text must go through `escapeCatalog` before reaching the webview.

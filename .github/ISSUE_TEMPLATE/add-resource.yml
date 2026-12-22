@@ -33,3 +33,9 @@ body:
       description: One sentence, as it should appear in the list
     validations:
       required: true
+  - type: input
+    id: npm
+    attributes:
+      label: npm package
+      description: Only if it installs from npm
+      placeholder: package-name

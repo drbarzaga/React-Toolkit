@@ -1,7 +1,7 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
 import { ReactToolkitViewProvider } from "../ReactToolkitViewProvider";
-import { escapeCatalog, loadCatalog, type Category } from "../resources";
+import { escapeCatalog, installCommand, loadCatalog, pickResources, type Category } from "../resources";
 
 suite("ReactToolkit", () => {
   const extension = vscode.extensions.getExtension("drbarzaga.reacttoolkit")!;
@@ -59,6 +59,28 @@ suite("ReactToolkit", () => {
     assert.strictEqual(category.resources[0].name, "&lt;img onerror=x&gt;");
     assert.strictEqual(category.resources[0].description, "&quot;");
     assert.strictEqual(category.resources[0].logo, "https://reacttoolkit.vercel.app/logos/a.svg");
+  });
+
+  test("installs what the kit is missing, and never runs contributed text", () => {
+    const resource = (id: string, npm?: string) => ({ id, name: id, description: "", url: id, npm });
+    const catalog = escapeCatalog([
+      {
+        name: "A",
+        icon: "x",
+        resources: [
+          resource("https://a.dev/?a&b", "next @emotion/react"),
+          resource("https://b.dev/", "-D vitest"),
+          resource("https://c.dev/", "pdfjs-dist@3"),
+          resource("https://d.dev/", "x; rm -rf ~"),
+          resource("https://e.dev/"),
+        ],
+      },
+    ]);
+    const kit = pickResources(catalog, ["https://a.dev/?a&b", "https://b.dev/", "https://c.dev/", "https://d.dev/", "https://e.dev/", "gone"]);
+    assert.strictEqual(kit.length, 5);
+    assert.strictEqual(installCommand(kit, "pnpm", new Set(["next"])), "pnpm add @emotion/react pdfjs-dist@3 && pnpm add -D vitest");
+    assert.strictEqual(installCommand(kit, "bun", new Set(["next", "@emotion/react", "pdfjs-dist"])), "bun add -d vitest");
+    assert.strictEqual(installCommand(kit, "npm", new Set(["next", "@emotion/react", "pdfjs-dist", "vitest"])), "");
   });
 
   test("activates and opens", async () => {

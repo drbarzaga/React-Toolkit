@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { normalizeUrl, parseReadme } from "./parse.mjs";
+import { normalizeUrl, parseGroups, parseReadme } from "./parse.mjs";
 
 const NEW_FOR_DAYS = 14;
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -47,7 +47,8 @@ function autoLogo(url) {
   return `https://icon.horse/icon/${hostname.replace(/^www\./, "")}`;
 }
 
-const { categories, errors } = parseReadme(readFileSync(resolve(ROOT, "README.md"), "utf8"));
+const readme = readFileSync(resolve(ROOT, "README.md"), "utf8");
+const { categories, errors } = parseReadme(readme);
 if (errors.length) {
   console.error(`✗ ${errors.length} problem(s) in README.md\n\n${errors.join("\n")}`);
   process.exit(1);
@@ -62,9 +63,12 @@ if (out) {
   const logos = byUrl("logos.json");
   const legacyIds = byUrl("legacy-ids.json");
   const isNew = newChecker();
+  const groups = parseGroups(readme);
+  const lightLogos = new Set(json("light-logos.json"));
 
   const catalog = categories.map((c) => ({
     name: c.name,
+    group: groups.get(c.name) ?? "More",
     icon: icons[c.name] ?? "package",
     resources: c.resources.map((r) => {
       const key = normalizeUrl(r.url);
@@ -74,6 +78,7 @@ if (out) {
         legacyId: legacyIds.get(key),
         ...r,
         logo: logo ? `/logos/${logo}` : autoLogo(r.url),
+        logoIsLight: lightLogos.has(logo),
         isNew: isNew(r),
       };
     }),

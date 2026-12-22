@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { parseReadme } from "./parse.mjs";
+import { isNpmSpec, parseGroups, parseReadme } from "./parse.mjs";
 
 const ok = "- **[A](https://a.dev/)**: Does A.";
 
@@ -30,3 +30,23 @@ for (const [why, line] of [
     assert.equal(parseReadme(`## Tools\n${ok}\n${line}`).errors.length, 1);
   });
 }
+
+test("reads category groups from the table of contents", () => {
+  const groups = parseGroups("## Table of Contents\n**UI**\n- [Icons](#icons)\n\n**Data**\n- [Forms & Co](#forms--co)\n## Icons\n**Not a group**\n- [X](#x)");
+  assert.deepEqual([...groups], [["Icons", "UI"], ["Forms & Co", "Data"]]);
+});
+
+test("rejects anything that is not a package name", () => {
+  for (const ok of ["next", "-D vitest", "@emotion/react @emotion/styled", "pdfjs-dist@3"]) assert.ok(isNpmSpec(ok), ok);
+  for (const bad of ["", "a; rm -rf ~", "a && b", "$(id)", "--global x", "a  b", "a\nb", "../x"]) assert.ok(!isNpmSpec(bad), bad);
+});
+
+test("reads the optional install command and keeps it out of the description", () => {
+  const parse = (end) => parseReadme(`## Tools\n- **[B](https://b.dev)**: Does B.${end}`);
+  const [one] = parse(" `npm i b @b/react`").categories[0].resources;
+  assert.deepEqual(one, { name: "B", url: "https://b.dev", description: "Does B.", npm: "b @b/react" });
+  assert.equal(parse(" `npm install -D b`").categories[0].resources[0].npm, "-D b");
+  assert.equal(parse("").categories[0].resources[0].npm, undefined);
+  assert.match(parse(" `npm i b; rm -rf ~`").errors[0], /README\.md:2 .*not a list of npm packages/);
+  assert.match(parse(" `npm i `").errors[0], /README\.md:2 .*not a list of npm packages/);
+});

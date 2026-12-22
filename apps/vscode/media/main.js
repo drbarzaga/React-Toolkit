@@ -1,445 +1,253 @@
 (function () {
     const vscode = acquireVsCodeApi();
-    const isPanelMode = document.body.classList.contains('panel-mode');
+    const isPanel = document.body.classList.contains('panel');
+    const $ = id => document.getElementById(id);
 
-    // ── Panel mode ────────────────────────────────────────────────
-    if (isPanelMode) {
-        initPanelMode();
-        return;
-    }
+    // Icons inside <template> are not in the document, so draw that one apart
+    const kitItem = $('kit-item').content.firstElementChild;
+    document.body.append(kitItem);
+    lucide.createIcons();
+    kitItem.remove();
 
-    const categoryElements = document.querySelectorAll('.category');
-    const searchInput = document.getElementById('search');
-    const searchContainer = document.querySelector('.search-container');
-    const emptyState = document.getElementById('empty-state');
-    const emptyStateTitle = document.getElementById('empty-state-title');
-    const emptyStateMsg = document.getElementById('empty-state-msg');
-    const clearSearchButton = document.getElementById('clear-search');
-    const searchResults = document.getElementById('search-results');
-    const favoritesFilterBtn = document.getElementById('favorites-filter');
-    let isSticky = false;
-    let favorites = new Set();
-    let showingFavorites = false;
+    const search = $('search');
+    const kit = $('kit');
+    const rows = [...document.querySelectorAll('.row')];
+    const categories = [...document.querySelectorAll('.category')];
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-    // ── Sticky search bar ──
-    function handleScroll() {
-        const shouldBeSticky = window.pageYOffset > 0;
-        if (shouldBeSticky !== isSticky) {
-            isSticky = shouldBeSticky;
-            searchContainer.classList.toggle('sticky', isSticky);
-        }
-    }
-    window.addEventListener('scroll', handleScroll);
-    handleScroll();
+    let view = 'all'; // all | kit | new | category:<name>
+    let favorites = [];
+    let expanded = new Set();
+    let moving = null;
 
-    // ── State persistence ──
-    function saveState() {
-        const expanded = [];
-        categoryElements.forEach(cat => {
-            if (cat.classList.contains('expanded')) {
-                expanded.push(cat.dataset.categoryName);
+    // ── Filters ──
+    function apply() {
+        const words = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+        const filtering = words.length > 0 || view !== 'all';
+        const kept = new Set(favorites);
+        let visible = 0;
+
+        for (const category of categories) {
+            const inView = !view.startsWith('category:') || view === `category:${category.dataset.name}`;
+            let count = 0;
+            for (const row of category.querySelectorAll('.row')) {
+                const show = inView &&
+                    (view !== 'kit' || kept.has(row.dataset.id)) &&
+                    (view !== 'new' || row.classList.contains('is-new')) &&
+                    words.every(word => row.dataset.text.includes(word));
+                row.hidden = !show;
+                if (show) { count++; }
             }
-        });
-        vscode.postMessage({ command: 'saveState', expandedCategories: expanded });
+            visible += count;
+            category.hidden = count === 0;
+            category.querySelector('[data-count]').textContent = count;
+            const open = isPanel || filtering || expanded.has(category.dataset.name);
+            category.classList.toggle('open', open);
+            category.querySelector('.category-toggle').setAttribute('aria-expanded', String(open));
+        }
+        for (const group of document.querySelectorAll('.group')) {
+            group.hidden = !group.querySelector('.category:not([hidden])');
+        }
+
+        document.body.classList.toggle('filtering', filtering);
+        document.body.classList.toggle('kit-view', view === 'kit');
+        for (const item of document.querySelectorAll('[data-view]')) {
+            item.setAttribute('aria-pressed', String(item.dataset.view === view));
+        }
+        $('kit-filter')?.setAttribute('aria-pressed', String(view === 'kit'));
+        $('search-results').textContent = words.length ? visible : '';
+        $('list').hidden = visible === 0;
+        $('empty').hidden = visible > 0;
+        if (visible === 0) {
+            const emptyKit = view === 'kit' && !words.length;
+            $('empty-title').textContent = emptyKit ? 'Your kit is empty' : `Nothing matches “${search.value.trim()}”`;
+            $('empty-text').textContent = emptyKit
+                ? 'Press the plus on a library to add it, then install them together.'
+                : view === 'all' ? 'Try a broader word.' : 'You are searching inside one section. Try all resources.';
+        }
     }
 
-    window.addEventListener('message', event => {
-        const message = event.data;
-        if (message.command === 'setState') {
-            const expanded = new Set(message.expandedCategories);
-            categoryElements.forEach(cat => {
-                const name = cat.dataset.categoryName;
-                if (expanded.has(name)) {
-                    cat.classList.add('expanded');
-                } else {
-                    cat.classList.remove('expanded');
-                }
-                updateCategoryVisuals(cat);
-            });
-        } else if (message.command === 'setFavorites') {
-            favorites = new Set(message.favorites);
-            updateFavoriteButtons();
-            if (showingFavorites) applyFavoritesFilter();
-        }
+    function setView(next) {
+        view = next;
+        apply();
+        window.scrollTo(0, 0);
+    }
+
+    for (const item of document.querySelectorAll('[data-view]')) {
+        // The kit button also leads back to the catalog
+        item.addEventListener('click', () => setView(item.dataset.view === 'kit' && view === 'kit' ? 'all' : item.dataset.view));
+    }
+    $('kit-filter')?.addEventListener('click', () => setView(view === 'kit' ? 'all' : 'kit'));
+    search.addEventListener('input', () => {
+        apply();
+        window.scrollTo(0, 0);
+    });
+    $('reset').addEventListener('click', () => {
+        search.value = '';
+        setView('all');
+        search.focus();
     });
 
-    vscode.postMessage({ command: 'getState' });
+    // ── Categories (they stay open in the panel) ──
+    for (const category of categories) {
+        category.querySelector('.category-toggle').addEventListener('click', () => {
+            if (isPanel || document.body.classList.contains('filtering')) { return; }
+            const { name } = category.dataset;
+            if (!expanded.delete(name)) { expanded.add(name); }
+            apply();
+            vscode.postMessage({ command: 'saveState', expandedCategories: [...expanded] });
+        });
+    }
+
+    // ── Kit ──
+    const tileInKit = id => [...kit.children].find(item => item.dataset.id === id)?.querySelector('.tile');
+
+    function renderKit() {
+        const saved = favorites
+            .map(id => rows.find(row => row.dataset.id === id))
+            .filter(Boolean)
+            .reverse(); // Last added first
+        kit.replaceChildren(...saved.map(row => {
+            const item = kitItem.cloneNode(true);
+            const { id, name } = row.dataset;
+            item.dataset.id = id;
+            const link = item.querySelector('a');
+            link.href = row.querySelector('a').href;
+            link.title = name;
+            const tile = row.querySelector('.tile').cloneNode(true);
+            tile.querySelector('img')?.setAttribute('loading', 'eager');
+            watchLogo(tile);
+            link.prepend(tile);
+            link.setAttribute('aria-label', name);
+            const remove = item.querySelector('button');
+            remove.title = 'Remove from your kit';
+            remove.setAttribute('aria-label', `Remove ${name} from your kit`);
+            return item;
+        }));
+        for (const el of document.querySelectorAll('[data-kit-count]')) { el.textContent = saved.length; }
+        $('kit-empty').hidden = saved.length > 0;
+        $('kit-actions').hidden = saved.length === 0;
+        $('install-kit').hidden = !saved.some(row => row.dataset.npm);
+        document.querySelector('.dock')?.toggleAttribute('hidden', saved.length === 0);
+
+        const kept = new Set(favorites);
+        for (const row of rows) {
+            const on = kept.has(row.dataset.id);
+            row.classList.toggle('kept', on);
+            const button = row.querySelector('.keep');
+            button.title = on ? 'Remove from your kit' : 'Add to your kit';
+            button.setAttribute('aria-label', on ? `Remove ${row.dataset.name} from your kit` : `Add ${row.dataset.name} to your kit`);
+        }
+    }
+
+    /** The tile travels between its recess and the kit. */
+    function travel({ id, from, row }) {
+        const tile = row.querySelector('.tile');
+        const target = favorites.includes(id) ? tileInKit(id) : tile;
+        const end = target?.getBoundingClientRect();
+        if (reduced.matches || !from?.width || !end?.width) { return; }
+        const ghost = tile.cloneNode(true);
+        ghost.classList.add('ghost');
+        Object.assign(ghost.style, { left: `${end.left}px`, top: `${end.top}px`, width: `${end.width}px`, height: `${end.height}px` });
+        document.body.append(ghost);
+        target.style.opacity = '0';
+        ghost.animate([
+            { transform: `translate(${from.left - end.left}px, ${from.top - end.top}px) scale(${from.width / end.width})` },
+            { transform: 'none' },
+        ], { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }).finished.finally(() => {
+            ghost.remove();
+            target.style.opacity = '';
+        });
+    }
+
+    function toggle(id, row) {
+        row ??= rows.find(r => r.dataset.id === id);
+        const tile = favorites.includes(id) ? tileInKit(id) : row.querySelector('.tile');
+        moving = { id, row, from: tile?.getBoundingClientRect() };
+        vscode.postMessage({ command: 'toggleFavorite', id });
+    }
+
+    document.addEventListener('click', event => {
+        const keep = event.target.closest('.keep');
+        if (keep) {
+            const row = keep.closest('.row');
+            toggle(row.dataset.id, row);
+        }
+        const remove = event.target.closest('#kit button');
+        if (remove) { toggle(remove.closest('li').dataset.id); }
+    });
+
+    // ── Messages from the extension ──
+    window.addEventListener('message', ({ data }) => {
+        if (data.command === 'setState') {
+            expanded = new Set(data.expandedCategories);
+            apply();
+        } else if (data.command === 'setFavorites') {
+            favorites = data.favorites;
+            renderKit();
+            apply();
+            if (moving) { travel(moving); }
+            moving = null;
+        }
+    });
+    if (!isPanel) { vscode.postMessage({ command: 'getState' }); }
     vscode.postMessage({ command: 'getFavorites' });
 
-    // ── Category toggle ──
-    categoryElements.forEach(category => {
-        const h2 = category.querySelector('h2');
-        function toggleCategory() {
-            if (showingFavorites) return;
-            delete category.dataset.searchOpened;
-            category.classList.toggle('expanded');
-            updateCategoryVisuals(category);
-            saveState();
-        }
-        h2.addEventListener('click', toggleCategory);
-        h2.addEventListener('keydown', e => {
-            if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                toggleCategory();
-            }
+    // ── News, and moving between sidebar and panel ──
+    function dismissNews() {
+        $('news')?.remove();
+        vscode.postMessage({ command: 'dismissNew' });
+    }
+    $('dismiss-new')?.addEventListener('click', dismissNews);
+    $('show-new')?.addEventListener('click', () => {
+        search.value = '';
+        setView('new');
+        dismissNews();
+        $('list').insertAdjacentHTML('beforebegin', '<button id="leave-new" class="button">Show all resources</button>');
+        $('leave-new').addEventListener('click', () => {
+            $('leave-new').remove();
+            setView('all');
         });
     });
+    $('install-kit').addEventListener('click', () => vscode.postMessage({ command: 'installKit' }));
+    $('copy-kit').addEventListener('click', () => vscode.postMessage({ command: 'copyKit' }));
+    $('open-panel')?.addEventListener('click', () => vscode.postMessage({ command: 'openPanel' }));
+    $('collapse-panel')?.addEventListener('click', () => vscode.postMessage({ command: 'collapsePanel' }));
 
-    function updateCategoryVisuals(category) {
-        const isExpanded = category.classList.contains('expanded');
-        const h2 = category.querySelector('h2');
-        const toggleSvg = category.querySelector('.category-toggle svg');
-        const resources = category.querySelector('.resources');
-        if (h2) h2.setAttribute('aria-expanded', String(isExpanded));
-        if (toggleSvg) toggleSvg.style.transform = isExpanded ? 'rotate(180deg)' : '';
-        if (resources) resources.style.display = isExpanded ? (isPanelMode ? 'grid' : 'flex') : 'none';
-    }
-
-    // ── Favorites ──
-    function updateFavoriteButtons() {
-        document.querySelectorAll('.resource-favorite').forEach(btn => {
-            const url = btn.dataset.favId || btn.dataset.url;
-            const isFav = favorites.has(url);
-            btn.classList.toggle('favorited', isFav);
-            btn.setAttribute('aria-label', isFav ? 'Remove from favorites' : 'Add to favorites');
-            btn.setAttribute('title', isFav ? 'Remove from favorites' : 'Add to favorites');
-        });
-    }
-
-    document.querySelectorAll('.resource-favorite').forEach(btn => {
-        btn.addEventListener('click', e => {
-            e.preventDefault();
-            e.stopPropagation();
-            vscode.postMessage({ command: 'toggleFavorite', id: btn.dataset.favId || btn.dataset.url });
-        });
-    });
-
-    favoritesFilterBtn.addEventListener('click', () => {
-        showingFavorites = !showingFavorites;
-        favoritesFilterBtn.classList.toggle('active', showingFavorites);
-        favoritesFilterBtn.setAttribute('aria-pressed', String(showingFavorites));
-        if (showingFavorites) {
-            searchInput.value = '';
-            searchResults.textContent = '';
-            applyFavoritesFilter();
-        } else {
-            clearFavoritesFilter();
-        }
-    });
-
-    function applyFavoritesFilter() {
-        let count = 0;
-        categoryElements.forEach(category => {
-            const resources = category.querySelectorAll('.resource');
-            let hasMatch = false;
-            resources.forEach(resource => {
-                const isFav = favorites.has(resource.querySelector('.resource-favorite')?.dataset.favId || resource.dataset.url);
-                resource.style.display = isFav ? '' : 'none';
-                if (isFav) { hasMatch = true; count++; }
-            });
-            if (hasMatch) {
-                category.style.display = '';
-                if (!category.classList.contains('expanded')) {
-                    category.classList.add('expanded');
-                    updateCategoryVisuals(category);
-                }
-            } else {
-                category.style.display = 'none';
-            }
-        });
-
-        document.getElementById('categories').style.display = count > 0 ? '' : 'none';
-
-        if (count === 0) {
-            emptyStateTitle.textContent = 'No favorites yet';
-            emptyStateMsg.textContent = 'Click the ♡ on any resource to save it here.';
-            clearSearchButton.style.display = 'none';
-            emptyState.style.display = 'flex';
-        } else {
-            emptyState.style.display = 'none';
-        }
-    }
-
-    function clearFavoritesFilter() {
-        categoryElements.forEach(category => {
-            category.style.display = '';
-            category.querySelectorAll('.resource').forEach(r => r.style.display = '');
-            if (category.dataset.searchOpened) {
-                category.classList.remove('expanded');
-                updateCategoryVisuals(category);
-                delete category.dataset.searchOpened;
-            }
-        });
-        emptyState.style.display = 'none';
-        emptyStateTitle.textContent = 'No results found';
-        emptyStateMsg.textContent = 'Try adjusting your search or explore our categories.';
-        clearSearchButton.style.display = '';
-        document.getElementById('categories').style.display = '';
-    }
-
-    // ── Search ──
-    function performSearch() {
-        if (showingFavorites) {
-            showingFavorites = false;
-            favoritesFilterBtn.classList.remove('active');
-            favoritesFilterBtn.setAttribute('aria-pressed', 'false');
-            clearFavoritesFilter();
-        }
-
-        const searchTerm = searchInput.value.toLowerCase().trim();
-
-        if (!searchTerm) {
-            categoryElements.forEach(category => {
-                category.style.display = '';
-                category.querySelectorAll('.resource').forEach(r => r.style.display = '');
-                if (category.dataset.searchOpened) {
-                    category.classList.remove('expanded');
-                    updateCategoryVisuals(category);
-                    delete category.dataset.searchOpened;
-                }
-            });
-            searchResults.textContent = '';
-            emptyState.style.display = 'none';
-            document.getElementById('categories').style.display = '';
+    // ── Keyboard: "/" searches, up and down walk the results ──
+    document.addEventListener('keydown', event => {
+        if (event.key === '/' && event.target !== search) {
+            event.preventDefault();
+            search.focus();
+            search.select();
             return;
         }
-
-        let visibleCount = 0;
-
-        categoryElements.forEach(category => {
-            const resources = category.querySelectorAll('.resource');
-            let hasMatch = false;
-
-            resources.forEach(resource => {
-                const matches =
-                    resource.dataset.name.includes(searchTerm) ||
-                    (resource.dataset.desc || '').includes(searchTerm) ||
-                    resource.dataset.category.includes(searchTerm);
-                resource.style.display = matches ? '' : 'none';
-                if (matches) { hasMatch = true; visibleCount++; }
-            });
-
-            if (hasMatch) {
-                category.style.display = '';
-                if (!category.classList.contains('expanded')) {
-                    category.classList.add('expanded');
-                    category.dataset.searchOpened = 'true';
-                    updateCategoryVisuals(category);
-                }
-            } else {
-                category.style.display = 'none';
-            }
-        });
-
-        searchResults.textContent = `${visibleCount} result${visibleCount !== 1 ? 's' : ''}`;
-
-        if (visibleCount === 0) {
-            emptyState.style.display = 'flex';
-            document.getElementById('categories').style.display = 'none';
-        } else {
-            emptyState.style.display = 'none';
-            document.getElementById('categories').style.display = '';
+        if (event.key === 'Escape' && event.target === search && search.value) {
+            search.value = '';
+            apply();
+            return;
         }
-
-        if (window.pageYOffset > 0) {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-    }
-
-    let debounceTimer;
-    searchInput.addEventListener('input', () => {
-        clearTimeout(debounceTimer);
-        debounceTimer = setTimeout(performSearch, 200);
-    });
-    searchInput.focus();
-
-    clearSearchButton.addEventListener('click', () => {
-        clearTimeout(debounceTimer);
-        searchInput.value = '';
-        performSearch();
-        searchInput.focus();
+        if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') { return; }
+        const links = [...document.querySelectorAll('.category.open .row:not([hidden]) > a')].filter(a => a.offsetParent);
+        const at = links.indexOf(document.activeElement);
+        if (at < 0 && (event.target !== search || event.key === 'ArrowUp')) { return; }
+        event.preventDefault();
+        if (at === 0 && event.key === 'ArrowUp') { search.focus(); return; }
+        const next = links[at + (event.key === 'ArrowDown' ? 1 : -1)];
+        next?.focus({ preventScroll: true });
+        next?.parentElement.scrollIntoView({ block: 'nearest' });
     });
 
-    // ── New resources banner ──
-    const dismissNewBtn = document.getElementById('dismiss-new');
-    if (dismissNewBtn) {
-        dismissNewBtn.addEventListener('click', () => {
-            document.getElementById('new-banner')?.remove();
-            vscode.postMessage({ command: 'dismissNew' });
-        });
+    // ── Logos that fail to load show the initial instead ──
+    function watchLogo(tile) {
+        const img = tile.querySelector('img');
+        if (!img) { return; }
+        const fail = () => tile.classList.add('failed');
+        if (img.complete && img.naturalWidth === 0) { fail(); }
+        img.addEventListener('error', fail);
     }
+    document.querySelectorAll('.row .tile').forEach(watchLogo);
 
-    const showNewBtn = document.getElementById('show-new');
-    if (showNewBtn) {
-        showNewBtn.addEventListener('click', () => {
-            // Filter to show only resources with badge-new
-            let count = 0;
-            categoryElements.forEach(category => {
-                const resources = category.querySelectorAll('.resource');
-                let hasNew = false;
-                resources.forEach(resource => {
-                    const isNew = resource.querySelector('.badge-new') !== null;
-                    resource.style.display = isNew ? '' : 'none';
-                    if (isNew) { hasNew = true; count++; }
-                });
-                if (hasNew) {
-                    category.style.display = '';
-                    if (!category.classList.contains('expanded')) {
-                        category.classList.add('expanded');
-                        updateCategoryVisuals(category);
-                    }
-                } else {
-                    category.style.display = 'none';
-                }
-            });
-            document.getElementById('new-banner')?.remove();
-            vscode.postMessage({ command: 'dismissNew' });
-        });
-    }
-
-    // ── Pop out panel ──
-    document.getElementById('open-panel-btn')?.addEventListener('click', () => {
-        vscode.postMessage({ command: 'openPanel' });
-    });
-
-    // ── Panel mode init ───────────────────────────────────────────
-    function initPanelMode() {
-        const cards = document.querySelectorAll('.pcard');
-        const grid = document.getElementById('panel-grid');
-        const emptyState = document.getElementById('empty-state');
-        const emptyStateTitle = document.getElementById('empty-state-title');
-        const emptyStateMsg = document.getElementById('empty-state-msg');
-        const clearSearchBtn = document.getElementById('clear-search');
-        const searchInput = document.getElementById('search');
-        const searchResults = document.getElementById('search-results');
-        const navItems = document.querySelectorAll('.pnav-item');
-        const favBtn = document.getElementById('favorites-filter');
-        let favorites = new Set();
-        let activeFilter = 'all';
-        let searchTerm = '';
-        let showingFavorites = false;
-
-        // Message handler
-        window.addEventListener('message', event => {
-            const msg = event.data;
-            if (msg.command === 'setFavorites') {
-                favorites = new Set(msg.favorites);
-                updateFavButtons();
-                if (showingFavorites) applyFilters();
-            }
-        });
-
-        vscode.postMessage({ command: 'getFavorites' });
-
-        // Favorite buttons
-        function updateFavButtons() {
-            document.querySelectorAll('.resource-favorite').forEach(btn => {
-                const isFav = favorites.has(btn.dataset.favId || btn.dataset.url);
-                btn.classList.toggle('favorited', isFav);
-                btn.setAttribute('aria-label', isFav ? 'Remove from favorites' : 'Add to favorites');
-                const svg = btn.querySelector('svg');
-                if (svg) svg.style.fill = isFav ? '#ff6b81' : '';
-                if (svg) svg.style.color = isFav ? '#ff6b81' : '';
-            });
-        }
-
-        document.querySelectorAll('.resource-favorite').forEach(btn => {
-            btn.addEventListener('click', e => {
-                e.preventDefault();
-                e.stopPropagation();
-                vscode.postMessage({ command: 'toggleFavorite', id: btn.dataset.favId || btn.dataset.url });
-            });
-        });
-
-        // External links
-        document.querySelectorAll('.header-action-btn').forEach(btn => {
-            if (btn.tagName === 'A') return; // handled by target="_blank" natively
-        });
-
-        // Nav filter
-        navItems.forEach(item => {
-            item.addEventListener('click', () => {
-                navItems.forEach(n => n.classList.remove('active'));
-                item.classList.add('active');
-                activeFilter = item.dataset.filter;
-                showingFavorites = false;
-                favBtn.classList.remove('active');
-                favBtn.setAttribute('aria-pressed', 'false');
-                applyFilters();
-            });
-        });
-
-        // Favorites filter
-        favBtn?.addEventListener('click', () => {
-            showingFavorites = !showingFavorites;
-            favBtn.classList.toggle('active', showingFavorites);
-            favBtn.setAttribute('aria-pressed', String(showingFavorites));
-            if (showingFavorites) {
-                navItems.forEach(n => n.classList.remove('active'));
-                activeFilter = 'all';
-            }
-            applyFilters();
-        });
-
-        // Search
-        let debounce;
-        searchInput?.addEventListener('input', () => {
-            clearTimeout(debounce);
-            debounce = setTimeout(() => {
-                searchTerm = searchInput.value.toLowerCase().trim();
-                applyFilters();
-            }, 150);
-        });
-
-        clearSearchBtn?.addEventListener('click', () => {
-            searchInput.value = '';
-            searchTerm = '';
-            applyFilters();
-            searchInput.focus();
-        });
-
-        function applyFilters() {
-            let visible = 0;
-            cards.forEach(card => {
-                const matchCat = activeFilter === 'all' || card.dataset.category === activeFilter.toLowerCase();
-                const matchSearch = !searchTerm ||
-                    card.dataset.name.includes(searchTerm) ||
-                    card.dataset.desc.includes(searchTerm) ||
-                    card.dataset.category.includes(searchTerm);
-                const matchFav = !showingFavorites || favorites.has(card.querySelector('.resource-favorite')?.dataset.favId || card.dataset.url);
-                const show = matchCat && matchSearch && matchFav;
-                card.style.display = show ? '' : 'none';
-                if (show) visible++;
-            });
-
-            if (searchTerm) {
-                searchResults.textContent = `${visible} result${visible !== 1 ? 's' : ''}`;
-            } else {
-                searchResults.textContent = '';
-            }
-
-            const hasResults = visible > 0;
-            grid.style.display = hasResults ? '' : 'none';
-            emptyState.style.display = hasResults ? 'none' : 'flex';
-
-            if (!hasResults) {
-                if (showingFavorites) {
-                    emptyStateTitle.textContent = 'No favorites yet';
-                    emptyStateMsg.textContent = 'Click the ♡ on any card to save it here.';
-                    clearSearchBtn.style.display = 'none';
-                } else {
-                    emptyStateTitle.textContent = 'No results found';
-                    emptyStateMsg.textContent = 'Try a different search term or category.';
-                    clearSearchBtn.style.display = '';
-                }
-            }
-        }
-
-        // Collapse button
-        document.getElementById('collapse-panel-btn')?.addEventListener('click', () => {
-            vscode.postMessage({ command: 'collapsePanel' });
-        });
-
-        searchInput?.focus();
-    }
+    apply();
+    search.focus();
 })();

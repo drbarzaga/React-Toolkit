@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { loadCatalog, type Category } from "./resources";
+import { installCommand, loadCatalog, pickResources, type Category, type PackageManager, type Resource } from "./resources";
 
 export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
   public static readonly viewType = "react-toolkit";
@@ -66,6 +66,93 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
       "workbench.view.extension.react-toolkit-sidebar";
     this._statusBarItem.show();
     this._context.subscriptions.push(this._statusBarItem);
+  }
+
+  private get _kitResources(): Resource[] {
+    return pickResources(
+      this._categories,
+      this._context.globalState.get<string[]>(ReactToolkitViewProvider.STATE_KEY_FAVORITES, []),
+    );
+  }
+
+  /** Types the install command in a terminal of the project. The user reviews it and presses Enter. */
+  private async _installKit(): Promise<void> {
+    const folders = vscode.workspace.workspaceFolders ?? [];
+    if (folders.length === 0) {
+      vscode.window.showWarningMessage("Open your project folder first, then install your kit.");
+      return;
+    }
+    const folder = folders.length === 1 ? folders[0] : await vscode.window.showWorkspaceFolderPick();
+    if (!folder) {
+      return;
+    }
+
+    const installed = new Set<string>();
+    try {
+      const bytes = await vscode.workspace.fs.readFile(vscode.Uri.joinPath(folder.uri, "package.json"));
+      const manifest = JSON.parse(new TextDecoder().decode(bytes));
+      for (const name of Object.keys({ ...manifest.dependencies, ...manifest.devDependencies })) {
+        installed.add(name);
+      }
+    } catch {
+      vscode.window.showWarningMessage(`${folder.name} has no readable package.json. Create your project first, then install your kit.`);
+      return;
+    }
+
+    const kit = this._kitResources;
+    const command = installCommand(
+      kit,
+      await this._packageManager(folder),
+      installed,
+      process.platform === "win32" ? "; " : " && ", // Windows PowerShell has no &&
+    );
+    if (!command) {
+      vscode.window.showInformationMessage("Every npm package in your kit is already in package.json.");
+    } else {
+      const terminal = vscode.window.createTerminal({ name: "React Toolkit", cwd: folder.uri });
+      terminal.show();
+      terminal.sendText(command, false);
+    }
+
+    const links = kit.filter((r) => !r.npm);
+    if (links.length > 0) {
+      const names = links.slice(0, 3).map((r) => r.name).join(", ") + (links.length > 3 ? ` and ${links.length - 3} more` : "");
+      const open = links.length === 1 ? "Open Site" : "Choose Site";
+      const answer = await vscode.window.showInformationMessage(`Not installed from npm, set up from their own site: ${names}.`, open);
+      if (answer === open) {
+        const url =
+          links.length === 1
+            ? links[0].url
+            : (await vscode.window.showQuickPick(links.map((r) => ({ label: r.name, detail: r.description, url: r.url }))))?.url;
+        if (url) {
+          vscode.env.openExternal(vscode.Uri.parse(url));
+        }
+      }
+    }
+  }
+
+  private async _packageManager(folder: vscode.WorkspaceFolder): Promise<PackageManager> {
+    const lockfiles: [string, PackageManager][] = [
+      ["pnpm-lock.yaml", "pnpm"],
+      ["yarn.lock", "yarn"],
+      ["bun.lock", "bun"],
+      ["bun.lockb", "bun"],
+    ];
+    for (const [file, manager] of lockfiles) {
+      try {
+        await vscode.workspace.fs.stat(vscode.Uri.joinPath(folder.uri, file));
+        return manager;
+      } catch {}
+    }
+    return "npm";
+  }
+
+  private async _copyKit(): Promise<void> {
+    const items = this._kitResources.map(
+      (r) => `- ${r.name}${r.npm ? ` (npm: ${r.npm.replace("-D ", "")})` : ""}: ${r.description} ${r.url}`,
+    );
+    await vscode.env.clipboard.writeText(`Use these tools in my React project:\n\n${items.join("\n")}\n`);
+    vscode.window.setStatusBarMessage("Kit copied. Paste it in your AI assistant.", 4000);
   }
 
   private _clearStatusBar(): void {
@@ -144,6 +231,14 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
           vscode.env.openExternal(vscode.Uri.parse(message.url));
           break;
         }
+        case "installKit": {
+          await this._installKit();
+          break;
+        }
+        case "copyKit": {
+          await this._copyKit();
+          break;
+        }
         case "getFavorites": {
           const favorites = this._context.globalState.get<string[]>(
             ReactToolkitViewProvider.STATE_KEY_FAVORITES,
@@ -161,7 +256,7 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
             this._version,
           );
           try {
-            if (this._view) (this._view as any).badge = undefined;
+            if (this._view) {(this._view as any).badge = undefined;}
           } catch {}
           this._clearStatusBar();
           break;
@@ -251,6 +346,14 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
           vscode.env.openExternal(vscode.Uri.parse(message.url));
           break;
         }
+        case "installKit": {
+          await this._installKit();
+          break;
+        }
+        case "copyKit": {
+          await this._copyKit();
+          break;
+        }
         case "getFavorites": {
           const favorites = this._context.globalState.get<string[]>(
             ReactToolkitViewProvider.STATE_KEY_FAVORITES,
@@ -294,7 +397,7 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
             this._version,
           );
           try {
-            if (this._view) (this._view as any).badge = undefined;
+            if (this._view) {(this._view as any).badge = undefined;}
           } catch {}
           this._clearStatusBar();
           break;
@@ -315,339 +418,166 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
   }
 
   public getPanelWebviewContent(webview: vscode.Webview): string {
-    const styleResetUri = webview.asWebviewUri(
-      vscode.Uri.joinPath(this._extensionUri, "media", "reset.css"),
-    );
-    const styleVSCodeUri = webview.asWebviewUri(
-      vscode.Uri.joinPath(this._extensionUri, "media", "vscode.css"),
-    );
-    const styleMainUri = webview.asWebviewUri(
-      vscode.Uri.joinPath(this._extensionUri, "media", "main.css"),
-    );
-    const scriptUri = webview.asWebviewUri(
-      vscode.Uri.joinPath(this._extensionUri, "media", "main.js"),
-    );
-    const lucideUri = webview.asWebviewUri(
-      vscode.Uri.joinPath(this._extensionUri, "media", "icons.js"),
-    );
-    const toolkitIconUri = webview.asWebviewUri(
-      vscode.Uri.joinPath(this._extensionUri, "media", "icon.png"),
-    );
-    const nonce = getNonce();
+    const total = this._totalResources;
+    const newCount = this._newResources.length;
+    const navItem = (view: string, label: string, count: number | string) =>
+      `<button class="nav-item" data-view="${view}" aria-pressed="false"><span>${label}</span><span class="num">${count}</span></button>`;
 
-    const totalResources = this._categories.reduce(
-      (sum, cat) => sum + cat.resources.length,
-      0,
-    );
-    const totalCategories = this._categories.length;
-
-    const logoHtml = (
-      resource: (typeof this._categories)[0]["resources"][0],
-    ) => {
-      if (!resource.logo)
-        return `<i data-lucide="package" class="resource-logo-fallback" style="display:flex"></i>`;
-      return `<img class="resource-logo" src="${resource.logo}" alt="${resource.name}" loading="lazy"
-        onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-        <i data-lucide="package" class="resource-logo-fallback" style="display:none"></i>`;
-    };
-
-    const navItems = this._categories
-      .map((cat) => {
-        const icon = this.getCategoryIcon(cat);
-        return `<button class="pnav-item" data-filter="${cat.name}" title="${cat.name}">
-        <span class="pnav-icon">${icon}</span>
-        <span class="pnav-label">${cat.name}</span>
-        <span class="pnav-count">${cat.resources.length}</span>
-      </button>`;
-      })
-      .join("");
-
-    const cards = this._categories
-      .map((cat) =>
-        cat.resources
+    return this._page(
+      webview,
+      "panel",
+      `<nav class="nav" aria-label="Categories">
+        ${navItem("all", "All resources", total)}
+        ${newCount > 0 ? navItem("new", "New", newCount) : ""}
+        ${this._groups
           .map(
-            (r) => `
-<div class="pcard" data-category="${cat.name.toLowerCase()}" data-name="${r.name.toLowerCase()}" data-desc="${r.description.toLowerCase()}" data-url="${r.url}">
-  <div class="pcard-header">
-    <div class="pcard-logo">${logoHtml(r)}</div>
-    <div class="pcard-name">${r.name}${r.isNew ? '<span class="badge-new">New</span>' : ""}</div>
-  </div>
-  <div class="pcard-desc">${r.description}</div>
-  <div class="pcard-footer">
-    <span class="pcard-cat">${cat.name}</span>
-    <div class="pcard-actions">
-      <button class="resource-favorite" data-fav-id="${r.id}" data-url="${r.url}" aria-label="Add ${r.name} to favorites"><i data-lucide="heart"></i></button>
-      <a href="${r.url}" target="_blank" title="Open ${r.name}" aria-label="Open ${r.name}"><i data-lucide="arrow-up-right"></i></a>
-    </div>
-  </div>
-</div>`,
+            (g) => `<div class="nav-group">
+          ${g.name ? `<h2>${g.name}</h2>` : ""}
+          ${g.categories.map((c) => navItem(`category:${c.name}`, c.name, c.resources.length)).join("")}
+        </div>`,
           )
-          .join(""),
-      )
-      .join("");
+          .join("")}
+        ${this._links()}
+      </nav>
+      <main>
+        <div class="tools">
+          ${this._searchField()}
+          <button id="collapse-panel" class="icon-button" title="Move to the sidebar" aria-label="Move to the sidebar"><i data-lucide="minimize-2"></i></button>
+        </div>
+        ${this._catalog()}
+      </main>
+      <aside class="dock" aria-label="Your kit">
+        <button data-view="kit" aria-pressed="false">Your kit <span class="num" data-kit-count>0</span></button>
+        ${this._kit()}
+      </aside>`,
+    );
+  }
 
+  public getWebviewContent(webview: vscode.Webview): string {
+    const seenVersion = this._context.globalState.get<string>(
+      ReactToolkitViewProvider.STATE_KEY_SEEN_VERSION,
+      "",
+    );
+    const newCount = this._newResources.length;
+    const showNews = seenVersion !== this._version && newCount > 0;
+
+    return this._page(
+      webview,
+      "sidebar",
+      `<div class="tools">
+        ${this._searchField()}
+        <button id="open-panel" class="icon-button" title="Open as a full panel" aria-label="Open as a full panel"><i data-lucide="maximize-2"></i></button>
+      </div>
+      ${
+        showNews
+          ? `<div class="news" id="news">
+        <button id="show-new">See ${newCount} new ${newCount === 1 ? "resource" : "resources"}</button>
+        <button id="dismiss-new" class="icon-button" title="Dismiss" aria-label="Dismiss"><i data-lucide="x"></i></button>
+      </div>`
+          : ""
+      }
+      <section class="tray" aria-label="Your kit">
+        <h2><button id="kit-filter" aria-pressed="false" title="Show only your kit">Your kit <span class="num" data-kit-count>0</span></button></h2>
+        ${this._kit()}
+      </section>
+      <main>${this._catalog()}</main>
+      ${this._links()}`,
+    );
+  }
+
+  private get _totalResources(): number {
+    return this._categories.reduce((sum, c) => sum + c.resources.length, 0);
+  }
+
+  private get _newResources(): Resource[] {
+    return this._categories.flatMap((c) => c.resources.filter((r) => r.isNew));
+  }
+
+  /** Categories by group, in catalog order. */
+  private get _groups(): { name?: string; categories: Category[] }[] {
+    const groups = new Map<string | undefined, Category[]>();
+    for (const c of this._categories) {
+      groups.set(c.group, [...(groups.get(c.group) ?? []), c]);
+    }
+    return [...groups].map(([name, categories]) => ({ name, categories }));
+  }
+
+  private _searchField(): string {
+    return `<label class="search">
+      <i data-lucide="search"></i>
+      <input type="text" id="search" placeholder="Search ${this._totalResources} resources" aria-label="Search resources" autocomplete="off" spellcheck="false">
+      <span id="search-results" class="num" role="status"></span>
+    </label>`;
+  }
+
+  private _kit(): string {
+    return `<ul id="kit"></ul>
+    <p id="kit-empty">Press the plus on a library to add it, then install them together.</p>
+    <div id="kit-actions" hidden>
+      <button id="install-kit" title="Write the install command in a terminal of your project">Install in project</button>
+      <button id="copy-kit" title="Copy your kit as text for an AI assistant">Copy for AI</button>
+    </div>
+    <template id="kit-item"><li><a target="_blank"></a><button class="icon-button"><i data-lucide="x"></i></button></li></template>`;
+  }
+
+  private _links(): string {
+    return `<p class="links">
+      <a href="https://github.com/drbarzaga/React-Toolkit/issues/new?template=add-resource.yml" target="_blank">Suggest a resource</a>
+      <a href="https://github.com/drbarzaga/React-Toolkit" target="_blank">Star on GitHub</a>
+      <a href="https://ko-fi.com/dayanperez" target="_blank">Support the project</a>
+    </p>`;
+  }
+
+  private _catalog(): string {
+    const row = (r: Resource, category: Category) => `
+<li class="row${r.isNew ? " is-new" : ""}" data-id="${r.id}" data-name="${r.name}" data-category="${category.name}"${r.npm ? ` data-npm="${r.npm}"` : ""} data-text="${`${r.name} ${r.description} ${category.name}`.toLowerCase()}">
+  <a href="${r.url}" target="_blank">
+    <span class="well"><span class="tile${r.logoIsLight ? " dark" : ""}${r.logo ? "" : " failed"}" data-initial="${[...r.name][0] === "&" ? "#" : [...r.name][0].toUpperCase()}">${r.logo ? `<img src="${r.logo}" alt="" loading="lazy">` : ""}</span></span>
+    <span class="text"><span class="name">${r.name}${r.isNew ? '<span class="new">New</span>' : ""}</span><span class="desc" title="${r.description}">${r.description}</span></span>
+  </a>
+  <button class="keep icon-button" aria-label="Add ${r.name} to your kit" title="Add to your kit"><i data-lucide="x"></i></button>
+</li>`;
+
+    return `<div id="list">${this._groups
+      .map(
+        (g) => `<div class="group">
+  ${g.name ? `<h2 class="group-name">${g.name}</h2>` : ""}
+  ${g.categories
+    .map((c) => {
+      const id = `category-${this._categories.indexOf(c)}`;
+      return `<section class="category" data-name="${c.name}">
+    <h3><button class="category-toggle" aria-expanded="false" aria-controls="${id}"><i data-lucide="${c.icon}"></i><span>${c.name}</span><span class="num" data-count>${c.resources.length}</span><i data-lucide="chevron-down" class="chevron"></i></button></h3>
+    <ul class="resources" id="${id}">${c.resources.map((r) => row(r, c)).join("")}</ul>
+  </section>`;
+    })
+    .join("")}
+</div>`,
+      )
+      .join("")}</div>
+<div id="empty" hidden>
+  <h2 id="empty-title"></h2>
+  <p id="empty-text"></p>
+  <button id="reset" class="button">Show all resources</button>
+</div>`;
+  }
+
+  private _page(webview: vscode.Webview, mode: "sidebar" | "panel", body: string): string {
+    const media = (file: string) =>
+      webview.asWebviewUri(vscode.Uri.joinPath(this._extensionUri, "media", file));
     return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link href="${styleResetUri}" rel="stylesheet">
-  <link href="${styleVSCodeUri}" rel="stylesheet">
-  <link href="${styleMainUri}" rel="stylesheet">
-  <title>ReactToolkit</title>
+  <link href="${media("main.css")}" rel="stylesheet">
+  <title>React Toolkit</title>
 </head>
-<body class="panel-mode">
-  <div class="panel-shell">
-    <header class="panel-header">
-      <img class="toolkit-icon" src="${toolkitIconUri}" alt="ReactToolkit">
-      <h1>ReactToolkit</h1>
-      <div class="panel-header-divider"></div>
-      <span class="panel-header-version">v${this._version}</span>
-      <div class="panel-header-right">
-        <div class="stats">
-          <span class="stat"><i data-lucide="layers"></i>${totalResources} resources</span>
-          <span class="stat-sep"></span>
-          <span class="stat"><i data-lucide="folder"></i>${totalCategories} categories</span>
-        </div>
-        <div class="header-actions">
-          <a href="https://github.com/drbarzaga/React-Toolkit/issues/new?template=add-resource.yml" target="_blank" class="header-action-btn" title="Suggest a resource">
-            <i data-lucide="package-plus"></i><span>Suggest a Resource</span>
-          </a>
-          <a href="https://github.com/drbarzaga/React-Toolkit" target="_blank" class="header-action-btn" title="Star on GitHub">
-            <i data-lucide="star"></i><span>Star on GitHub</span>
-          </a>
-          <a href="https://ko-fi.com/dayanperez" target="_blank" class="header-action-btn" title="Support on Ko-fi">
-            <i data-lucide="coffee"></i><span>Support me</span>
-          </a>
-          <button id="collapse-panel-btn" class="expand-btn" title="Collapse to sidebar" aria-label="Collapse to sidebar">
-            <i data-lucide="minimize-2"></i>
-          </button>
-        </div>
-      </div>
-    </header>
-
-    <div class="panel-search-bar">
-      <div class="search-wrapper">
-        <i data-lucide="search" class="search-icon"></i>
-        <input type="text" id="search" placeholder="Search ${totalResources} resources..." aria-label="Search resources">
-        <span id="search-results" class="search-results" aria-live="polite"></span>
-      </div>
-      <button id="favorites-filter" class="favorites-filter-btn" title="Show favorites" aria-pressed="false">
-        <i data-lucide="heart"></i>
-      </button>
-    </div>
-
-    <div class="panel-body">
-      <nav class="panel-nav">
-        <button class="pnav-item active" data-filter="all">
-          <span class="pnav-icon"><i data-lucide="layers"></i></span>
-          <span class="pnav-label">All resources</span>
-          <span class="pnav-count">${totalResources}</span>
-        </button>
-        ${navItems}
-      </nav>
-
-      <main class="panel-content">
-        <div id="panel-grid" class="panel-grid">${cards}</div>
-        <div id="empty-state" class="empty-state" style="display:none;">
-          <i data-lucide="search-x" class="empty-state-icon"></i>
-          <h2 id="empty-state-title">No results found</h2>
-          <p id="empty-state-msg">Try a different search term or category.</p>
-          <button id="clear-search" class="clear-search-button">Clear search</button>
-        </div>
-      </main>
-    </div>
-  </div>
-  <script src="${lucideUri}"></script>
-  <script>lucide.createIcons();</script>
-  <script nonce="${nonce}" src="${scriptUri}"></script>
+<body class="${mode}">
+  ${body}
+  <script src="${media("icons.js")}"></script>
+  <script src="${media("main.js")}"></script>
 </body>
 </html>`;
-  }
-
-  private getCategoryIcon(category: Category): string {
-    return `<i data-lucide="${category.icon}"></i>`;
-  }
-
-  public getWebviewContent(webview: vscode.Webview, isPanel = false) {
-    const styleResetUri = webview.asWebviewUri(
-      vscode.Uri.joinPath(this._extensionUri, "media", "reset.css"),
-    );
-    const styleVSCodeUri = webview.asWebviewUri(
-      vscode.Uri.joinPath(this._extensionUri, "media", "vscode.css"),
-    );
-    const styleMainUri = webview.asWebviewUri(
-      vscode.Uri.joinPath(this._extensionUri, "media", "main.css"),
-    );
-    const scriptUri = webview.asWebviewUri(
-      vscode.Uri.joinPath(this._extensionUri, "media", "main.js"),
-    );
-    const lucideUri = webview.asWebviewUri(
-      vscode.Uri.joinPath(this._extensionUri, "media", "icons.js"),
-    );
-    const toolkitIconUri = webview.asWebviewUri(
-      vscode.Uri.joinPath(this._extensionUri, "media", "icon.png"),
-    );
-
-    const nonce = getNonce();
-    const totalResources = this._categories.reduce(
-      (sum, cat) => sum + cat.resources.length,
-      0,
-    );
-    const totalCategories = this._categories.length;
-
-    const seenVersion = this._context.globalState.get<string>(
-      ReactToolkitViewProvider.STATE_KEY_SEEN_VERSION,
-      "",
-    );
-    const showBanner = seenVersion !== this._version;
-    const newCategories = showBanner
-      ? this._categories.filter((cat) => cat.resources.some((r) => r.isNew))
-      : [];
-    const newCount = newCategories.reduce(
-      (sum, cat) => sum + cat.resources.filter((r) => r.isNew).length,
-      0,
-    );
-    const newCategoryNames = newCategories.map((c) => c.name);
-    const bannerCategoryLabel =
-      newCategoryNames.length <= 3
-        ? newCategoryNames.join(", ")
-        : `${newCategoryNames.slice(0, 3).join(", ")} +${newCategoryNames.length - 3} more`;
-
-    return `<!DOCTYPE html>
-    <html lang="en">
-    <head>
-      <meta charset="UTF-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <link href="${styleResetUri}" rel="stylesheet">
-      <link href="${styleVSCodeUri}" rel="stylesheet">
-      <link href="${styleMainUri}" rel="stylesheet">
-      <title>React Toolkit</title>
-    </head>
-    <body class="${isPanel ? "panel-mode" : ""}">
-      <header>
-        <img class="toolkit-icon" src="${toolkitIconUri}" alt="ReactToolkit Icon">
-        <h1>ReactToolkit</h1>
-        <p class="info-text">Explore a curated list of essential React resources. Build robust, scalable applications with these powerful tools.</p>
-        <div class="stats">
-          <span class="stat"><i data-lucide="layers"></i>${totalResources} resources</span>
-          <span class="stat-sep"></span>
-          <span class="stat"><i data-lucide="folder"></i>${totalCategories} categories</span>
-        </div>
-        <div class="header-actions">
-          <a href="https://github.com/drbarzaga/React-Toolkit/issues/new?template=add-resource.yml" target="_blank" class="header-action-btn" title="Suggest a new resource">
-            <i data-lucide="package-plus"></i>
-            <span>Suggest</span>
-          </a>
-          <a href="https://github.com/drbarzaga/React-Toolkit" target="_blank" class="header-action-btn" title="Star on GitHub">
-            <i data-lucide="star"></i>
-            <span>Star</span>
-          </a>
-          <a href="https://ko-fi.com/dayanperez" target="_blank" class="header-action-btn" title="Support me on Ko-fi">
-            <i data-lucide="coffee"></i>
-            <span>Support</span>
-          </a>
-        </div>
-      </header>
-      ${
-        showBanner && newCount > 0
-          ? `
-      <div class="new-banner" id="new-banner">
-        <div class="new-banner-top">
-          <span class="new-banner-title"><i data-lucide="sparkles"></i> What's new in v${this._version}</span>
-          <button id="dismiss-new" class="dismiss-btn" title="Dismiss" aria-label="Dismiss">
-            <i data-lucide="x"></i>
-          </button>
-        </div>
-        <p class="new-banner-body">${newCount} resources across <strong>${newCategories.length} categories</strong>: ${bannerCategoryLabel}</p>
-        <button id="show-new" class="show-new-btn">Show new resources</button>
-      </div>`
-          : ""
-      }
-      <div class="search-container">
-        <div class="search-row">
-          <div class="search-wrapper">
-            <i data-lucide="search" class="search-icon"></i>
-            <input type="text" id="search" placeholder="Search resources..." aria-label="Search resources" aria-controls="categories" aria-autocomplete="list">
-            <span id="search-results" class="search-results" aria-live="polite" aria-atomic="true"></span>
-          </div>
-          <button id="favorites-filter" class="favorites-filter-btn" title="Show favorites" aria-pressed="false">
-            <i data-lucide="heart"></i>
-          </button>
-          ${
-            !isPanel
-              ? `<button id="open-panel-btn" class="expand-btn" title="Open as full panel" aria-label="Open as full panel">
-            <i data-lucide="maximize-2"></i>
-          </button>`
-              : ""
-          }
-        </div>
-      </div>
-      <div id="categories">
-        ${this._categories
-          .map(
-            (category) => `
-<div class="category" data-category-name="${category.name}">
-  <h2 role="button" aria-expanded="false" aria-controls="resources-${category.name.toLowerCase().replace(/[^a-z]+/g, "-")}" tabindex="0">
-    <span class="category-icon" aria-hidden="true">
-      ${this.getCategoryIcon(category)}
-    </span>
-    ${category.name}
-    <span class="category-count" aria-label="${category.resources.length} resources">${category.resources.length}</span>
-    <span class="category-toggle" aria-hidden="true">
-      <i data-lucide="chevron-down"></i>
-    </span>
-  </h2>
-  <div class="resources" id="resources-${category.name.toLowerCase().replace(/[^a-z]+/g, "-")}" role="list">
-    ${category.resources
-      .map(
-        (resource) => `
-<div class="resource" role="listitem" data-name="${resource.name.toLowerCase()}" data-desc="${resource.description.toLowerCase()}" data-category="${category.name.toLowerCase()}" data-url="${resource.url}">
-  <div class="resource-content">
-    <div class="resource-logo-container">
-      ${
-        resource.logo
-          ? `<img class="resource-logo" src="${resource.logo}"
-          alt="${resource.name} logo"
-          loading="lazy"
-          onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
-        >`
-          : ""
-      }
-      <i data-lucide="package" class="resource-logo-fallback" style="display:${
-        resource.logo ? "none" : "flex"
-      }"></i>
-    </div>
-    <div class="resource-info">
-      <h3>${resource.name}${resource.isNew ? '<span class="badge-new">New</span>' : ""}</h3>
-      <p class="resource-text">${resource.description}</p>
-    </div>
-  </div>
-  <button class="resource-favorite" data-fav-id="${resource.id}" data-url="${resource.url}" aria-label="Add ${resource.name} to favorites" title="Add to favorites">
-    <i data-lucide="heart"></i>
-  </button>
-  <a href="${resource.url}" target="_blank" title="Open ${resource.name}" aria-label="Open ${resource.name}"><i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
-</div>
-`,
-      )
-      .join("")}
-  </div>
-</div>
-`,
-          )
-          .join("")}
-      </div>
-      <div id="empty-state" class="empty-state" style="display: none;">
-        <i data-lucide="search-x" class="empty-state-icon"></i>
-        <h2 id="empty-state-title">No results found</h2>
-        <p id="empty-state-msg">Try adjusting your search or explore our categories.</p>
-        <button id="clear-search" class="clear-search-button" aria-label="Clear search and show all categories">Clear search</button>
-      </div>
-      <script src="${lucideUri}"></script>
-      <script>lucide.createIcons();</script>
-      <script nonce="${nonce}" src="${scriptUri}"></script>
-    </body>
-    </html>`;
   }
 
   private _getLoadingHtml(): string {
@@ -687,14 +617,4 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
       </div>
     </body></html>`;
   }
-}
-
-function getNonce() {
-  let text = "";
-  const possible =
-    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-  for (let i = 0; i < 32; i++) {
-    text += possible.charAt(Math.floor(Math.random() * possible.length));
-  }
-  return text;
 }

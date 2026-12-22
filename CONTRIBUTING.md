@@ -10,11 +10,19 @@
    - **[Name](https://example.com)**: Short description.
    ```
 
+   If it installs from npm, end the line with the command, so people can add it to their kit:
+
+   ```md
+   - **[Name](https://example.com)**: Short description. `npm i package`
+   ```
+
+   Use `npm i -D package` for development tools. Leave it out for sites, courses or components you copy by hand.
+
 4. Open the pull request.
 
 That is all. `README.md` is the single source of truth: once your PR is merged, the [website](https://reacttoolkit.vercel.app/resources) and the [VS Code extension](https://marketplace.visualstudio.com/items?itemName=drbarzaga.reacttoolkit) show your resource. The logo comes from the site's icon, or from the owner's avatar for GitHub links, and the "New" badge lasts 14 days.
 
-**Rules:** it must be useful for React projects, have a public `http(s)` URL, include a description, and not be in that section already. CI checks the format and tells you the line if something is off.
+**Rules:** it must be useful for React projects, have a public `http(s)` URL, include a description, and not be in that section already. CI checks the format and that the package exists on npm, and tells you the line if something is off.
 
 **New category:** add a `## Category` section with at least one resource, and link it in the table of contents. To give it an icon, add a [Lucide](https://lucide.dev/icons) name to `catalog/icons.json`.
 
