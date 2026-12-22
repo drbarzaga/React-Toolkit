@@ -146,7 +146,7 @@ This README is the catalog. Add one line, and the website and the extension upda
 - **[Gatsby](https://www.gatsbyjs.com/)**: A React-based open-source framework for creating fast, secure, and powerful websites using modern web technologies. `npm i gatsby`
 - **[Remix](https://remix.run/)**: A full stack web framework that lets you focus on the user interface and works seamlessly with React. `npm i @remix-run/react`
 - **[Blitz.js](https://blitzjs.com/)**: A framework built on top of Next.js, providing a full-stack experience with a focus on developer productivity. `npm i blitz`
-- **[RedwoodJS](https://redwoodjs.com/)**: An opinionated, full-stack, serverless web application framework built on React, GraphQL, and Prisma. `npm i @redwoodjs/core`
+- **[RedwoodJS](https://docs.redwoodjs.com/)**: An opinionated, full-stack, serverless web application framework built on React, GraphQL, and Prisma. `npm i @redwoodjs/core`
 - **[Refine](https://refine.dev/)**: A React Framework for building internal tools, admin panels, dashboards & B2B apps with unmatched flexibility. `npm i @refinedev/core`
 - **[Tuono](https://tuono.dev/)**: A full-stack web framework for building React applications using Rust as the backend with a strong focus on usability and performance. `npm i tuono`
 
@@ -167,7 +167,7 @@ This README is the catalog. Add one line, and the website and the extension upda
 - **[Wouter](https://github.com/molefrog/wouter)**: A minimalist-friendly ~2.1KB routing for React and Preact. `npm i wouter`
 - **[Tanstack Router](https://tanstack.com/router/latest)**: A powerful routing library for React applications. `npm i @tanstack/react-router`
 - **[React Router](https://reactrouter.com/)**: The standard routing library for React applications. `npm i react-router`
-- **[Reach Router](https://reach.tech/router)**: A routing library with a focus on accessibility and simplicity. `npm i @reach/router`
+- **[Reach Router](https://github.com/reach/router)**: A routing library with a focus on accessibility and simplicity. `npm i @reach/router`
 
 <p align="right"><a href="#table-of-contents">Back to contents</a></p>
 
@@ -207,25 +207,24 @@ This README is the catalog. Add one line, and the website and the extension upda
 - **[React Email](https://react.email/)**: An open source component library optimized for fast development, easy maintenance, and accessibility. `npm i react-email`
 - **[Polaris](https://polaris.shopify.com/)**: Shopify’s design system to help us work together to build a great experience for all of our merchants.
 - **[Apsara](https://apsara-raystack.vercel.app/)**: An elegant and beautiful re-usable React UI components build using Radix UI and Stitches CSS-in-JS. `npm i @raystack/apsara`
-- **[dotUI](https://dotui.org/)**: Minimalist component library focused on simplicity and performance.
-- **[TailusUI](https://ui.tailus.io/)**: Highly customizable React components for crafting modern, personalized websites and applications.
+- **[dotUI](https://github.com/mehdibha/dotUI)**: Minimalist component library focused on simplicity and performance.
+- **[TailusUI](https://github.com/Tailus-UI/ui.tailus.io)**: Highly customizable React components for crafting modern, personalized websites and applications.
 - **[Aceternity UI](https://ui.aceternity.com/)**: Copy paste the most trending components and use them in your websites without having to worry about styling and animations.
-- **[Justd](https://getjustd.com/)**: Accessible React UI components similar to Shadcn/ui but using React Area instead of Radix.
+- **[Intent UI](https://intentui.com/)**: Accessible React UI components similar to Shadcn/ui but using React Aria instead of Radix. Formerly Justd.
 - **[rsuitejs](https://rsuitejs.com/)**: A suite of React components, sensible UI design, and a friendly development experience. `npm i rsuite`
-- **[Park UI](https://park-ui.com/)**: Beautiful designed components build with Ark UI and Panda CSS.
+- **[Park UI](https://github.com/chakra-ui/park-ui)**: Beautiful designed components build with Ark UI and Panda CSS.
 - **[Theme UI](https://theme-ui.com/)**: Build consistent, themeable React apps based on constraint-based design principles. `npm i theme-ui`
 - **[Gestalt](https://gestalt.pinterest.systems)**: A set of React UI components that supports Pinterest’s design language. `npm i gestalt`
 - **[Elastic UI](https://eui.elastic.co)**: The Elastic UI framework (EUI) is a design library in use at Elastic to build internal products that need to share our aesthetics. `npm i @elastic/eui`
 - **[Tremor](https://tremor.so)**: React components to build charts and dashboards. `npm i @tremor/react`
 - **[Sailboat UI](https://sailboatui.com/)**: A modern UI component library for Tailwind CSS.
 - **[Ring UI](https://jetbrains.github.io/ring-ui/master/index.html)**: A collection of JetBrains Web UI components. `npm i @jetbrains/ring-ui`
-- **[Orbit](https://orbit.kiwi/)**: React components of open-source Orbit design system by Kiwi.com. `npm i @kiwicom/orbit-components`
+- **[Orbit](https://github.com/kiwicom/orbit)**: React components of open-source Orbit design system by Kiwi.com. `npm i @kiwicom/orbit-components`
 - **[Preline](https://www.preline.co/)**: An open-source Tailwind CSS components library for any needs. `npm i preline`
 - **[Base UI](https://base-ui.com/)**: Unstyled, accessible UI components from the MUI team, with full control over styling. `npm i @base-ui/react`
 - **[Magic UI](https://magicui.design/)**: 150+ free and open-source animated components and effects built with React, Typescript, Tailwind CSS, and Motion.
 - **[CuiCui](https://cuicui.day)**: A collection of components, tools, and hooks that are designed to be simple, customizable and educational.
 - **[Kokonut UI](https://kokonutui.com/)**: Open Source UI components built with Tailwind CSS for React and Next.js.
-- **[EverUI](https://www.ever-ui.com/)**: Unstyled highly composable components that you can copy/paste in your own codebase.
 - **[Indie UI](https://ui.indie-starter.dev/)**: Rich Styled UI Components built with Reactjs, shadcn and Framer Motion for animation.
 - **[Reui](https://reui.io/)**: Open-source collection of UI components and animated effects built with React, Typescript, Tailwind CSS, and Motion. Pairs beautifully with shadcn/ui.
 - **[Gelatin UI](https://gelatinui.com/)**: React controls, animated icons and dashboard blocks with live examples and individual installs through the shadcn CLI.
@@ -241,7 +240,7 @@ This README is the catalog. Add one line, and the website and the extension upda
 - **[Styled Components](https://styled-components.com/)**: Utilizes tagged template literals to style your components. `npm i styled-components`
 - **[Emotion](https://emotion.sh/docs/introduction)**: A performant and flexible CSS-in-JS library. `npm i @emotion/react @emotion/styled`
 - **[Vanilla Extract](https://vanilla-extract.style/)**: Zero-runtime Stylesheets-in-TypeScript `npm i @vanilla-extract/css`
-- **[Stitches](https://stitches.dev/)**: CSS-in-JS with near-zero runtime, SSR, multi-variant support. `npm i @stitches/react`
+- **[Stitches](https://github.com/stitchesjs/stitches)**: CSS-in-JS with near-zero runtime, SSR, multi-variant support. `npm i @stitches/react`
 - **[Linaria](https://linaria.dev/)**: Zero-Runtime CSS in JS. `npm i @linaria/core @linaria/react`
 - **[styletron](https://styletron.org/)**: Toolkit for component-oriented styling. `npm i styletron-react styletron-engine-atomic`
 - **[Panda CSS](https://panda-css.com/)**: CSS-in-JS with build-time generated styles, RSC compatible, multi-variant support, and great developer experience. `npm i -D @pandacss/dev`
@@ -257,7 +256,7 @@ This README is the catalog. Add one line, and the website and the extension upda
 - **[Heroicons](https://heroicons.com/)**: Beautiful hand-crafted SVG icons, by the makers of Tailwind CSS. `npm i @heroicons/react`
 - **[Feather Icons](https://feathericons.com/)**: Simply beautiful open-source icons. `npm i feather-icons`
 - **[Ionicons](https://ionicons.com/)**: Premium icons for use in web, iOS, Android, and desktop apps. `npm i ionicons`
-- **[Material Icons](https://material.io/resources/icons/)**: Material design icons by Google. `npm i @mui/icons-material @mui/material @emotion/react @emotion/styled`
+- **[Material Icons](https://fonts.google.com/icons)**: Material design icons by Google. `npm i @mui/icons-material @mui/material @emotion/react @emotion/styled`
 - **[Bootstrap Icons](https://icons.getbootstrap.com/)**: Official open-source SVG icon library for Bootstrap. `npm i bootstrap-icons`
 - **[Svgl](https://svgl.app/)**: A beautiful library with SVG logos.
 
@@ -283,7 +282,7 @@ This README is the catalog. Add one line, and the website and the extension upda
 - **[ReactSpinners](https://www.davidhu.io/react-spinners/)**: A collection of loading spinner components for React. `npm i react-spinners`
 - **[ReactTooltip](https://react-tooltip.com/)**: Awesome React Tooltip component. `npm i react-tooltip`
 - **[React Loader Spinner](https://mhnpd.github.io/react-loader-spinner/)**: Collection sets of a spinners for async operations for ReactJS. `npm i react-loader-spinner`
-- **[React Content Loader](https://skeletonreact.com/)**: SVG-Powered component to easily create skeleton loadings. `npm i react-content-loader`
+- **[React Content Loader](https://github.com/danilowoz/react-content-loader)**: SVG-Powered component to easily create skeleton loadings. `npm i react-content-loader`
 - **[Kbar](https://kbar.vercel.app/)**: Fast, portable, and extensible command+k interface for React. `npm i kbar`
 - **[Cmdk](https://cmdk.paco.me/)**: Fast, composable, unstyled command menu for React. `npm i cmdk`
 - **[React Compare Image](https://github.com/tam315/react-compare-image)**: React component to compare two images with a slider `npm i react-compare-image`
@@ -313,7 +312,7 @@ This README is the catalog. Add one line, and the website and the extension upda
 - **[Tanstack Table](https://tanstack.com/table/latest)**: A headless UI for building powerful tables and datagrids. `npm i @tanstack/react-table`
 - **[Material-UI Table](https://mui.com/components/tables/)**: Tables built with Material-UI, a popular React UI framework. `npm i @mui/material @emotion/react @emotion/styled`
 - **[AG Grid](https://www.ag-grid.com/react-data-grid/)**: A feature-rich datagrid designed for the major JavaScript frameworks. `npm i ag-grid-react ag-grid-community`
-- **[React Data Grid](https://adazzle.github.io/react-data-grid/)**: Excel-like grid component built with React. `npm i react-data-grid`
+- **[React Data Grid](https://comcast.github.io/react-data-grid/)**: Excel-like grid component built with React. `npm i react-data-grid`
 - **[Griddle](https://griddlegriddle.github.io/Griddle/)**: A simple grid component for use with React. `npm i griddle-react`
 - **[Tabulator](https://tabulator.info/)**: Interactive Tables and Data Grids. `npm i tabulator-tables`
 - **[SVAR React DataGrid](https://svar.dev/react/datagrid/)**: A React data grid with virtual scrolling, filtering, in-cell editing, and tree data. `npm i @svar-ui/react-grid`
@@ -381,7 +380,7 @@ This README is the catalog. Add one line, and the website and the extension upda
 *Generate and display PDF documents within React.*
 
 - **[React PDF](https://react-pdf.org/)**: A React renderer for creating PDF files. `npm i @react-pdf/renderer`
-- **[React PDF Viewer](https://react-pdf-viewer.dev/)**: A PDF viewer for React applications. `npm i @react-pdf-viewer/core pdfjs-dist@3`
+- **[React PDF Viewer](https://github.com/react-pdf-viewer/react-pdf-viewer)**: A PDF viewer for React applications. `npm i @react-pdf-viewer/core pdfjs-dist@3`
 
 ## Audio & Video
 
@@ -542,7 +541,7 @@ This README is the catalog. Add one line, and the website and the extension upda
 
 *Data visualization libraries for building interactive charts and graphs.*
 
-- **[Recharts](https://recharts.org/en-US)**: A composable charting library built on React components. `npm i recharts`
+- **[Recharts](https://recharts.github.io/)**: A composable charting library built on React components. `npm i recharts`
 - **[Victory](https://formidable.com/open-source/victory/)**: A collection of composable React components for building interactive data visualizations. `npm i victory`
 - **[Nivo](https://nivo.rocks/)**: Provides a rich set of data visualization components, built on top of D3 and React. `npm i @nivo/core`
 - **[Chart.js](https://www.chartjs.org)**: Simple yet flexible JavaScript charting for designers & developers. `npm i chart.js`
@@ -615,7 +614,7 @@ This README is the catalog. Add one line, and the website and the extension upda
 *Tools for documenting components and building living style guides.*
 
 - **[Storybook](https://storybook.js.org/)**: A tool for UI development that allows you to create and test components in isolation. `npm i -D storybook`
-- **[Docz](https://www.docz.site/)**: It makes it easy to write and publish beautiful interactive documentation for your code. `npm i -D docz`
+- **[Docz](https://github.com/doczjs/docz)**: It makes it easy to write and publish beautiful interactive documentation for your code. `npm i -D docz`
 - **[Docusaurus](https://docusaurus.io/)**: A project for building, deploying, and maintaining open source project websites easily. `npm i @docusaurus/core`
 - **[MDX](https://mdxjs.com/)**: A format that lets you seamlessly use JSX in your Markdown documents. `npm i @mdx-js/react`
 - **[Styleguidist](https://react-styleguidist.js.org/)**: Isolated React component development environment with a living style guide. `npm i -D react-styleguidist`
