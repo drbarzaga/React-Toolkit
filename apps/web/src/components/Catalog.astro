@@ -72,28 +72,31 @@ const families = groups.map((g) => ({
         <a class="star" href={REPO} target="_blank" rel="noopener" aria-label={`Star on GitHub${stars ? `, ${stars} stars` : ''}`}><span class="count num"><Fragment set:html={icon('star', 14)} />{stars ?? 'Star'}</span></a>
         <a class="btn" href={MARKETPLACE} target="_blank" rel="noopener" data-editors>Extension</a>
       </div>
-      <label class="search">
-        <Fragment set:html={icon('search', 19)} />
-        <span class="sr-only">Search resources</span>
-        <input id="search" type="search" placeholder={`Search ${totalResources} resources`} autocomplete="off" spellcheck="false" />
+      <div class="search" id="field" role="search">
+        <Fragment set:html={icon('search', 20)} />
+        <button class="scope" id="scope" hidden><span id="scope-name"></span><Fragment set:html={icon('x', 13)} /></button>
+        <input id="search" type="search" aria-label="Search resources" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder={`Search ${totalResources} resources`} />
+        <span class="found num" id="found" aria-hidden="true"><span></span><span class="unit"></span></span>
+        <button class="clear" id="clear" aria-label="Clear the search" hidden><Fragment set:html={icon('x', 16)} /></button>
         <kbd>/</kbd>
-      </label>
-      <label class="picker">
-        <span class="sr-only">Category</span>
-        <select id="picker">
-          <option value="all">All resources</option>
-          <option value="favorites">Your kit</option>
-          {newCount > 0 && <option value="new">New</option>}
-          {groups.map((g) => (
-            <optgroup label={g.name}>
-              {g.categories.map((c) => <option value={slug(c.name)}>{c.name}</option>)}
-            </optgroup>
-          ))}
-        </select>
-        <Fragment set:html={icon('chevron-down', 16)} />
-      </label>
+        <label class="picker">
+          <span class="sr-only">Category</span>
+          <Fragment set:html={icon('list-filter', 19)} />
+          <select id="picker">
+            <option value="all">All resources</option>
+            <option value="favorites">Your kit</option>
+            {newCount > 0 && <option value="new">New</option>}
+            {groups.map((g) => (
+              <optgroup label={g.name}>
+                {g.categories.map((c) => <option value={slug(c.name)}>{c.name}</option>)}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+      </div>
     </div>
     <p class="sr-only" id="status" role="status"></p>
+    <div class="facets" id="facets" role="group" aria-label="Narrow by category" hidden></div>
 
     <section class="kit-panel" id="kit-panel" aria-labelledby="kit-title" hidden>
       <h2 id="kit-title" tabindex="-1"></h2>
@@ -214,16 +217,41 @@ const families = groups.map((g) => ({
   .tools { position: sticky; top: 0; z-index: 3; padding: 22px 0 14px; background: var(--page); }
   .bar, .picker { display: none; }
   .search {
-    display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 14px 0 18px;
-    border-radius: 11px; background: var(--field); color: var(--ink-2); cursor: text;
+    display: flex; align-items: center; gap: 12px; height: 58px; padding: 0 12px 0 20px;
+    border: 1px solid #cfd7e6; border-radius: 16px; background: var(--page); color: var(--ink-2); cursor: text;
+    box-shadow: 0 10px 24px -16px rgb(20 35 107 / 0.4);
+    transition: border-color 0.2s, box-shadow 0.3s var(--ease);
   }
-  .search:focus-within { outline: 2px solid var(--button); outline-offset: 3px; }
-  .search input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: none; color: var(--ink); caret-color: var(--ink); font-size: 1.0625rem; }
+  .search > svg { flex: none; transition: color 0.2s; }
+  .search:hover { border-color: #aebbe6; }
+  .search:focus-within { border-color: var(--pick); box-shadow: inset 0 0 0 1px var(--pick), 0 16px 32px -18px rgb(36 71 216 / 0.6); }
+  .search:focus-within > svg { color: var(--pick); }
+  .search input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: none; color: var(--ink); caret-color: var(--pick); font-size: 1.125rem; letter-spacing: -0.005em; }
   .search input::placeholder { color: var(--ink-2); opacity: 1; }
-  .search input::selection { background: color-mix(in srgb, var(--ink-2) 35%, transparent); }
   .search input::-webkit-search-cancel-button { display: none; }
-  .search kbd { min-width: 24px; padding: 1px 7px; border: 1px solid color-mix(in srgb, var(--ink-2) 40%, transparent); border-radius: 6px; text-align: center; font: inherit; font-size: 0.8125rem; }
-  .search:focus-within kbd { visibility: hidden; }
+  /* A small key, like the ones of the keyboard */
+  .search kbd { display: grid; place-items: center; width: 28px; height: 26px; margin-bottom: 3px; border: 1px solid #aebbe6; border-radius: 7px; background: #fff; box-shadow: 0 3px 0 #aebbe6; color: #14236b; font: inherit; font-size: 0.875rem; font-weight: 600; }
+  .search:focus-within kbd, body.searching .search kbd { display: none; }
+  .scope { flex: none; display: flex; align-items: center; gap: 7px; max-width: 45%; height: 34px; margin-left: -2px; padding: 0 10px 0 12px; border-radius: 9px; background: #dfe6ff; color: #14236b; font-size: 0.9375rem; font-weight: 600; transition: background 0.15s; }
+  .scope span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .scope svg { flex: none; }
+  .scope:hover { background: #d0daff; }
+  .found { flex: none; font-size: 0.9375rem; }
+  .clear { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; transition: background 0.15s, color 0.15s; }
+  .clear:hover { background: var(--lift); color: var(--ink); }
+  .search button:focus-visible { outline-offset: 1px; }
+
+  .facets { display: flex; gap: 8px; margin: 0 -28px 24px; padding: 4px 28px; overflow-x: auto; scrollbar-width: none; }
+  .facets button { flex: none; display: flex; gap: 7px; padding: 6px 13px; border-radius: 9px; background: var(--lift); font-size: 0.875rem; font-weight: 500; transition: background 0.15s, color 0.15s; }
+  .facets button:hover { background: #dfe6ff; color: #14236b; }
+  .facets .num { color: var(--muted); }
+
+  /* While searching, one grid with the best matches first */
+  body.searching #list:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 28px 16px; padding-top: 6px; }
+  body.searching :is(.group, .cat):not([hidden]), body.searching .cat ul { display: contents; }
+  body.searching .cat h3 { display: none; }
+  body.mixed .row::after { content: attr(data-category); display: block; margin-top: 5px; font-size: 0.8125rem; font-weight: 500; color: var(--pick); }
+  ::highlight(match) { background: #d0daff; color: #14236b; }
 
   .hero { position: relative; display: flex; align-items: center; gap: 24px; height: 330px; margin-top: 22px; padding-left: 36px; border-radius: 20px; background: #14236b; color: #fff; overflow: hidden; }
   .hero > div { flex: none; width: 270px; }
@@ -242,7 +270,7 @@ const families = groups.map((g) => ({
   .plate h2 { font-size: 2rem; line-height: 1.1; font-weight: 700; letter-spacing: -0.025em; }
   .plate p { color: var(--muted); }
   body[data-view='shared'] .plate, body.searching .hero, body.searching .plate, body:not([data-view='all']) header.hero, body[data-view='new'] .plate, body[data-view='favorites'] .plate { display: none; }
-  body.searching .group + .group, body[data-view='favorites'] .group + .group, body[data-view='shared'] .group + .group, body[data-view='new'] .group + .group { margin-top: 34px; }
+  body[data-view='favorites'] .group + .group, body[data-view='shared'] .group + .group, body[data-view='new'] .group + .group { margin-top: 34px; }
 
   .cat + .cat { margin-top: 34px; }
   .cat h3 { display: flex; align-items: center; gap: 9px; margin: 10px 0 14px; font-size: 1.1875rem; font-weight: 600; letter-spacing: -0.01em; }
@@ -351,12 +379,18 @@ const families = groups.map((g) => ({
     .bar .star { min-height: 40px; margin: 0; padding: 0 2px; }
     .bar .count { background: none; }
     .bar .btn { min-height: 40px; padding: 0 14px; font-size: 0.875rem; }
-    .tools { grid-template-columns: minmax(0, 1fr) 136px; }
-    .search { min-width: 0; height: 48px; padding: 0 12px; gap: 9px; }
+    .search { grid-column: 1 / -1; min-width: 0; height: 52px; padding: 0 0 0 15px; gap: 10px; border-radius: 14px; }
+    .search input { font-size: 1.0625rem; }
+    .facets { margin: 0 -16px 16px; padding: 4px 16px; }
+    .found { font-size: 0.875rem; }
+    .unit { display: none; }
+    .clear { margin: 0 -8px; width: 40px; height: 44px; }
+    .scope { max-width: 38%; height: 36px; font-size: 0.875rem; }
+    body.searching #list:not([hidden]) { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 24px 12px; }
     .search kbd { display: none; }
-    .picker { position: relative; display: flex; align-items: center; }
-    .picker select { appearance: none; width: 100%; height: 48px; padding: 0 30px 0 13px; border: 0; border-radius: 11px; background: var(--recess); text-overflow: ellipsis; }
-    .picker svg { position: absolute; right: 10px; pointer-events: none; }
+    .picker { position: relative; flex: none; display: grid; place-items: center; width: 50px; height: 30px; border-left: 1px solid #cfd7e6; color: var(--pick); }
+    .picker select { position: absolute; inset: -10px 0; width: 100%; opacity: 0; cursor: pointer; font-size: 1rem; }
+    .picker:focus-within { border-radius: 8px; outline: 2px solid var(--pick); outline-offset: -2px; }
     .cat ul { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 22px 12px; }
     .row { scroll-margin-top: 140px; }
     .keep { top: 2px; right: 2px; width: 44px; height: 44px; }
@@ -587,6 +621,9 @@ const families = groups.map((g) => ({
   function apply() {
     const query = search.value.trim();
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    const facets: Facet[] = [];
+    // By the start of its words: "form" is Forms, not Popular Platforms
+    const named = (section: HTMLElement) => words.every((w) => ` ${section.dataset.name!.toLowerCase()}`.includes(` ${w}`));
     let visible = 0;
     for (const section of sections) {
       const wholeCategory = view === 'all' || view === 'favorites' || view === 'shared' || view === 'new' || section.dataset.cat === view || section.dataset.group === view;
@@ -604,23 +641,36 @@ const families = groups.map((g) => ({
       section.hidden = inSection === 0;
       section.querySelector('[data-count]')!.textContent = String(inSection);
       visible += inSection;
+      if (inSection) facets.push({ name: section.dataset.name!, view: section.dataset.cat!, count: inSection, named: named(section) });
     }
 
-    // Best matches first: by category, then by resource name, then by description
+    // Best matches first: names that start like the search, then the category, then names, then descriptions
+    const has = (text: string) => words.every((w) => text.toLowerCase().includes(w));
+    const rankRow = (row: HTMLElement) => {
+      if (!words.length) return 0;
+      const name = row.dataset.name!;
+      return name.toLowerCase().startsWith(query.toLowerCase()) ? 0 : has(name) ? 2 : 3;
+    };
     const rank = (section: HTMLElement) => {
       if (!words.length) return 0;
-      const has = (text: string) => words.every((w) => text.toLowerCase().includes(w));
-      if (has(section.getAttribute('data-name')!)) return 0;
-      return [...section.querySelectorAll('.row:not([hidden]) .name')].some((n) => has(n.textContent!)) ? 1 : 2;
+      const inRows = Math.min(...rowsOf.get(section)!.filter((r) => !r.hidden).map(rankRow));
+      return named(section) ? Math.min(1, inRows) : inRows;
     };
-    const ranks = new Map(sections.map((s) => [s, s.hidden ? 3 : rank(s)]));
+    for (const own of rowsOf.values()) {
+      const sorted = [...own].sort((a, b) => rankRow(a) - rankRow(b));
+      const ul = own[0].parentElement!;
+      if (sorted.some((row, i) => ul.children[i] !== row)) ul.append(...sorted);
+    }
+    const ranks = new Map(sections.map((s) => [s, s.hidden ? 9 : rank(s)]));
     const best = (g: HTMLElement) => Math.min(...sections.filter((s) => s.parentElement === g).map((s) => ranks.get(s)!));
     for (const g of familyGroups) {
       g.append(...sections.filter((s) => s.parentElement === g).sort((a, b) => ranks.get(a)! - ranks.get(b)!));
-      g.hidden = best(g) === 3;
+      g.hidden = best(g) === 9;
     }
     list.append(...[...familyGroups].sort((a, b) => best(a) - best(b)));
     document.body.classList.toggle('searching', words.length > 0);
+    document.body.classList.toggle('mixed', words.length > 0 && facets.length > 1);
+    syncField(words, visible, facets);
 
     for (const v of views) v.setAttribute('aria-pressed', String(v.dataset.view === view));
     picker.value = [...picker.options].some((o) => o.value === view) ? view : 'all';
@@ -652,6 +702,78 @@ const families = groups.map((g) => ({
     history.replaceState(null, '', next.size ? `?${next}` : location.pathname);
   }
 
+  // ── The field says where it searches and what it found ──
+  const rowsOf = new Map(sections.map((s) => [s, [...s.querySelectorAll<HTMLElement>('.row')]]));
+  const placeholder = search.placeholder;
+
+  type Facet = { name: string; view: string; count: number; named: boolean };
+  function syncField(words: string[], visible: number, facets: Facet[]) {
+    const scope = view === 'all' ? '' : view === 'favorites' ? 'Your kit' : view === 'shared' ? 'Shared kit'
+      : views.find((v) => v.dataset.view === view)!.querySelector('span')!.textContent!;
+    $('scope').hidden = !scope;
+    $('scope-name').textContent = scope;
+    $('scope').setAttribute('aria-label', `Searching in ${scope}. Search everywhere`);
+    search.placeholder = scope ? 'Search here' : placeholder;
+    $('clear').hidden = !search.value;
+    $('found').hidden = !words.length;
+    $('found').firstElementChild!.textContent = String(visible);
+    $('found').lastElementChild!.textContent = visible === 1 ? ' result' : ' results';
+    $('facets').hidden = !words.length || facets.length < 2;
+    $('facets').scrollLeft = 0;
+    $('facets').replaceChildren(...(words.length ? facets.sort((a, b) => Number(b.named) - Number(a.named) || b.count - a.count) : []).map((f) => {
+      const button = document.createElement('button');
+      const count = document.createElement('span');
+      count.className = 'num';
+      count.textContent = String(f.count);
+      button.append(f.name, count);
+      button.addEventListener('click', () => { setView(f.view); search.focus(); });
+      return button;
+    }));
+    markMatches(words);
+  }
+
+  /** Paints what matched without touching the page's elements */
+  function markMatches(words: string[]) {
+    if (!('highlights' in CSS)) return;
+    const ranges: Range[] = [];
+    for (const row of words.length ? rows : []) {
+      if (row.hidden) continue;
+      for (const el of row.querySelectorAll('.name, .desc')) {
+        const node = el.firstChild;
+        const text = node?.nodeValue?.toLowerCase() ?? '';
+        for (const w of words) {
+          if (w.length < 2) continue;
+          for (let at = text.indexOf(w); at >= 0; at = text.indexOf(w, at + w.length)) {
+            const range = new Range();
+            range.setStart(node!, at);
+            range.setEnd(node!, at + w.length);
+            ranges.push(range);
+          }
+        }
+      }
+    }
+    CSS.highlights.set('match', new Highlight(...ranges));
+  }
+
+  /** The field climbs over the keyboard when a search starts, instead of jumping */
+  function glide(change: () => void) {
+    const tools = document.querySelector<HTMLElement>('.tools')!;
+    const before = tools.getBoundingClientRect().top;
+    const idle = !document.body.classList.contains('searching');
+    change();
+    const distance = before - tools.getBoundingClientRect().top;
+    if (!idle || distance <= 0 || reduced.matches) return;
+    for (const el of [tools, $('facets'), list]) {
+      el.animate([{ transform: `translateY(${distance}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+    }
+  }
+
+  function clearSearch() {
+    search.value = '';
+    apply();
+    search.focus();
+  }
+
   function toResults() {
     if (window.scrollY > 0) window.scrollTo(0, 0);
   }
@@ -670,7 +792,14 @@ const families = groups.map((g) => ({
   search.addEventListener('input', () => {
     // There is nothing to find in an empty kit
     if (view === 'favorites' && !favorites.size) view = 'all';
-    apply(); toResults();
+    glide(() => { apply(); toResults(); });
+  });
+  $('clear').addEventListener('click', clearSearch);
+  $('scope').addEventListener('click', () => { setView('all'); search.focus(); });
+  $('field').addEventListener('mousedown', (e) => {
+    if ((e.target as Element).closest('input, button, .picker')) return;
+    e.preventDefault();
+    search.focus();
   });
   $('browse').addEventListener('click', () => { search.value = ''; setView('all'); });
 
@@ -734,8 +863,12 @@ const families = groups.map((g) => ({
       return;
     }
     if (e.key === 'Escape' && e.target === search) {
-      if (search.value) { search.value = ''; apply(); } else search.blur();
+      if (search.value) clearSearch(); else search.blur();
       return;
+    }
+    if (e.key === 'Backspace' && e.target === search && !search.value && view !== 'all') return setView('all');
+    if (e.key === 'Enter' && e.target === search && search.value.trim() && !e.isComposing) {
+      return list.querySelector<HTMLElement>('.row:not([hidden]) a')?.focus();
     }
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
     const links = [...list.querySelectorAll<HTMLAnchorElement>('.row:not([hidden]) a')];

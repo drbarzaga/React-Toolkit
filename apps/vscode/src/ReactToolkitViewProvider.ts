@@ -548,11 +548,14 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
   }
 
   private _searchField(): string {
-    return `<label class="search">
+    return `<div class="search" id="field" role="search">
       <i data-lucide="search"></i>
+      <button class="scope" id="scope" hidden><span id="scope-name"></span><i data-lucide="x"></i></button>
       <input type="text" id="search" placeholder="Search ${this._totalResources} resources" aria-label="Search resources" autocomplete="off" spellcheck="false">
       <span id="search-results" class="num" role="status"></span>
-    </label>`;
+      <button class="clear" id="clear" aria-label="Clear the search" title="Clear" hidden><i data-lucide="x"></i></button>
+      <kbd>/</kbd>
+    </div>`;
   }
 
   private _kit(): string {
@@ -585,7 +588,8 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
   <button class="keep icon-button" aria-label="Add ${r.name} to your kit" title="Add to your kit"><i data-lucide="x"></i></button>
 </li>`;
 
-    return `<div id="list">${this._groups
+    return `<div class="facets" id="facets" role="group" aria-label="Narrow by category" hidden></div>
+<div id="list">${this._groups
       .map(
         (g) => `<div class="group" data-name="${g.name ?? ""}">
   ${g.name ? `<h2 class="group-name">${g.name}<span>${g.total} resources</span></h2>` : ""}
