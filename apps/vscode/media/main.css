@@ -43,13 +43,36 @@ svg { display: block; flex: none; width: 16px; height: 16px; stroke-width: 1.75;
 /* Search */
 .tools { position: sticky; top: 0; z-index: 3; display: flex; gap: 4px; padding: 10px 12px; background: var(--page); }
 .search {
-  flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border-radius: 6px;
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 5px 0 11px; border-radius: 9px;
   color: var(--vscode-input-placeholderForeground); background: var(--vscode-input-background);
-  border: 1px solid var(--vscode-input-border, transparent); cursor: text;
+  border: 1px solid var(--vscode-input-border, transparent); cursor: text; transition: border-color 0.2s, box-shadow 0.2s;
 }
-.search:focus-within { border-color: var(--vscode-focusBorder); }
-.search input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: none; font: inherit; color: var(--vscode-input-foreground); }
+.search > svg { transition: color 0.2s; }
+.search:focus-within { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.search:focus-within > svg { color: var(--accent); }
+.search input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: none; font: inherit; color: var(--vscode-input-foreground); caret-color: var(--accent); }
 .search input::placeholder { color: var(--vscode-input-placeholderForeground); opacity: 1; }
+/* A small key, like the ones of the keyboard */
+.search kbd { flex: none; display: grid; place-items: center; width: 20px; height: 18px; margin: 0 4px 2px 0; border-radius: 5px; color: var(--navy); background: #fff; border: 1px solid #aebbe6; box-shadow: 0 2px 0 #aebbe6; font: inherit; font-size: 0.85em; font-weight: 600; }
+.search:focus-within kbd, .searching .search kbd { display: none; }
+.scope { flex: none; display: flex; align-items: center; gap: 5px; max-width: 50%; height: 22px; margin-left: -2px; padding: 0 6px 0 8px; border-radius: 6px; font-weight: 600; color: var(--text); background: var(--card); }
+.scope:hover { background: var(--card-hover); }
+.scope span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scope svg { width: 11px; height: 11px; }
+.clear { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; }
+.clear svg { width: 14px; height: 14px; }
+.clear:hover { color: var(--text); background: var(--vscode-toolbar-hoverBackground); }
+.vscode-high-contrast .scope, .vscode-high-contrast-light .scope { border: 1px solid var(--edge); }
+
+.facets { display: flex; gap: 6px; padding: 2px 12px 12px; overflow-x: auto; scrollbar-width: none; }
+.facets::-webkit-scrollbar { display: none; }
+.facets button { flex: none; display: flex; gap: 6px; padding: 4px 10px; border-radius: 7px; background: var(--recess); border: 1px solid var(--vscode-contrastBorder, transparent); }
+.facets button:hover { background: var(--card); }
+.facets button:focus-visible { outline-offset: -1px; }
+::highlight(match) { color: var(--text); background: color-mix(in srgb, #2f56f2 40%, transparent); }
+.vscode-light ::highlight(match) { color: #14236b; background: #d0daff; }
+.sidebar.searching :is(.news, #kit-actions, .group-name) { display: none; }
+.sidebar.searching .group { padding-bottom: 0; }
 .icon-button { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 6px; color: var(--muted); }
 .icon-button:hover { color: var(--text); background: var(--vscode-toolbar-hoverBackground); }
 .button {
@@ -170,7 +193,6 @@ body.vscode-light .ready { color: var(--navy); }
 .sidebar .news { display: flex; align-items: center; margin: 2px 12px 8px; border-radius: 7px; border: 1px solid var(--vscode-panel-border, var(--edge)); }
 #show-new { flex: 1; padding: 7px 0 7px 12px; font-weight: 600; }
 #show-new:hover { text-decoration: underline; }
-#leave-new { margin: 4px 12px 8px; }
 
 .sidebar .tray { padding: 4px 12px 14px; }
 .sidebar .tray h2 { margin: 0 -6px 6px; }
@@ -244,8 +266,13 @@ body.vscode-light .ready { color: var(--navy); }
 
 .panel main { min-width: 0; padding: 0 20px 100px; }
 .panel .tools { padding: 14px 0 10px; }
-.panel .search { height: 38px; padding: 0 13px; border-radius: 8px; }
-.panel .icon-button { height: 38px; }
+.panel .search { height: 46px; gap: 10px; padding: 0 9px 0 15px; border-radius: 13px; font-size: 1.1em; }
+.panel .search kbd { width: 24px; height: 22px; margin-bottom: 3px; border-radius: 6px; box-shadow: 0 3px 0 #aebbe6; }
+.panel .scope { height: 28px; gap: 6px; padding: 0 8px 0 10px; border-radius: 8px; font-size: 0.92em; }
+.panel .clear { width: 28px; height: 28px; }
+.panel .tools > .icon-button { width: 46px; height: 46px; border-radius: 13px; }
+.panel .facets { margin: 0 -20px 14px; padding: 4px 20px; }
+.panel .facets button { padding: 5px 12px; border-radius: 8px; }
 .panel .group-name { display: flex; align-items: baseline; gap: 10px; margin: 10px 0 14px; font-size: 1.9em; line-height: 1.1; font-weight: 700; letter-spacing: -0.025em; }
 .panel .group-name span { font-size: 0.52em; font-weight: 400; letter-spacing: 0; color: var(--muted); }
 .panel .group + .group { margin-top: 28px; }
@@ -254,6 +281,11 @@ body.vscode-light .ready { color: var(--navy); }
 .panel .category-toggle { display: flex; align-items: baseline; gap: 8px; margin: 10px 0 12px; font-size: 1.15em; font-weight: 600; cursor: default; pointer-events: none; }
 .panel .category-toggle .num { font-size: 0.85em; font-weight: 400; }
 .panel .resources { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 20px 14px; padding-bottom: 24px; }
+/* While searching, one grid with the best matches first */
+.panel.searching #list:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 22px 14px; padding-top: 4px; }
+.panel.searching :is(.group, .category):not([hidden]), .panel.searching .resources { display: contents; }
+.panel.searching :is(.group-name, .category h3) { display: none; }
+.panel.mixed .row::after { content: attr(data-category); display: block; margin-top: 4px; font-size: 0.92em; color: var(--accent); }
 .panel .row > a { display: block; border-radius: 11px; }
 .panel .well { height: 108px; margin-bottom: 9px; border-radius: 11px; }
 .panel .well .tile { width: 64px; height: 64px; border-radius: 13px; }

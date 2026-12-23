@@ -15,23 +15,31 @@
     const categories = [...document.querySelectorAll('.category')];
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
+    const rowsOf = new Map(categories.map(category => [category, [...category.querySelectorAll('.row')]]));
+    const groups = [...document.querySelectorAll('.group')];
+    const placeholder = search.placeholder;
+
     let view = 'all'; // all | kit | new | group:<name> | category:<name>
     let favorites = [];
     let expanded = new Set();
     let moving = null;
 
     // ── Filters ──
+    /** By the start of its words: "form" is Forms, not Popular Platforms */
+    const named = (category, words) => words.every(word => ` ${category.dataset.name.toLowerCase()}`.includes(` ${word}`));
+
     function apply() {
         const words = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
         const filtering = words.length > 0 || view !== 'all';
         const kept = new Set(favorites);
+        const facets = [];
         let visible = 0;
 
         for (const category of categories) {
             const group = category.closest('.group').dataset.name;
             const inView = !/^(category|group):/.test(view) || view === `category:${category.dataset.name}` || view === `group:${group}`;
             let count = 0;
-            for (const row of category.querySelectorAll('.row')) {
+            for (const row of rowsOf.get(category)) {
                 const show = inView &&
                     (view !== 'kit' || kept.has(row.dataset.id)) &&
                     (view !== 'new' || row.classList.contains('is-new')) &&
@@ -40,15 +48,20 @@
                 if (show) { count++; }
             }
             visible += count;
+            if (count) { facets.push({ name: category.dataset.name, count, named: named(category, words) }); }
             category.hidden = count === 0;
             category.querySelector('[data-count]').textContent = count;
             const open = isPanel || filtering || expanded.has(category.dataset.name);
             category.classList.toggle('open', open);
             category.querySelector('.category-toggle').setAttribute('aria-expanded', String(open));
         }
-        for (const group of document.querySelectorAll('.group')) {
+        for (const group of groups) {
             group.hidden = !group.querySelector('.category:not([hidden])');
         }
+        sortByMatch(words);
+        syncField(words, visible, facets);
+        document.body.classList.toggle('searching', words.length > 0);
+        document.body.classList.toggle('mixed', words.length > 0 && facets.length > 1);
 
         document.body.classList.toggle('filtering', filtering);
         document.body.classList.toggle('kit-view', view === 'kit');
@@ -65,13 +78,95 @@
         $('no-kit').hidden = !noKit;
         $('kit-panel')?.toggleAttribute('hidden', view !== 'kit' || noKit);
         $('kit-filter')?.setAttribute('aria-pressed', String(view === 'kit'));
-        $('search-results').textContent = words.length ? visible : '';
         $('list').hidden = visible === 0;
         $('empty').hidden = visible > 0 || noKit;
         if (visible === 0) {
             $('empty-title').textContent = `Nothing matches “${search.value.trim()}”`;
             $('empty-text').textContent = view === 'all' ? 'Try a broader word.' : 'You are searching inside one section. Try all resources.';
         }
+    }
+
+    /** Best matches first: names that start like the search, then the category, then names, then descriptions */
+    function sortByMatch(words) {
+        const query = search.value.trim().toLowerCase();
+        const has = text => words.every(word => text.toLowerCase().includes(word));
+        const rankRow = row => !words.length ? 0 : row.dataset.name.toLowerCase().startsWith(query) ? 0 : has(row.dataset.name) ? 2 : 3;
+        const place = (parent, items, rank) => {
+            const sorted = [...items].sort((a, b) => rank(a) - rank(b));
+            if (sorted.some((item, i) => parent.children[parent.children.length - sorted.length + i] !== item)) { parent.append(...sorted); }
+        };
+        const ranks = new Map();
+        for (const [category, own] of rowsOf) {
+            place(own[0].parentElement, own, rankRow);
+            const inRows = Math.min(9, ...own.filter(row => !row.hidden).map(rankRow));
+            ranks.set(category, !words.length ? 0 : named(category, words) ? Math.min(1, inRows) : inRows);
+        }
+        const inGroup = group => categories.filter(category => category.parentElement === group);
+        for (const group of groups) { place(group, inGroup(group), category => ranks.get(category)); }
+        place($('list'), groups, group => Math.min(...inGroup(group).map(category => ranks.get(category))));
+    }
+
+    /** The field says where it searches and what it found */
+    function syncField(words, visible, facets) {
+        const scope = view === 'all' ? '' : view === 'kit' ? 'Your kit' : view === 'new' ? 'New' : view.slice(view.indexOf(':') + 1);
+        $('scope').hidden = !scope;
+        $('scope-name').textContent = scope;
+        $('scope').setAttribute('aria-label', `Searching in ${scope}. Search everywhere`);
+        search.placeholder = scope ? 'Search here' : placeholder;
+        $('clear').hidden = !search.value;
+        $('search-results').textContent = words.length ? isPanel ? `${visible} ${visible === 1 ? 'result' : 'results'}` : visible : '';
+        $('facets').hidden = !words.length || facets.length < 2;
+        $('facets').scrollLeft = 0;
+        $('facets').replaceChildren(...(words.length ? facets.sort((a, b) => b.named - a.named || b.count - a.count) : []).map(({ name, count }) => {
+            const button = document.createElement('button');
+            const number = document.createElement('span');
+            number.className = 'num';
+            number.textContent = count;
+            button.append(name, number);
+            button.addEventListener('click', () => { setView(`category:${name}`); search.focus(); });
+            return button;
+        }));
+        markMatches(words);
+    }
+
+    /** Paints what matched without touching the page's elements */
+    function markMatches(words) {
+        if (!('highlights' in CSS)) { return; }
+        const ranges = [];
+        for (const row of words.length ? rows : []) {
+            if (row.hidden) { continue; }
+            for (const { firstChild: node } of row.querySelectorAll('.name, .desc')) {
+                const text = node?.nodeValue?.toLowerCase() ?? '';
+                for (const word of words.filter(w => w.length > 1)) {
+                    for (let at = text.indexOf(word); at >= 0; at = text.indexOf(word, at + word.length)) {
+                        const range = new Range();
+                        range.setStart(node, at);
+                        range.setEnd(node, at + word.length);
+                        ranges.push(range);
+                    }
+                }
+            }
+        }
+        CSS.highlights.set('match', new Highlight(...ranges));
+    }
+
+    /** The field climbs over the keyboard when a search starts, instead of jumping */
+    function glide(change) {
+        const tools = document.querySelector('.tools');
+        const before = tools.getBoundingClientRect().top;
+        const idle = !document.body.classList.contains('searching');
+        change();
+        const distance = before - tools.getBoundingClientRect().top;
+        if (!idle || distance <= 0 || reduced.matches) { return; }
+        for (const el of [tools, $('facets'), $('list')]) {
+            el.animate([{ transform: `translateY(${distance}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+        }
+    }
+
+    function clearSearch() {
+        search.value = '';
+        apply();
+        search.focus();
     }
 
     function setView(next) {
@@ -88,8 +183,20 @@
     search.addEventListener('input', () => {
         // There is nothing to find in an empty kit
         if (view === 'kit' && !kit.children.length) { view = 'all'; }
-        apply();
-        window.scrollTo(0, 0);
+        glide(() => {
+            apply();
+            window.scrollTo(0, 0);
+        });
+    });
+    $('clear').addEventListener('click', clearSearch);
+    $('scope').addEventListener('click', () => {
+        setView('all');
+        search.focus();
+    });
+    $('field').addEventListener('mousedown', event => {
+        if (event.target.closest('input, button')) { return; }
+        event.preventDefault();
+        search.focus();
     });
     $('reset').addEventListener('click', () => {
         search.value = '';
@@ -314,11 +421,6 @@
         search.value = '';
         setView('new');
         dismissNews();
-        $('list').insertAdjacentHTML('beforebegin', '<button id="leave-new" class="button">Show all resources</button>');
-        $('leave-new').addEventListener('click', () => {
-            $('leave-new').remove();
-            setView('all');
-        });
     });
     for (const button of document.querySelectorAll('[data-action]')) {
         button.addEventListener('click', () => vscode.postMessage({ command: button.dataset.action }));
@@ -335,8 +437,15 @@
             return;
         }
         if (event.key === 'Escape' && event.target === search && search.value) {
-            search.value = '';
-            apply();
+            clearSearch();
+            return;
+        }
+        if (event.key === 'Backspace' && event.target === search && !search.value && view !== 'all') {
+            setView('all');
+            return;
+        }
+        if (event.key === 'Enter' && event.target === search && search.value.trim() && !event.isComposing) {
+            document.querySelector('.category.open .row:not([hidden]) > a')?.focus();
             return;
         }
         if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') { return; }
