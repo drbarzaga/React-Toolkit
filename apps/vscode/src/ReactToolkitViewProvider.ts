@@ -1,8 +1,9 @@
 import * as vscode from "vscode";
-import { installCommand, loadCatalog, loadShared, pickResources, unescapeHtml, type Category, type Kit, type PackageManager, type Resource } from "./resources";
+import { findClashes, installCommand, loadCatalog, loadShared, pickResources, unescapeHtml, type Category, type Kit, type PackageManager, type Resource } from "./resources";
 
 const MARK = `<svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v1c0 1 2 1 2 2S3 6 3 7s2 1 2 2-2 1-2 2 2 1 2 2"/><path d="M18 6h.01"/><path d="M6 18h.01"/><path d="M20.83 8.83a4 4 0 0 0-5.66-5.66l-12 12a4 4 0 1 0 5.66 5.66Z"/><path d="M18 11.66V22a4 4 0 0 0 4-4V6"/></svg>`;
 const GITHUB = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>`;
+const CLASH = `<div class="clash" id="clash" role="status" hidden><i data-lucide="triangle-alert"></i><div><p>This kit may not install</p><ul></ul></div></div>`;
 
 export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
   public static readonly viewType = "react-toolkit";
@@ -93,23 +94,28 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
       return;
     }
 
-    const installed = new Set<string>();
-    try {
-      const bytes = await vscode.workspace.fs.readFile(vscode.Uri.joinPath(folder.uri, "package.json"));
-      const manifest = JSON.parse(new TextDecoder().decode(bytes));
-      for (const name of Object.keys({ ...manifest.dependencies, ...manifest.devDependencies })) {
-        installed.add(name);
-      }
-    } catch {
+    const project = await this._dependencies(folder);
+    if (!project) {
       vscode.window.showWarningMessage(`${folder.name} has no readable package.json. Create your project first, then install your kit.`);
       return;
     }
 
     const kit = this._kitResources;
+    const clashes = findClashes(kit, project);
+    if (clashes.length > 0) {
+      const answer = await vscode.window.showWarningMessage(
+        "Your kit may not install in this project",
+        { modal: true, detail: clashes.join("\n") },
+        "Continue Anyway",
+      );
+      if (!answer) {
+        return;
+      }
+    }
     const command = installCommand(
       kit,
       await this._packageManager(folder),
-      installed,
+      new Set(Object.keys(project)),
       process.platform === "win32" ? "; " : " && ", // Windows PowerShell has no &&
     );
     if (!command) {
@@ -137,6 +143,31 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
     }
   }
 
+  /** Dependencies in the package.json of a project, with their versions. */
+  private async _dependencies(folder: vscode.WorkspaceFolder): Promise<Record<string, string> | undefined> {
+    try {
+      const bytes = await vscode.workspace.fs.readFile(vscode.Uri.joinPath(folder.uri, "package.json"));
+      const manifest = JSON.parse(new TextDecoder().decode(bytes));
+      return { ...manifest.devDependencies, ...manifest.dependencies };
+    } catch {
+      return undefined;
+    }
+  }
+
+  /** Shows the kit in the sidebar and the panel, and then what does not install together. */
+  private async _showFavorites(): Promise<void> {
+    const favorites = this._context.globalState.get<string[]>(ReactToolkitViewProvider.STATE_KEY_FAVORITES, []);
+    const post = (message: object) => {
+      this._view?.webview.postMessage(message);
+      this._panel?.webview.postMessage(message);
+    };
+    post({ command: "setFavorites", favorites });
+    // With several folders open, the one to install in is not known yet
+    const folders = vscode.workspace.workspaceFolders ?? [];
+    const project = folders.length === 1 ? await this._dependencies(folders[0]) : undefined;
+    post({ command: "setClashes", clashes: findClashes(this._kitResources, project ?? {}) });
+  }
+
   private async _packageManager(folder: vscode.WorkspaceFolder): Promise<PackageManager> {
     const lockfiles: [string, PackageManager][] = [
       ["pnpm-lock.yaml", "pnpm"],
@@ -160,8 +191,7 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
     const kit = this._kits[index]?.resources.map((r) => unescapeHtml(r.id)) ?? [];
     const favorites = [...new Set([...saved, ...kit.reverse()])];
     await this._context.globalState.update(key, favorites);
-    this._view?.webview.postMessage({ command: "setFavorites", favorites });
-    this._panel?.webview.postMessage({ command: "setFavorites", favorites });
+    await this._showFavorites();
   }
 
   private async _copyKit(): Promise<void> {
@@ -257,14 +287,7 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
           break;
         }
         case "getFavorites": {
-          const favorites = this._context.globalState.get<string[]>(
-            ReactToolkitViewProvider.STATE_KEY_FAVORITES,
-            [],
-          );
-          webviewView.webview.postMessage({
-            command: "setFavorites",
-            favorites,
-          });
+          await this._showFavorites();
           break;
         }
         case "dismissNew": {
@@ -298,14 +321,7 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
             ReactToolkitViewProvider.STATE_KEY_FAVORITES,
             favorites,
           );
-          webviewView.webview.postMessage({
-            command: "setFavorites",
-            favorites,
-          });
-          this._panel?.webview.postMessage({
-            command: "setFavorites",
-            favorites,
-          });
+          await this._showFavorites();
           break;
         }
         case "openPanel": {
@@ -376,14 +392,7 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
           break;
         }
         case "getFavorites": {
-          const favorites = this._context.globalState.get<string[]>(
-            ReactToolkitViewProvider.STATE_KEY_FAVORITES,
-            [],
-          );
-          this._panel?.webview.postMessage({
-            command: "setFavorites",
-            favorites,
-          });
+          await this._showFavorites();
           break;
         }
         case "addKit": {
@@ -406,14 +415,7 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
             ReactToolkitViewProvider.STATE_KEY_FAVORITES,
             favorites,
           );
-          this._panel?.webview.postMessage({
-            command: "setFavorites",
-            favorites,
-          });
-          this._view?.webview.postMessage({
-            command: "setFavorites",
-            favorites,
-          });
+          await this._showFavorites();
           break;
         }
         case "dismissNew": {
@@ -482,6 +484,7 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
         <section class="kit-panel" id="kit-panel" aria-labelledby="kit-panel-title" hidden>
           <h2 id="kit-panel-title">Your kit</h2>
           <p>Installs with the package manager of your project, and skips what it already has.</p>
+          ${CLASH}
           <div class="actions">
             <button data-action="installKit" title="Write the install command in a terminal of your project">Install in project</button>
             <button data-action="copyKit" class="quiet" title="Copy your kit as text for an AI assistant">Copy for an AI assistant</button>
@@ -524,6 +527,7 @@ export class ReactToolkitViewProvider implements vscode.WebviewViewProvider {
       <section class="tray" aria-label="Your kit">
         <h2><button id="kit-filter" aria-pressed="false" title="Show only your kit">Your kit <span class="num" data-kit-count>0</span></button></h2>
         ${this._kit()}
+        ${CLASH}
       </section>
       <main>${this._catalog()}</main>
       ${this._links()}`,

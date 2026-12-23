@@ -1,5 +1,5 @@
 ---
-import { categories, groups, kits, slug, totalResources } from '../lib/catalog';
+import { categories, groups, kits, latestReact, slug, totalResources } from '../lib/catalog';
 import Keyboard from './Keyboard.astro';
 import '../styles/shared.css';
 import mark from '../../public/toolkit-icon.svg?raw';
@@ -98,7 +98,7 @@ const families = groups.map((g) => ({
     <p class="sr-only" id="status" role="status"></p>
     <div class="facets" id="facets" role="group" aria-label="Narrow by category" hidden></div>
 
-    <section class="kit-panel" id="kit-panel" aria-labelledby="kit-title" hidden>
+    <section class="kit-panel" id="kit-panel" data-react={latestReact} aria-labelledby="kit-title" hidden>
       <h2 id="kit-title" tabindex="-1"></h2>
       <div class="command" id="command">
         <div class="managers" role="group" aria-label="Package manager">
@@ -107,6 +107,11 @@ const families = groups.map((g) => ({
         <code id="command-text"></code>
         <button class="copy" id="copy-command">Copy</button>
       </div>
+      <div class="clash" id="clash" role="status" hidden>
+        <Fragment set:html={icon('triangle-alert', 20)} />
+        <div><p>This kit may not install</p><ul></ul></div>
+      </div>
+      <p id="kit-needs" hidden></p>
       <p id="kit-note"></p>
       <p id="thanks" hidden>Copied. If it saved you time, <a href={REPO} target="_blank" rel="noopener">star React Toolkit on GitHub</a>.</p>
       <div class="actions">
@@ -136,6 +141,7 @@ const families = groups.map((g) => ({
                 data-legacy-id={r.legacyId}
                 data-key={r.key}
                 data-npm={r.npm}
+                data-peers={r.peers && JSON.stringify(r.peers)}
                 data-new={r.isNew ? '' : undefined}
                 data-text={`${r.name} ${r.description} ${c.name}`.toLowerCase()}
               >
@@ -309,6 +315,8 @@ const families = groups.map((g) => ({
   #kit li:hover button, #kit button:focus-visible { opacity: 1; }
   #dock-install { background: #fff; color: #14236b; }
   #dock-install:hover { background: #dfe6ff; }
+  .clashes #dock-install { background: #ffedc2; color: #3d2a00; }
+  .clashes #dock-install:hover { background: #ffe3a1; }
   body[data-view='favorites'] #dock-install, body[data-view='shared'] #dock-install { display: none; }
 
   .kit-panel { margin: 8px 0 34px; padding: 26px 28px 28px; border-radius: 20px; background: var(--pick); color: var(--on-pick); }
@@ -323,7 +331,11 @@ const families = groups.map((g) => ({
   .command code { max-height: 9em; overflow-y: auto; font: 0.9375rem/1.6 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; overflow-wrap: anywhere; user-select: all; }
   .copy { align-self: end; min-width: 92px; height: 42px; padding: 0 18px; border-radius: 10px; background: #fff; color: #14236b; font-weight: 600; }
   .copy:hover { background: #dfe6ff; }
-  #kit-note { margin-top: 12px; color: #dfe6ff; }
+  #kit-note, #kit-needs { margin-top: 12px; color: #dfe6ff; }
+  .clash { display: flex; gap: 12px; margin-top: 14px; padding: 14px 18px; border-radius: 14px; background: #ffedc2; color: #3d2a00; }
+  .clash svg { flex: none; margin-top: 1px; color: #8a5a00; }
+  .clash p { font-weight: 600; }
+  .clash li + li { margin-top: 4px; }
   #thanks { margin-top: 12px; font-weight: 600; }
   #kit-note a, #thanks a { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
   .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
@@ -407,6 +419,8 @@ const families = groups.map((g) => ({
 </style>
 
 <script>
+  import { checkKit } from '../../../../catalog/peers.mjs';
+
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const search = $<HTMLInputElement>('search');
   const picker = $<HTMLSelectElement>('picker');
@@ -519,6 +533,17 @@ const families = groups.map((g) => ({
       .join(' && ');
   }
 
+  /** npm refuses to install libraries that ask for different versions of the same package */
+  function syncClashes(all: HTMLElement[]) {
+    const items = all.filter((r) => r.dataset.npm).map(({ dataset }) => ({ name: dataset.name!, npm: dataset.npm, peers: JSON.parse(dataset.peers ?? '{}') }));
+    const { clashes, needs } = checkKit(items, { latest: $('kit-panel').dataset.react });
+    $('clash').hidden = !clashes.length;
+    $('clash').querySelector('ul')!.replaceChildren(...clashes.map((text) => Object.assign(document.createElement('li'), { textContent: text })));
+    $('kit-needs').hidden = !needs.length;
+    $('kit-needs').textContent = needs.join(' ');
+    return clashes.length > 0;
+  }
+
   function syncCommand() {
     const all = kitRows();
     const links = all.filter((r) => !r.dataset.npm);
@@ -529,6 +554,9 @@ const families = groups.map((g) => ({
     $('command').hidden = !command;
     $('command-text').textContent = command;
     $('dock-install').hidden = !command;
+    const clash = syncClashes(all);
+    $('dock').classList.toggle('clashes', clash);
+    $('dock-install').textContent = $('dock-install').dataset.label = clash ? 'Check your kit' : 'Copy install command';
     $('kit-note').hidden = links.length === 0;
     $('kit-note').replaceChildren(
       command ? 'Not in the command, set up from their own site: ' : 'Nothing here installs from npm. Visit each site: ',
@@ -568,7 +596,11 @@ const families = groups.map((g) => ({
     });
   }
   $('copy-command').addEventListener('click', (e) => copy(e.currentTarget as HTMLElement, installCommand()));
-  $('dock-install').addEventListener('click', (e) => copy(e.currentTarget as HTMLElement, installCommand()));
+  $('dock-install').addEventListener('click', (e) => {
+    if (!$('dock').classList.contains('clashes')) return copy(e.currentTarget as HTMLElement, installCommand());
+    setView('favorites');
+    $('kit-title').focus({ preventScroll: true });
+  });
   $('share-kit').addEventListener('click', (e) =>
     copy(e.currentTarget as HTMLElement, `${location.origin}/?kit=${kitRows().map((r) => r.dataset.key).join('.')}`));
   $('copy-ai').addEventListener('click', (e) => {

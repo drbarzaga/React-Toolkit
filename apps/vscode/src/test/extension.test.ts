@@ -1,7 +1,7 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
 import { ReactToolkitViewProvider } from "../ReactToolkitViewProvider";
-import { escapeCatalog, installCommand, loadCatalog, loadShared, pickResources, type Category } from "../resources";
+import { escapeCatalog, findClashes, installCommand, loadCatalog, loadShared, pickResources, type Category } from "../resources";
 
 suite("ReactToolkit", () => {
   const extension = vscode.extensions.getExtension("drbarzaga.reacttoolkit")!;
@@ -97,5 +97,13 @@ suite("ReactToolkit", () => {
     await extension.activate();
     await vscode.commands.executeCommand("react-toolkit.showResources");
     await vscode.commands.executeCommand("react-toolkit.openPanel");
+  });
+
+  test("warns about what npm would refuse, unless the project already has it", () => {
+    const router = { id: "r", name: "React Router", description: "", url: "r", npm: "react-router", peers: { react: ">=19.2.7" } };
+    assert.deepStrictEqual(findClashes([router], {}), []);
+    assert.deepStrictEqual(findClashes([router], { react: "^19.2.7" }), []);
+    assert.deepStrictEqual(findClashes([router], { react: "^18.0.0" }), ["React Router needs React 19.2.7 or newer, but your project has React 18."]);
+    assert.deepStrictEqual(findClashes([router], { react: "^18.0.0", "react-router": "^6.0.0" }), []);
   });
 });

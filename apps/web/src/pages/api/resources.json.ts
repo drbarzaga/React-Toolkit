@@ -20,6 +20,7 @@ export const GET: APIRoute = () =>
         logo_url: new URL(r.logo, SITE).href,
         logo_is_light: r.logoIsLight,
         npm: r.npm,
+        peers: r.peers,
         is_new: r.isNew,
       })),
     }))

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import data from '../catalog.json';
 import npm from '../npm.json';
-import { mainPackage, parseKits } from '../../../../catalog/parse.mjs';
+import { mainPackage, packageNames, parseKits } from '../../../../catalog/parse.mjs';
 
 export interface Resource {
   id: string;
@@ -19,6 +19,8 @@ export interface Resource {
   /** npm packages, starting with "-D " for dev dependencies */
   npm?: string;
   isNew: boolean;
+  /** Versions it needs of other packages, and those of its own packages that others may need */
+  peers?: Record<string, string>;
 }
 
 export interface Category {
@@ -31,7 +33,28 @@ export interface Category {
   resources: Resource[];
 }
 
-export const categories = data as Category[];
+type Published = { version?: string; peers?: Record<string, string> };
+const published = npm as Record<string, Published>;
+export const latestReact = published.react?.version;
+
+/** Two libraries clash over a package when both have something to say about it, so its own versions count only if another asks for them */
+const askedFor = new Set(Object.values(published).flatMap((p) => Object.keys(p.peers ?? {})));
+function peersOf(spec: string): Record<string, string> | undefined {
+  const peers: Record<string, string> = {};
+  const own = packageNames(spec);
+  for (const name of [...own].reverse()) Object.assign(peers, published[name]?.peers);
+  for (const [i, spec_] of spec.replace(/^-D /, '').split(' ').entries()) {
+    const version = spec_.match(/.@(.*)$/)?.[1] ?? published[own[i]]?.version;
+    delete peers[own[i]];
+    if (version && askedFor.has(own[i])) peers[own[i]] = version;
+  }
+  return Object.keys(peers).length ? peers : undefined;
+}
+
+export const categories = (data as Category[]).map((c) => ({
+  ...c,
+  resources: c.resources.map((r) => ({ ...r, peers: r.npm ? peersOf(r.npm) : undefined })),
+}));
 export const totalResources = categories.reduce((n, c) => n + c.resources.length, 0);
 
 /** The ready-made kits of the README */

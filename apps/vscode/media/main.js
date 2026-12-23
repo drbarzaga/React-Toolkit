@@ -406,6 +406,9 @@
             apply();
             if (moving) { travel(moving); }
             moving = null;
+        } else if (data.command === 'setClashes') {
+            $('clash').hidden = data.clashes.length === 0;
+            $('clash').querySelector('ul').replaceChildren(...data.clashes.map(text => Object.assign(document.createElement('li'), { textContent: text })));
         }
     });
     if (!isPanel) { vscode.postMessage({ command: 'getState' }); }

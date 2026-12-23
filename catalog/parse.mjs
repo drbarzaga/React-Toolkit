@@ -99,6 +99,9 @@ export const isNpmSpec = (spec) =>
 /** The package that stands for a resource: the first one it installs. */
 export const mainPackage = (spec) => spec.replace(/^-D /, "").split(" ")[0].replace(/(.)@.*$/, "$1");
 
+/** Every package that a resource installs, without the version it may pin. */
+export const packageNames = (spec) => spec.replace(/^-D /, "").split(" ").map((name) => name.replace(/(.)@.*$/, "$1"));
+
 /** Short, stable key of a resource, for the links that share a kit (/?kit=key.key). Changing it breaks shared links. */
 export const shortKey = (url) => {
   let hash = 0x811c9dc5;
