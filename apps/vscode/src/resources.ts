@@ -1,4 +1,5 @@
 import * as vscode from "vscode";
+import { checkKit } from "../media/peers.js";
 
 export interface Resource {
   id: string;
@@ -12,6 +13,8 @@ export interface Resource {
   /** npm packages, starting with "-D " for dev dependencies */
   npm?: string;
   isNew?: boolean;
+  /** Versions it needs of other packages. Missing in the bundled catalog */
+  peers?: Record<string, string>;
 }
 
 export interface Category {
@@ -59,6 +62,7 @@ async function fetchCatalog(): Promise<Category[]> {
       logo: r.logo_url,
       logoIsLight: r.logo_is_light,
       npm: r.npm,
+      peers: r.peers,
       isNew: r.is_new,
     })),
   }));
@@ -153,6 +157,12 @@ export function installCommand(resources: Resource[], manager: PackageManager, i
   return [main.size && `${add} ${[...main].join(" ")}`, dev.size && `${add} ${flag} ${[...dev].join(" ")}`]
     .filter(Boolean)
     .join(separator);
+}
+
+/** What npm would refuse to install: libraries that ask for different versions of the same package, or of one in the project. */
+export function findClashes(resources: Resource[], project: Record<string, string>): string[] {
+  const isMissing = (name: string) => name !== "-D" && !(name.replace(/(.)@.*$/, "$1") in project);
+  return checkKit(resources.filter((r) => r.npm?.split(" ").some(isMissing)), { project }).clashes;
 }
 
 function escapeHtml(value: string): string {

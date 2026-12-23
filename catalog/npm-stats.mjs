@@ -1,6 +1,7 @@
-// node catalog/npm-stats.mjs <out.json>   figures from npm for the main package of every resource
+// node catalog/npm-stats.mjs <out.json>   figures from npm for the main package of every resource,
+// and the version and peer dependencies of every package a kit can install
 import { readFileSync, writeFileSync } from "node:fs";
-import { mainPackage, parseReadme } from "./parse.mjs";
+import { mainPackage, packageNames, parseReadme } from "./parse.mjs";
 
 const LIVE = "https://reacttoolkit.vercel.app/api/npm.json";
 const HOUR = 3600_000;
@@ -11,6 +12,8 @@ const PATIENCE = 60_000;
 const out = process.argv[2];
 const { categories } = parseReadme(readFileSync(new URL("../README.md", import.meta.url), "utf8"));
 const names = [...new Set(categories.flatMap((c) => c.resources.flatMap((r) => (r.npm ? mainPackage(r.npm) : []))))];
+// React is not installed by any resource, but the kits need to know its current version
+const packagesToRead = [...new Set(["react", ...names, ...categories.flatMap((c) => c.resources.flatMap((r) => (r.npm ? packageNames(r.npm) : [])))])];
 const age = (p) => Date.now() - Date.parse(p?.checkedAt ?? 0);
 const complete = (p) => Boolean(p?.weekly && p.released);
 
@@ -27,7 +30,7 @@ try {
 } catch {
   previous = (await json(LIVE)) ?? {};
 }
-if (names.every((n) => complete(previous[n]) && age(previous[n]) < REUSE_FOR)) {
+if (names.every((n) => complete(previous[n]) && age(previous[n]) < REUSE_FOR) && packagesToRead.every((n) => previous[n]?.version)) {
   writeFileSync(out, JSON.stringify(previous)); // they may come from the live site, with no local file yet
   process.exit(0);
 }
@@ -65,15 +68,18 @@ async function scoped() {
 
 const details = {};
 async function versions() {
-  const queue = [...names];
+  const queue = [...packagesToRead];
   const next = async () => {
     for (let name; (name = queue.pop()); ) {
       const latest = await json(`https://registry.npmjs.org/${name.replace("/", "%2f")}/latest`);
       if (!latest) continue;
+      details[name] = { version: latest.version, peers: latest.peerDependencies };
+      if (!names.includes(name)) continue;
       // The full document has the date, but weighs up to 30 MB. The published file carries the same one.
       const file = await request(latest.dist.tarball, { method: "HEAD" });
       const published = file?.ok && file.headers.get("last-modified");
       details[name] = {
+        ...details[name],
         ...(published && { released: new Date(published).toISOString().slice(0, 10) }),
         ...(typeof latest.license === "string" && { license: latest.license }),
         ...(latest.deprecated && { deprecated: true }),
@@ -86,8 +92,8 @@ async function versions() {
 await Promise.all([unscoped().then(scoped), versions()]);
 
 const packages = {};
-for (const name of names) {
-  const old = age(previous[name]) < KEEP_FOR ? previous[name] : {};
+for (const name of packagesToRead) {
+  const old = age(previous[name]) < KEEP_FOR || !names.includes(name) ? previous[name] : {};
   packages[name] = {
     ...old,
     ...details[name],
