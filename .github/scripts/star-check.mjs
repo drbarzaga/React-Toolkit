@@ -13,8 +13,13 @@ export async function check({ github, context, core }) {
     core.info("No star needed for this PR.");
     return;
   }
-  const users = await github.paginate(github.rest.activity.listStargazersForRepo, { owner, repo, per_page: 100 });
-  if (users.some((u) => u.login === pr.user.login)) {
+  // Listing the stargazers of a repository needs write access, which fork PRs never get.
+  // The stars of a user are public, so look there instead.
+  const starred = await github.paginate(github.rest.activity.listReposStarredByUser, {
+    username: pr.user.login,
+    per_page: 100,
+  });
+  if (starred.some((r) => r.full_name === `${owner}/${repo}`)) {
     core.info(`Thanks for the star, ${pr.user.login}!`);
     return;
   }
