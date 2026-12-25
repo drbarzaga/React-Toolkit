@@ -640,6 +640,7 @@ This README is the catalog. Add one line, and the website and the extension upda
 - **[OpenAI Node SDK](https://github.com/openai/openai-node)**: Official OpenAI SDK for TypeScript/JavaScript to integrate GPT models into your React applications. `npm i openai`
 - **[Anthropic SDK](https://github.com/anthropics/anthropic-sdk-typescript)**: Official Anthropic TypeScript SDK for integrating Claude AI into your React applications. `npm i @anthropic-ai/sdk`
 - **[Transformers.js](https://huggingface.co/docs/transformers.js)**: State-of-the-art machine learning models running directly in the browser, compatible with React. `npm i @huggingface/transformers`
+- **[Oversia AI Notice](https://github.com/sentinel-governance/ai-notice)**: One-line notice that tells people they are chatting with an AI, with a React component, 35 languages and no dependencies. `npm i oversia-ai-notice`
 
 <p align="right"><a href="#table-of-contents">Back to contents</a></p>
 
