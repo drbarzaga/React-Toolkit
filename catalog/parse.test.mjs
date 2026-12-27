@@ -54,8 +54,11 @@ test("reads the optional install command and keeps it out of the description", (
 test("the kits linked in the README only hold resources that can be installed", () => {
   const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
   const resources = parseReadme(readme).categories.flatMap((c) => c.resources);
-  const installable = new Set(resources.filter((r) => r.npm).map((r) => shortKey(r.url)));
-  assert.equal(new Set(resources.map((r) => shortKey(r.url))).size, new Set(resources.map((r) => r.url)).size, "two resources share a key");
+  // Same as build.mjs: a resource that moved keeps the key of its first address
+  const moved = JSON.parse(readFileSync(new URL("moved.json", import.meta.url), "utf8"));
+  const key = (r) => shortKey(moved[r.url] ?? r.url);
+  const installable = new Set(resources.filter((r) => r.npm).map(key));
+  assert.equal(new Set(resources.map(key)).size, new Set(resources.map((r) => r.url)).size, "two resources share a key");
   const kits = [...readme.matchAll(/\?kit=([\w.]+)/g)];
   assert.ok(kits.length > 0);
   for (const [link, keys] of kits) for (const key of keys.split(".")) assert.ok(installable.has(key), `${key} in ${link}`);
