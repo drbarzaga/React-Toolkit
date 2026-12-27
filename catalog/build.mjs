@@ -43,7 +43,7 @@ function newChecker() {
 function autoLogo(url) {
   const { hostname, pathname } = new URL(url);
   const owner = pathname.split("/")[1];
-  if (hostname === "github.com" && owner) return `https://avatars.githubusercontent.com/${owner}`;
+  if (hostname === "github.com" && owner) return `https://github.com/${owner}.png`;
   return `https://icon.horse/icon/${hostname.replace(/^www\./, "")}`;
 }
 

@@ -18,7 +18,7 @@
 
 ## Press a key, add a library
 
-The catalog is a keyboard. Every key is a library: press the ones you want and they join your kit. Below it, 300+ resources in 45 categories, with search.
+The catalog is a keyboard. Every key is a library: press the ones you want and they join your kit. Below it, 300+ resources in 48 categories, with search.
 
 <p align="center">
   <img src="./media/demo.gif" alt="Next.js, Radix UI and useHooks are pressed on the keyboard and join the kit, which is ready to install" width="100%" />
